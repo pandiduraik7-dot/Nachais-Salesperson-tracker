@@ -101,6 +101,7 @@ const monShort=m=>`${MON[Number(m.slice(5))-1]} ${m.slice(0,4)}`;
 const addMonths=(m,n)=>{let y=Number(m.slice(0,4)),mo=Number(m.slice(5))+n;while(mo<1){mo+=12;y--}while(mo>12){mo-=12;y++}return `${y}-${pad(mo)}`};
 const monthEnd=m=>{const d=new Date(Number(m.slice(0,4)),Number(m.slice(5)),0);return `${m}-${pad(d.getDate())}`};
 const fmtDate=iso=>{if(!iso)return '—';const[y,m,d]=iso.slice(0,10).split('-');return `${Number(d)} ${MON[Number(m)-1]} ${y}`};
+const fmtDates=s=>s.date2?`${fmtDate(s.date)} & ${fmtDate(s.date2)}`:fmtDate(s.date);
 const unitIdx=k=>UNITS.findIndex(u=>u.key===k);
 const unitName=k=>(UNITS.find(u=>u.key===k)||{}).name||k;
 const ymNum=m=>Number(m.replace('-',''));
@@ -170,7 +171,7 @@ function renderDash(c){const m=selMonth,prevM=addMonths(m,-1),st=monthStats(m),p
  const unitCards=UNITS.map(u=>{const s=subFor(m,u.key);if(!s)return `<div class="unit-card pending"><div class="unit-top"><h3>${u.name}</h3><span class="pill orange">⏳ Pending</span></div><div class="muted small">NTC not yet submitted for ${monthLabel(m)}.</div></div>`;
   return `<div class="unit-card"><div class="unit-top"><h3>${u.name}</h3><span class="pill green">✓ Submitted</span></div>
   <div class="unit-stats"><div><b>${pct(rateOf(s))}</b>Participation</div><div><b>${s.participants}/${s.totalEmployees}</b>Participants</div><div><b>${(s.games||[]).length}</b>Games</div></div>
-  <div class="games">📅 ${fmtDate(s.date)} &nbsp;·&nbsp; 🎯 ${esc((s.games||[]).join(', '))}</div></div>`}).join('');
+  <div class="games">📅 ${fmtDates(s)} &nbsp;·&nbsp; 🎯 ${esc((s.games||[]).join(', '))}</div></div>`}).join('');
  const bars=UNITS.map(u=>{const s=subFor(m,u.key);if(!s)return `<div class="bar-row"><div class="bar-label">${u.name}</div><div class="track"></div><div class="bar-val na">Not submitted</div></div>`;const r=rateOf(s);
   return `<div class="bar-row"><div class="bar-label">${u.name}</div><div class="track"><div class="bar" style="width:${Math.min(r,100)}%" data-tip="${u.name}\n${pct(r)} participation\n${s.participants} of ${s.totalEmployees} employees"></div></div><div class="bar-val">${pct(r)}</div></div>`}).join('');
  const cmp=UNITS.map(u=>{const s=subFor(m,u.key),p=subFor(prevM,u.key);const rs=s?rateOf(s):null,rp=p?rateOf(p):null;
@@ -207,13 +208,13 @@ async function downloadSnapshot(){const b=$('snapBtn');b.disabled=true;b.textCon
 /* ===================== HR: SUBMISSIONS ===================== */
 function renderSubs(c){const m=selMonth;
  const rows=UNITS.map(u=>{const s=subFor(m,u.key);return `<tr><td class="name">${u.name}</td><td>${s?'<span class="pill green">✓ Submitted</span>':'<span class="pill orange">⏳ Pending</span>'}</td>
-  <td>${s?fmtDate(s.date):'—'}</td><td class="num">${s?s.totalEmployees:'—'}</td><td class="num">${s?s.participants:'—'}</td><td class="num">${s?pct(rateOf(s)):'—'}</td><td class="num">${s?(s.games||[]).length:'—'}</td>
+  <td>${s?fmtDates(s):'—'}</td><td class="num">${s?s.totalEmployees:'—'}</td><td class="num">${s?s.participants:'—'}</td><td class="num">${s?pct(rateOf(s)):'—'}</td><td class="num">${s?(s.games||[]).length:'—'}</td>
   <td>${s?esc((s.games||[]).join(', ')):'—'}</td><td class="num">${s?s.imageCount||0:'—'}</td><td>${s?`<div class="sub">${esc(s.foeName||s.submittedBy||'')}</div><div class="sub">${fmtDate(s.updatedAt||s.submittedAt)}</div>`:'—'}</td>
   <td>${s?`<button class="btn outline sm" onclick="viewSub('${m}','${u.key}')">View</button>`:''}</td></tr>`}).join('');
  c.innerHTML=`<div class="heading"><div><h1>Unit Submissions</h1><p>Every unit's NTC entry for the month, with photos.</p></div><div class="actions"><select class="btn outline" style="font-weight:700" onchange="selMonth=this.value;render()">${monthOptions(m,18)}</select><button class="btn outline" onclick="refresh()">↻ Refresh</button></div></div>
  <div class="panel"><div class="panel-head"><h2>${monthLabel(m)}</h2></div><div class="panel-body table-wrap"><table><thead><tr><th>Unit</th><th>Status</th><th>NTC date</th><th class="num">Total employees</th><th class="num">Participants</th><th class="num">Rate</th><th class="num">Games</th><th>Game names</th><th class="num">Photos</th><th>Submitted by</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
 async function viewSub(m,k){const s=subFor(m,k);if(!s)return;
- openModal(`${esc(unitName(k))} — NTC ${monthLabel(m)}`,`<div class="unit-stats" style="margin-bottom:14px"><div><b>${fmtDate(s.date)}</b>NTC date</div><div><b>${s.totalEmployees}</b>Total employees</div><div><b>${s.participants}</b>Participants</div><div><b>${pct(rateOf(s))}</b>Rate</div><div><b>${(s.games||[]).length}</b>Games</div></div>
+ openModal(`${esc(unitName(k))} — NTC ${monthLabel(m)}`,`<div class="unit-stats" style="margin-bottom:14px"><div><b>${fmtDates(s)}</b>NTC date</div><div><b>${s.totalEmployees}</b>Total employees</div><div><b>${s.participants}</b>Participants</div><div><b>${pct(rateOf(s))}</b>Rate</div><div><b>${(s.games||[]).length}</b>Games</div></div>
  <div class="games" style="margin-bottom:12px">🎯 ${esc((s.games||[]).join(', '))}</div>
  <div class="quote-grid" style="margin-bottom:14px"><div class="quote"><div class="lab g">✓ What went well</div><p>${esc(s.wentWell||'—')}</p></div><div class="quote"><div class="lab r">✗ What didn't go well</div><p>${esc(s.didntGoWell||'—')}</p></div></div>
  <div class="photos" id="subPhotos"><div class="muted small">Loading photos…</div></div>`,true);
@@ -288,6 +289,7 @@ function renderSubmit(c){if(!draft){c.innerHTML='<div class="loading">Loading…
  ${s?`<div class="notice ok">✓ <b>${monthLabel(d.month)} NTC submitted</b> on ${fmtDate(s.updatedAt||s.submittedAt)}. HR can see it now. You can still correct it below and save again.</div>`:`<div class="notice warn">⏳ <b>${monthLabel(d.month)} NTC is pending.</b> Fill the details below and press Submit.</div>`}
  <form id="ntcForm"><div class="panel"><div class="panel-head"><h2>NTC details</h2></div><div class="panel-body"><div class="form-grid">
   <div class="field"><label>NTC date</label><input type="date" id="nDate" required min="${d.month}-01" max="${monthEnd(d.month)}" value="${esc(d.date)}"></div>
+  <div class="field"><label>Second day (only if NTC ran over 2 days)</label><input type="date" id="nDate2" min="${d.month}-01" max="${monthEnd(d.month)}" value="${esc(d.date2||'')}"></div>
   <div class="field"><label>Total employees in unit</label><input type="number" id="nTotal" min="1" required inputmode="numeric" value="${esc(d.totalEmployees)}" placeholder="e.g. 52"></div>
   <div class="field"><label>Employees who participated</label><input type="number" id="nPar" min="0" required inputmode="numeric" value="${esc(d.participants)}" placeholder="e.g. 45"></div>
   <div class="field"><label>Participation rate (auto)</label><div class="rate-box" id="nRate">—</div></div>
@@ -304,21 +306,22 @@ function renderSubmit(c){if(!draft){c.innerHTML='<div class="loading">Loading…
  </div></div></div>
  <div class="err" id="nErr"></div>
  <button class="btn primary" type="submit" id="nSubmit" style="min-width:220px" ${d.loaded?'':'disabled'}>${s?'Save changes':`Submit ${monthLabel(d.month)} NTC`}</button></form>`;
- const upd=()=>{d.date=$('nDate').value;d.totalEmployees=$('nTotal').value;d.participants=$('nPar').value;d.wentWell=$('nWell').value;d.didntGoWell=$('nBad').value;
+ const upd=()=>{d.date=$('nDate').value;d.date2=$('nDate2').value;d.totalEmployees=$('nTotal').value;d.participants=$('nPar').value;d.wentWell=$('nWell').value;d.didntGoWell=$('nBad').value;
   const t=Number(d.totalEmployees),p=Number(d.participants);$('nRate').textContent=t>0&&d.participants!==''?pct(p/t*100):'—'};
- ['nDate','nTotal','nPar','nWell','nBad'].forEach(id=>$(id).addEventListener('input',upd));upd();
+ ['nDate','nDate2','nTotal','nPar','nWell','nBad'].forEach(id=>$(id).addEventListener('input',upd));upd();
  $('ntcForm').onsubmit=e=>{e.preventDefault();upd();submitNTC()}}
 function compressImage(file,max=1400,q=.74){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',q))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
 async function addPhotos(files){const room=MAX_PHOTOS-draft.images.length;const list=[...files].slice(0,room);if(files.length>room)toast(`Only ${MAX_PHOTOS} photos allowed — extra photos were skipped.`);
  for(const f of list){const d=await compressImage(f);if(d)draft.images.push(d)}render()}
 async function submitNTC(){const d=draft,err=t=>{$('nErr').textContent=t};const t=Number(d.totalEmployees),p=Number(d.participants);const games=d.games.map(g=>g.trim()).filter(Boolean);
  if(!d.date||d.date.slice(0,7)!==d.month)return err(`Pick an NTC date inside ${monthLabel(d.month)}.`);
+ if(d.date2&&(d.date2.slice(0,7)!==d.month||d.date2===d.date))return err('Second day must be a different date in the same month (or leave it empty).');
  if(!(t>0))return err('Enter the total employees in your unit.');if(!(p>=0)||p>t)return err('Participants must be between 0 and the total employees.');
  if(!games.length)return err('Add at least one game name.');if(!d.images.length)return err('Upload at least one photo (up to 7).');
  const b=$('nSubmit');b.disabled=true;b.textContent='Saving…';err('');
  try{const prev=subFor(d.month,user.unit),now=new Date().toISOString();
   const{error:e1}=await sb.from('crm_data').upsert({id:imgId(d.month,user.unit),payload:{unit:user.unit,month:d.month,images:d.images}});if(e1)throw e1;
-  const meta={unit:user.unit,month:d.month,date:d.date,totalEmployees:t,participants:p,games,wentWell:d.wentWell.trim(),didntGoWell:d.didntGoWell.trim(),imageCount:d.images.length,submittedBy:user.email,foeName:user.name,submittedAt:prev&&prev.submittedAt||now,updatedAt:now};
+  const meta={unit:user.unit,month:d.month,date:d.date2&&d.date2<d.date?d.date2:d.date,date2:d.date2?(d.date2<d.date?d.date:d.date2):'',totalEmployees:t,participants:p,games,wentWell:d.wentWell.trim(),didntGoWell:d.didntGoWell.trim(),imageCount:d.images.length,submittedBy:user.email,foeName:user.name,submittedAt:prev&&prev.submittedAt||now,updatedAt:now};
   const{error:e2}=await sb.from('crm_data').upsert({id:metaId(d.month,user.unit),payload:meta});if(e2)throw e2;
   await fetchMetas();toast(`${monthLabel(d.month)} NTC submitted — HR can see it now`);draft.games=games;render();scrollTo(0,0)}
  catch(e){console.error(e);b.disabled=false;b.textContent='Try again';err('Could not save. Check your internet connection and try again.')}}
@@ -327,88 +330,113 @@ async function submitNTC(){const d=draft,err=t=>{$('nErr').textContent=t};const 
 function renderHistory(c){const mine=metas.filter(s=>s.unit===user.unit).sort((a,b)=>b.month.localeCompare(a.month));
  c.innerHTML=`<div class="heading"><div><h1>My NTC History</h1><p>${esc(unitName(user.unit))} — all submitted months.</p></div></div>
  <div class="panel"><div class="panel-body table-wrap"><table><thead><tr><th>Month</th><th>NTC date</th><th class="num">Total</th><th class="num">Participants</th><th class="num">Rate</th><th>Change</th><th>Games</th><th></th></tr></thead><tbody>
- ${mine.map(s=>{const p=subFor(addMonths(s.month,-1),s.unit);return `<tr><td class="name">${monthLabel(s.month)}</td><td>${fmtDate(s.date)}</td><td class="num">${s.totalEmployees}</td><td class="num">${s.participants}</td><td class="num">${pct(rateOf(s))}</td><td>${deltaHtml(rateOf(s),p?rateOf(p):null)}</td><td>${esc((s.games||[]).join(', '))}</td><td><button class="btn outline sm" onclick="draft=null;page='submit';loadDraft('${s.month}')">Open</button></td></tr>`}).join('')||'<tr><td colspan="8" class="muted" style="text-align:center;padding:30px">No NTC submitted yet.</td></tr>'}
+ ${mine.map(s=>{const p=subFor(addMonths(s.month,-1),s.unit);return `<tr><td class="name">${monthLabel(s.month)}</td><td>${fmtDates(s)}</td><td class="num">${s.totalEmployees}</td><td class="num">${s.participants}</td><td class="num">${pct(rateOf(s))}</td><td>${deltaHtml(rateOf(s),p?rateOf(p):null)}</td><td>${esc((s.games||[]).join(', '))}</td><td><button class="btn outline sm" onclick="draft=null;page='submit';loadDraft('${s.month}')">Open</button></td></tr>`}).join('')||'<tr><td colspan="8" class="muted" style="text-align:center;padding:30px">No NTC submitted yet.</td></tr>'}
  </tbody></table></div></div>`}
 
-/* ===================== PPT REPORT ===================== */
-let logoData=null;
-async function getLogo(){if(logoData)return logoData;const b=await (await fetch('/hr/nachias-logo.png')).blob();logoData=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});return logoData}
+/* ===================== PPT REPORT (matches the "NTC Monthly Report" template) ===================== */
+const assetCache={};
+async function asset(path){if(assetCache[path])return assetCache[path];const b=await (await fetch(path)).blob();assetCache[path]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});return assetCache[path]}
 function cropTo(src,aspect,maxW=1600){return new Promise(res=>{const im=new Image();im.onload=()=>{const ia=im.width/im.height;let sw=im.width,sh=im.height,sx=0,sy=0;
  if(ia>aspect){sw=im.height*aspect;sx=(im.width-sw)/2}else{sh=im.width/aspect;sy=(im.height-sh)/2}const W=Math.min(maxW,Math.round(sw)),H=Math.round(W/aspect);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,W,H);res(cv.toDataURL('image/jpeg',.86))};im.onerror=()=>res(null);im.src=src})}
-function photoSlots(n,x,y,w,h,g=.1){if(!n)return[];const rows=n<=3?1:2,top=Math.ceil(n/rows),counts=rows===1?[n]:[top,n-top],rh=(h-g*(rows-1))/rows,out=[];
- counts.forEach((cnt,r)=>{const cw=(w-g*(cnt-1))/cnt;for(let i=0;i<cnt;i++)out.push({x:x+i*(cw+g),y:y+r*(rh+g),w:cw,h:rh})});return out}
+const ord=n=>{n=Number(n);const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+function ntcDateLine(x){const d1=x.date,d2=x.date2;const mon=MONTH[Number(d1.slice(5,7))-1],yr=d1.slice(0,4);
+ return d2?`${ord(d1.slice(8))} & ${ord(d2.slice(8))} ${mon} ${yr}`:`${ord(d1.slice(8))} ${mon} ${yr}`}
+const rateTxt=v=>{const r=Math.round(v*10)/10;return (Number.isInteger(r)?r.toFixed(0):r.toFixed(1))+'%'};
+/* Photo frames — the template's 7-photo collage: 2 large on top, 1 large + 4 small below */
+const SEVEN=[{x:4.17,y:0.63,w:3.80,h:2.88},{x:8.12,y:0.63,w:4.33,h:2.88},{x:4.17,y:3.66,w:3.80,h:3.07},{x:8.12,y:3.66,w:2.09,h:1.46},{x:10.36,y:3.66,w:2.09,h:1.46},{x:8.12,y:5.27,w:2.09,h:1.46},{x:10.36,y:5.27,w:2.09,h:1.46}];
+function frameSlots(n){if(n>=7)return SEVEN;const X=4.17,Y=0.63,W=8.28,H=6.10,g=0.15;if(!n)return[];
+ const rows=n<=2?1:2,top=Math.ceil(n/rows),counts=rows===1?[n]:[top,n-top],rh=(H-g*(rows-1))/rows,out=[];
+ counts.forEach((cnt,r)=>{const cw=(W-g*(cnt-1))/cnt;for(let i=0;i<cnt;i++)out.push({x:X+i*(cw+g),y:Y+r*(rh+g),w:cw,h:rh})});return out}
 async function downloadPPT(m){const btn=$('pptBtn');btn.disabled=true;btn.textContent='Building report…';
  try{await fetchMetas();const st=monthStats(m),prevM=addMonths(m,-1),pst=monthStats(prevM);
   if(!st.count){toast(`No unit has submitted NTC for ${monthLabel(m)} yet.`);return}
-  const logo=await getLogo();const imgs=await fetchImages(st.subs.map(s=>imgId(m,s.unit)));
-  const NAVY='292D91',INK='24263B',MUTED='6F7896',RED='D8363C',LINE='E0E5F3',GREEN='3D6E59',BAD='9D4E58',F='Calibri';
-  const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.title=`NTC Report ${monthLabel(m)}`;pptx.company='Nachias';
-  const header=(s,title,sub)=>{s.background={color:'FFFFFF'};s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.333,h:0.12,fill:{color:NAVY},line:{color:NAVY}});
-   s.addText(title,{x:0.45,y:0.3,w:10.8,h:0.6,fontFace:F,fontSize:26,bold:true,color:NAVY,margin:0});
-   if(sub)s.addText(sub,{x:0.45,y:0.88,w:10.8,h:0.35,fontFace:F,fontSize:13,color:MUTED,margin:0});
-   s.addShape(pptx.ShapeType.rect,{x:0.45,y:1.3,w:0.9,h:0.05,fill:{color:RED},line:{color:RED}});
-   s.addImage({data:logo,x:12.15,y:0.28,w:0.78,h:0.78});
-   s.addText(`Nachias Team Connect · ${monthLabel(m)}`,{x:0.45,y:7.05,w:8,h:0.3,fontFace:F,fontSize:10,color:MUTED,margin:0})};
-  const tile=(s,x,y,w,label,val,note)=>{s.addShape(pptx.ShapeType.roundRect,{x,y,w,h:1.25,fill:{color:'F5F6FB'},line:{color:LINE},rectRadius:0.08});
-   s.addText(label.toUpperCase(),{x:x+0.18,y:y+0.12,w:w-0.3,h:0.25,fontFace:F,fontSize:10,bold:true,color:MUTED,margin:0});
-   s.addText(String(val),{x:x+0.18,y:y+0.38,w:w-0.3,h:0.5,fontFace:F,fontSize:26,bold:true,color:NAVY,margin:0});
-   if(note)s.addText(note,{x:x+0.18,y:y+0.9,w:w-0.3,h:0.25,fontFace:F,fontSize:10,color:MUTED,margin:0})};
+  const [logo,cover]=await Promise.all([asset('/hr/nachias-logo.png'),asset('/hr/ntc-cover.jpg')]);
+  const imgs=await fetchImages(st.subs.map(s=>imgId(m,s.unit)));
+  const NAVY='2F3C7E',CORAL='F96167',GOLD='F9E795',LAV='C3C9E8',LBL='9AA3D6',BLUE='0070C0',ORANGE='ED7D31',H='Cambria',B='Calibri';
+  const MON_UP=MONTH[Number(m.slice(5))-1].toUpperCase(),YR=m.slice(0,4);
+  const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.title=`NTC Monthly Report - ${monthLabel(m)}`;pptx.company='Nachias';
+  const T=(s,text,o)=>s.addText(text,Object.assign({fontFace:B,margin:0,isTextBox:true},o));
+  const shadow=()=>({type:'outer',color:'3A3A3A',opacity:0.25,blur:8,offset:3,angle:90});
+  const logoBadge=(s,x,y)=>{s.addShape(pptx.ShapeType.ellipse,{x,y,w:0.9,h:0.9,fill:{color:'FFFFFF'},line:{color:'FFFFFF'},shadow:shadow()});s.addImage({data:logo,x:x+0.15,y:y+0.15,w:0.6,h:0.6})};
+  const pill=(s,x,y,w,text)=>{s.addShape(pptx.ShapeType.roundRect,{x,y,w,h:0.42,fill:{color:CORAL},line:{color:CORAL},rectRadius:0.21});T(s,text,{x,y,w,h:0.42,fontSize:11,bold:true,color:'FFFFFF',align:'center',valign:'middle'})};
+  const quote=(s,x,y,w,h)=>{s.addShape(pptx.ShapeType.roundRect,{x,y,w,h,fill:{color:'FFFFFF'},line:{color:GOLD,width:1.5},rectRadius:0.12});T(s,'“20 Minutes of Fun. Happy Moments. Stronger Teams.”',{x,y,w,h,fontFace:H,fontSize:18,italic:true,color:'000000',align:'center',valign:'middle'})};
+
   /* 1. Cover */
-  let s=pptx.addSlide();s.background={color:'FFFFFF'};s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:0.35,h:7.5,fill:{color:NAVY},line:{color:NAVY}});
-  s.addImage({data:logo,x:1.1,y:1.3,w:1.6,h:1.6});
-  s.addText('Nachias Team Connect',{x:1.1,y:3.2,w:11,h:0.9,fontFace:F,fontSize:44,bold:true,color:NAVY,margin:0});
-  s.addText(`Monthly NTC Report — ${monthLabel(m)}`,{x:1.1,y:4.1,w:11,h:0.6,fontFace:F,fontSize:24,color:INK,margin:0});
-  s.addShape(pptx.ShapeType.rect,{x:1.1,y:4.85,w:1.4,h:0.07,fill:{color:RED},line:{color:RED}});
-  s.addText(`${st.count} of ${UNITS.length} units · ${st.par} participants · ${pct(st.rate)} overall participation`,{x:1.1,y:5.1,w:11,h:0.4,fontFace:F,fontSize:15,color:MUTED,margin:0});
-  /* 2. Summary */
-  s=pptx.addSlide();header(s,'Summary',`All units — ${monthLabel(m)}`);
-  tile(s,0.45,1.6,2.95,'Units submitted',`${st.count}/${UNITS.length}`,st.pending.length?`Pending: ${st.pending.map(u=>u.name).join(', ')}`:'All units submitted');
-  tile(s,3.6,1.6,2.95,'Overall participation',pct(st.rate),pst.count?`${monShort(prevM)}: ${pct(pst.rate)}`:'');
-  tile(s,6.75,1.6,2.95,'Participants',st.par,`of ${st.tot} employees`);
-  tile(s,9.9,1.6,2.95,'Games played',st.games,`across ${st.count} units`);
-  const th=t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:NAVY}}});
-  const rows=[[th('Unit'),th('NTC date'),th('Total'),th('Participated'),th('Rate'),th('Games')]].concat(UNITS.map(u=>{const x=subFor(m,u.key);return x?[u.name,fmtDate(x.date),String(x.totalEmployees),String(x.participants),pct(rateOf(x)),(x.games||[]).join(', ')]:[u.name,{text:'Not submitted',options:{color:BAD,italic:true}},'—','—','—','—']}));
-  s.addTable(rows,{x:0.45,y:3.1,w:7.4,colW:[1.4,1.15,0.7,1.05,0.8,2.3],fontFace:F,fontSize:11,color:INK,border:{type:'solid',pt:0.5,color:LINE},rowH:0.4,valign:'middle'});
-  s.addChart(pptx.ChartType.bar,[{name:'Participation %',labels:st.subs.map(x=>unitName(x.unit)),values:st.subs.map(x=>rateOf(x))}],{x:8.1,y:3.0,w:4.8,h:3.9,barDir:'bar',chartColors:['3B3FA8'],valAxisMaxVal:100,valAxisMinVal:0,showValue:true,dataLabelFormatCode:'0.0"%"',dataLabelFontSize:10,catAxisLabelFontSize:11,valAxisLabelFontSize:9,valGridLine:{color:'EEEEEE',size:0.5},showTitle:true,title:'Participation rate by unit',titleFontSize:13,titleColor:NAVY,catAxisOrientation:'maxMin',barGapWidthPct:60});
-  /* 3. Comparison */
-  s=pptx.addSlide();header(s,'Month-on-month comparison',`${monthLabel(prevM)} vs ${monthLabel(m)} — participation rate by unit`);
+  let s=pptx.addSlide();s.background={color:'FFFFFF'};
+  logoBadge(s,0.70,0.60);T(s,"NACHIA'S FASHION LIMITED",{x:1.75,y:0.80,w:5.0,h:0.39,fontSize:16,bold:true,color:'000000',charSpacing:2,valign:'middle'});
+  pill(s,1.56,2.54,2.35,`MONTHLY REPORT - ${MON_UP}`);
+  T(s,'NTC',{x:0.96,y:2.95,w:3.61,h:1.50,fontFace:H,fontSize:80,bold:true,color:'000000',align:'center',valign:'middle'});
+  T(s,"Nachia's Team Connect",{x:0.30,y:4.23,w:4.90,h:0.60,fontSize:26,italic:true,color:BLUE,align:'center',valign:'middle'});
+  T(s,`${MON_UP} - ${YR}`,{x:1.25,y:4.83,w:3.0,h:0.40,fontSize:16,bold:true,color:ORANGE,align:'center',valign:'middle'});
+  quote(s,0.85,5.52,4.28,0.87);
+  s.addImage({data:cover,x:5.56,y:0.93,w:7.06,h:5.63});
+
+  /* 2. One "Unit Spotlight" slide per submitted unit */
+  for(const x of st.subs){s=pptx.addSlide();s.background={color:'FFFFFF'};
+   const photos=imgs[imgId(m,x.unit)]||[];const slots=frameSlots(photos.length);
+   for(let i=0;i<slots.length;i++){const f=slots[i],pad=0.05;
+    s.addShape(pptx.ShapeType.roundRect,{x:f.x,y:f.y,w:f.w,h:f.h,fill:{color:'F0F0F0'},line:{color:'FFFFFF',width:3},rectRadius:0.05,shadow:shadow()});
+    const c=await cropTo(photos[i],(f.w-2*pad)/(f.h-2*pad));if(c)s.addImage({data:c,x:f.x+pad,y:f.y+pad,w:f.w-2*pad,h:f.h-2*pad})}
+   if(!photos.length)T(s,'No photos uploaded',{x:4.17,y:0.63,w:8.28,h:6.10,fontSize:16,color:'8A8FA8',align:'center',valign:'middle',fill:{color:'F0F0F0'}});
+   s.addShape(pptx.ShapeType.roundRect,{x:0.49,y:0.49,w:3.35,h:6.62,fill:{color:NAVY},line:{color:NAVY},rectRadius:0.45});
+   T(s,'UNIT SPOTLIGHT',{x:0.91,y:0.57,w:2.6,h:0.30,fontSize:11,bold:true,color:GOLD,charSpacing:3,valign:'middle'});
+   T(s,unitName(x.unit),{x:0.91,y:0.87,w:2.85,h:0.70,fontFace:H,fontSize:unitName(x.unit).length>12?26:30,bold:true,color:'FFFFFF',valign:'middle'});
+   T(s,'Happy Moments',{x:0.91,y:1.49,w:2.6,h:0.40,fontSize:15,italic:true,color:LAV,valign:'middle'});
+   const stat=(y,dot,label,val)=>{s.addShape(pptx.ShapeType.ellipse,{x:0.90,y:y+0.04,w:0.32,h:0.32,fill:{color:dot},line:{color:dot}});
+    T(s,label,{x:1.34,y,w:2.3,h:0.24,fontSize:10,bold:true,color:LBL,charSpacing:2,valign:'middle'});T(s,val,{x:1.34,y:y+0.22,w:2.45,h:0.45,fontSize:14,bold:true,color:'FFFFFF',valign:'middle',fit:'shrink'})};
+   const games=(x.games||[]).filter(Boolean);
+   stat(1.99,CORAL,'DATE',ntcDateLine(x));
+   stat(2.74,GOLD,'PARTICIPANTS',`${x.participants} of ${x.totalEmployees} Employees`);
+   stat(3.48,CORAL,'PARTICIPATION RATE',rateTxt(rateOf(x)));
+   stat(4.23,GOLD,'GAMES PLAYED',`${games.length} ${games.length===1?'Activity':'Activities'}`);
+   T(s,'GAMES & ACTIVITIES',{x:0.90,y:5.01,w:2.6,h:0.30,fontSize:10,bold:true,color:GOLD,charSpacing:3,valign:'middle'});
+   const shown=games.length>4?games.slice(0,3).concat([games.slice(3).join(', ')]):games;const gh=shown.length>3?0.36:0.42;
+   shown.forEach((g,i)=>{const y=5.45+i*gh,dot=i%2?GOLD:CORAL;s.addShape(pptx.ShapeType.ellipse,{x:0.90,y:y+0.05,w:0.26,h:0.26,fill:{color:dot},line:{color:dot}});
+    T(s,g,{x:1.34,y,w:2.40,h:0.36,fontSize:shown.length>3?12:14,bold:true,color:'FFFFFF',valign:'middle',fit:'shrink'})})}
+
+  /* 3. Wrap-up */
+  s=pptx.addSlide();s.background={color:NAVY};
+  const footer=sl=>{T(sl,"NTC – Nachia's Team Connect",{x:0.50,y:7.10,w:6,h:0.30,fontSize:9,italic:true,color:LBL});T(sl,`NTC – Monthly Report | ${monthLabel(m)}`,{x:8.83,y:7.10,w:4.0,h:0.30,fontSize:9,color:LBL,align:'right'})};
+  T(s,`${MON_UP} ${YR} WRAP-UP`,{x:0.60,y:0.55,w:8,h:0.35,fontSize:13,bold:true,color:GOLD,charSpacing:3});
+  T(s,'NTC Monthly Summary',{x:0.60,y:0.88,w:10.5,h:0.70,fontSize:30,bold:true,color:'FFFFFF',valign:'middle'});
+  const tile=(x,y,w,val,label)=>{s.addShape(pptx.ShapeType.roundRect,{x,y,w,h:1.15,fill:{color:'FFFFFF',transparency:92},line:{color:GOLD,width:1.25},rectRadius:0.1});
+   T(s,val,{x,y:y+0.12,w,h:0.58,fontSize:w>2?30:26,bold:true,color:GOLD,align:'center',valign:'middle'});T(s,label,{x,y:y+0.72,w,h:0.30,fontSize:11,color:LAV,align:'center',valign:'middle'})};
+  tile(0.60,1.85,3.60,`${st.count} / ${UNITS.length}`,'Units Reported');
+  UNITS.forEach((u,i)=>{const x=subFor(m,u.key);tile(4.50+i*1.39,1.85,1.30,x?rateTxt(rateOf(x)):'—',u.name)});
+  const fb=(x,col,title,key)=>{s.addShape(pptx.ShapeType.roundRect,{x,y:3.33,w:5.90,h:3.55,fill:{color:'FFFFFF',transparency:94},line:{color:col,width:1.5},rectRadius:0.15});
+   T(s,title,{x:x+0.30,y:3.55,w:5.3,h:0.50,fontSize:18,bold:true,color:col,valign:'middle'});
+   const items=st.subs.filter(z=>(z[key]||'').trim()).map(z=>{let t=z[key].trim().replace(/\s+/g,' ');if(t.length>150)t=t.slice(0,147)+'…';return{u:unitName(z.unit),t}});
+   const total=items.reduce((a,i)=>a+i.t.length+i.u.length,0),fs=total>650?10.5:total>420?11.5:12.5;
+   const runs=items.length?[]:[{text:'—',options:{color:'FFFFFF'}}];
+   items.forEach((it,i)=>{runs.push({text:`${it.u}: `,options:{bold:true,color:col,paraSpaceAfter:8}});runs.push({text:it.t,options:{color:'FFFFFF',breakLine:i<items.length-1,paraSpaceAfter:7}})});
+   T(s,runs,{x:x+0.45,y:4.12,w:5.05,h:2.60,fontSize:fs,valign:'top',fit:'shrink'})};
+  fb(0.66,GOLD,'✅  What Went Well','wentWell');fb(6.90,CORAL,"🔧  What Didn't Go Well",'didntGoWell');
+  footer(s);
+
+  /* 4. Month-on-month comparison (same style as wrap-up) */
+  s=pptx.addSlide();s.background={color:NAVY};
+  T(s,`${MONTH[Number(prevM.slice(5))-1].toUpperCase()} vs ${MON_UP} ${YR}`,{x:0.60,y:0.55,w:8,h:0.35,fontSize:13,bold:true,color:GOLD,charSpacing:3});
+  T(s,'Participation — Month on Month',{x:0.60,y:0.88,w:10.5,h:0.70,fontSize:30,bold:true,color:'FFFFFF',valign:'middle'});
   s.addChart(pptx.ChartType.bar,[{name:monShort(prevM),labels:UNITS.map(u=>u.name),values:UNITS.map(u=>{const x=subFor(prevM,u.key);return x?rateOf(x):0})},{name:monShort(m),labels:UNITS.map(u=>u.name),values:UNITS.map(u=>{const x=subFor(m,u.key);return x?rateOf(x):0})}],
-   {x:0.45,y:1.55,w:7.6,h:5.35,barDir:'col',chartColors:['7B82E0','3B3FA8'],valAxisMaxVal:100,valAxisMinVal:0,showValue:true,dataLabelFormatCode:'0.0"%";-0.0"%";""',dataLabelFontSize:9,showLegend:true,legendPos:'t',legendFontSize:11,catAxisLabelFontSize:11,valAxisLabelFontSize:9,valGridLine:{color:'EEEEEE',size:0.5},barGapWidthPct:70});
-  const dRow=u=>{const a=subFor(m,u.key),b=subFor(prevM,u.key);const ra=a?rateOf(a):null,rb=b?rateOf(b):null;let d='—',col=MUTED;
-   if(ra!=null&&rb!=null){const v=Math.round((ra-rb)*10)/10;d=v>0?`▲ +${v.toFixed(1)}`:v<0?`▼ ${v.toFixed(1)}`:'● 0.0';col=v>0?GREEN:v<0?BAD:MUTED}
-   return[u.name,rb==null?'—':pct(rb),ra==null?'—':pct(ra),{text:d,options:{color:col,bold:true}}]};
-  s.addTable([[th('Unit'),th(monShort(prevM)),th(monShort(m)),th('Change (pts)')]].concat(UNITS.map(dRow)).concat([[{text:'All units',options:{bold:true}},pst.count?pct(pst.rate):'—',st.count?pct(st.rate):'—',(()=>{if(!pst.count)return '—';const v=Math.round((st.rate-pst.rate)*10)/10;return{text:v>0?`▲ +${v.toFixed(1)}`:v<0?`▼ ${v.toFixed(1)}`:'● 0.0',options:{bold:true,color:v>0?GREEN:v<0?BAD:MUTED}}})()]]),
-   {x:8.35,y:1.75,w:4.55,colW:[1.5,0.95,0.95,1.15],fontFace:F,fontSize:11,color:INK,border:{type:'solid',pt:0.5,color:LINE},rowH:0.42,valign:'middle'});
-  /* 4. One slide per submitted unit */
-  for(const x of st.subs){s=pptx.addSlide();header(s,unitName(x.unit),`NTC on ${fmtDate(x.date)} · FOE: ${x.foeName||x.submittedBy||''}`);
-   const photos=imgs[imgId(m,x.unit)]||[];const slots=photoSlots(photos.length,0.45,1.55,8.1,5.4);
-   for(let i=0;i<slots.length;i++){const sl=slots[i];const c=await cropTo(photos[i],sl.w/sl.h);if(c)s.addImage({data:c,x:sl.x,y:sl.y,w:sl.w,h:sl.h})}
-   if(!photos.length)s.addText('No photos uploaded',{x:0.45,y:1.55,w:8.1,h:5.4,align:'center',fontFace:F,fontSize:14,color:MUTED,fill:{color:'F5F6FB'}});
-   const px=8.8,pw=4.1;
-   const stat=(yy,label,val)=>{s.addText(label.toUpperCase(),{x:px,y:yy,w:pw/2,h:0.22,fontFace:F,fontSize:9,bold:true,color:MUTED,margin:0});s.addText(String(val),{x:px,y:yy+0.2,w:pw/2,h:0.42,fontFace:F,fontSize:22,bold:true,color:NAVY,margin:0})};
-   const stat2=(yy,label,val)=>{s.addText(label.toUpperCase(),{x:px+pw/2,y:yy,w:pw/2,h:0.22,fontFace:F,fontSize:9,bold:true,color:MUTED,margin:0});s.addText(String(val),{x:px+pw/2,y:yy+0.2,w:pw/2,h:0.42,fontFace:F,fontSize:22,bold:true,color:NAVY,margin:0})};
-   stat(1.55,'Total employees',x.totalEmployees);stat2(1.55,'Participated',x.participants);
-   const p=subFor(prevM,x.unit);stat(2.3,'Participation',pct(rateOf(x)));stat2(2.3,`vs ${monShort(prevM)}`,p?((rateOf(x)-rateOf(p)>=0?'+':'')+(Math.round((rateOf(x)-rateOf(p))*10)/10).toFixed(1)+' pts'):'—');
-   s.addText([{text:`GAMES PLAYED (${(x.games||[]).length})`,options:{bold:true,color:MUTED,fontSize:9,breakLine:true}},{text:(x.games||[]).join(', '),options:{color:INK,fontSize:13}}],{x:px,y:3.1,w:pw,h:0.75,fontFace:F,valign:'top',margin:0});
-   s.addShape(pptx.ShapeType.roundRect,{x:px,y:3.95,w:pw,h:1.45,fill:{color:'EDF3EF'},line:{color:'EDF3EF'},rectRadius:0.06});
-   s.addText([{text:'✓ WHAT WENT WELL',options:{bold:true,color:GREEN,fontSize:10,breakLine:true}},{text:x.wentWell||'—',options:{color:INK,fontSize:12}}],{x:px+0.12,y:4.02,w:pw-0.24,h:1.32,fontFace:F,valign:'top',margin:0,fit:'shrink'});
-   s.addShape(pptx.ShapeType.roundRect,{x:px,y:5.5,w:pw,h:1.45,fill:{color:'F7EDEF'},line:{color:'F7EDEF'},rectRadius:0.06});
-   s.addText([{text:"✗ WHAT DIDN'T GO WELL",options:{bold:true,color:BAD,fontSize:10,breakLine:true}},{text:x.didntGoWell||'—',options:{color:INK,fontSize:12}}],{x:px+0.12,y:5.57,w:pw-0.24,h:1.32,fontFace:F,valign:'top',margin:0,fit:'shrink'})}
-  /* 5. Key insights */
-  s=pptx.addSlide();header(s,'Key insights',monthLabel(m));
-  const sorted=st.subs.slice().sort((a,b)=>rateOf(b)-rateOf(a));const ins=[];
-  ins.push(`${st.count} of ${UNITS.length} units conducted NTC in ${monthLabel(m)}; ${st.par} of ${st.tot} employees took part (${pct(st.rate)}).`);
-  if(pst.count){const v=Math.round((st.rate-pst.rate)*10)/10;ins.push(`Overall participation ${v>=0?'rose':'fell'} by ${Math.abs(v).toFixed(1)} pts compared with ${monthLabel(prevM)} (${pct(pst.rate)}).`)}
-  ins.push(`Highest participation: ${unitName(sorted[0].unit)} at ${pct(rateOf(sorted[0]))}.`);
-  if(sorted.length>1)ins.push(`Lowest participation: ${unitName(sorted[sorted.length-1].unit)} at ${pct(rateOf(sorted[sorted.length-1]))} — needs attention next month.`);
-  const ch=st.subs.map(x=>{const p=subFor(prevM,x.unit);return p?{u:x.unit,d:rateOf(x)-rateOf(p)}:null}).filter(Boolean).sort((a,b)=>b.d-a.d);
-  if(ch.length&&ch[0].d>0)ins.push(`Most improved: ${unitName(ch[0].u)} (+${ch[0].d.toFixed(1)} pts vs ${monShort(prevM)}).`);
-  if(ch.length&&ch[ch.length-1].d<0)ins.push(`Biggest drop: ${unitName(ch[ch.length-1].u)} (${ch[ch.length-1].d.toFixed(1)} pts vs ${monShort(prevM)}).`);
-  ins.push(`${st.games} games played in total.`);
-  if(st.pending.length)ins.push(`Pending submission: ${st.pending.map(u=>u.name).join(', ')}.`);
-  s.addText(ins.map(t=>({text:t,options:{bullet:{code:'25A0'},breakLine:true,paraSpaceAfter:12}})),{x:0.6,y:1.65,w:12,h:5.2,fontFace:F,fontSize:18,color:INK,valign:'top'});
-  await pptx.writeFile({fileName:`NTC_Report_${m}.pptx`});toast('NTC report downloaded')}
+   {x:0.60,y:1.75,w:7.6,h:5.15,barDir:'col',chartColors:['9AA3D6',GOLD],valAxisMaxVal:100,valAxisMinVal:0,valAxisHidden:true,valGridLine:{style:'none'},showValue:true,dataLabelFormatCode:'0.0"%";-0.0"%";""',dataLabelColor:'FFFFFF',dataLabelFontSize:10,dataLabelFontFace:B,
+    showLegend:true,legendPos:'t',legendColor:'FFFFFF',legendFontSize:12,legendFontFace:B,catAxisLabelColor:'FFFFFF',catAxisLabelFontSize:11,catAxisLabelFontFace:B,catAxisLineShow:true,catAxisLineColor:'9AA3D6',barGapWidthPct:60});
+  const cell=(t,o={})=>({text:t,options:Object.assign({color:'FFFFFF'},o)});const hd=t=>cell(t,{bold:true,color:NAVY,fill:{color:GOLD}});
+  const chg=(a,b)=>{if(a==null||b==null)return cell('—',{color:LAV});const v=Math.round((a-b)*10)/10;return cell(v>0?`▲ +${v.toFixed(1)}`:v<0?`▼ ${v.toFixed(1)}`:'● 0.0',{bold:true,color:v>0?'8EE0B0':v<0?CORAL:LAV})};
+  const rowsC=[[hd('Unit'),hd(monShort(prevM)),hd(monShort(m)),hd('Change (pts)')]].concat(UNITS.map(u=>{const a=subFor(m,u.key),b=subFor(prevM,u.key);const ra=a?rateOf(a):null,rb=b?rateOf(b):null;return[cell(u.name),cell(rb==null?'—':rateTxt(rb)),cell(ra==null?'—':rateTxt(ra)),chg(ra,rb)]}))
+   .concat([[cell('All units',{bold:true,color:GOLD}),cell(pst.count?rateTxt(pst.rate):'—',{bold:true}),cell(st.count?rateTxt(st.rate):'—',{bold:true}),chg(st.count?st.rate:null,pst.count?pst.rate:null)]]);
+  s.addTable(rowsC,{x:8.45,y:1.95,w:4.3,colW:[1.35,0.85,0.85,1.25],fontFace:B,fontSize:12,border:{type:'solid',pt:0.75,color:'4A5694'},rowH:0.46,valign:'middle',fill:{color:'35438A'}});
+  footer(s);
+
+  /* 5. Closing */
+  s=pptx.addSlide();s.background={color:'FFFFFF'};
+  pill(s,4.98,1.96,2.35,`${MON_UP}-${YR}`);
+  T(s,'NTC',{x:4.38,y:2.37,w:3.61,h:1.50,fontFace:H,fontSize:80,bold:true,color:'000000',align:'center',valign:'middle'});
+  T(s,"Nachia's Team Connect",{x:3.68,y:3.66,w:5.0,h:0.60,fontSize:26,italic:true,color:BLUE,align:'center',valign:'middle'});
+  quote(s,2.91,4.50,7.26,0.51);
+  logoBadge(s,8.40,6.38);T(s,"NACHIA'S FASHION LIMITED",{x:9.45,y:6.54,w:3.4,h:0.51,fontSize:16,bold:true,color:'000000',charSpacing:2,valign:'middle'});
+
+  await pptx.writeFile({fileName:`NTC Monthly Report - ${monthLabel(m).replace(' ','-')}.pptx`});toast('NTC report downloaded')}
  catch(e){console.error(e);toast('Could not build the report. Please try again.')}
  finally{const b=$('pptBtn');if(b){b.disabled=false;b.textContent='⬇ Download NTC report (PPT)'}}}
 
