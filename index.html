@@ -681,16 +681,26 @@ function buildVisitMgmtPdf(r){
  // leave out test customers, and customers in zones that have no salesperson (e.g. Zone 0 'CASH')
  const staffed=new Set(data.salespeople.map(p=>p.zone)),skipped=[];
  const rows=(r.rows||[]).filter(x=>{const keep=!/^test\b/i.test(x.c.name||'')&&(r.person!=='all'||staffed.has(x.c.zone));if(!keep)skipped.push(x.c.name+(x.c.zone?' ('+x.c.zone+')':''));return keep});
+ // one salesperson selected: the portal passes only stores they visited, so add the rest of their zone as not visited
+ if(r.person!=='all'&&(r.zone==='all'||!r.zone)){const pz=personById(r.person)?.zone;if(pz){const have=new Set(rows.map(x=>x.c.id));
+  data.customers.filter(c=>c.zone===pz&&!have.has(c.id)&&(!r.customer||r.customer==='all'||c.id===r.customer)&&!/^test\b/i.test(c.name||'')).forEach(c=>rows.push({c,visits:0,orders:0,payments:0}))}}
+ const rng=isMonth?null:String(r.month).split(/\s+to\s+/);
+ const inPeriod=d=>!!d&&(isMonth?String(d).startsWith(r.month):(d>=rng[0]&&d<=(rng[1]||'9999-12-31')));
  const zmap={};
- rows.forEach(x=>{const z=x.c.zone||'Unassigned';(zmap[z]=zmap[z]||[]).push({name:x.c.name||'',city:tc(x.c.city),visits:x.visits||0,orders:x.orders||0,payment:x.payments||0})});
+ rows.forEach(x=>{const z=x.c.zone||'Unassigned';(zmap[z]=zmap[z]||[]).push({name:x.c.name||'',city:tc(x.c.city),visits:x.visits||0,orders:x.orders||0,payment:x.payments||0,isNew:inPeriod(x.c.created)})});
+ // expenses: same claims, period and filters as Reports > Monthly Expenses Report
+ const ER=window.currentOpsExpenseReport,er=ER&&ER.month===r.month&&ER.person===r.person&&ER.zone===r.zone&&(ER.customer||'all')===(r.customer||'all')?(ER.rows||[]):[];
+ const expBy={},expOf=z=>expBy[z]||{amt:0,claims:0,days:0};
+ er.forEach(x=>{const z=x.p?.zone||x.c?.zone||'Unassigned',e=expBy[z]=expBy[z]||{amt:0,claims:0,days:0};e.amt+=Number(x.total)||0;e.claims++;e.days+=Number(x.days)||0});
+ const TE=er.reduce((e,x)=>({amt:e.amt+(Number(x.total)||0),claims:e.claims+1,days:e.days+(Number(x.days)||0)}),{amt:0,claims:0,days:0});
  const zoneNames=Object.keys(zmap).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
  const zonePerson=z=>r.person!=='all'?personName(r.person):([...new Set(data.salespeople.filter(p=>p.zone===z).map(p=>p.name))].join(', ')||'—');
- const stats=s=>{const v=s.filter(x=>x.visits>0),o={stores:s.length,visited:v.length,visits:0,orders:0,payment:0,order_stores:0,pay_stores:0,productive:0,cities:{}};
+ const stats=s=>{const v=s.filter(x=>x.visits>0),o={stores:s.length,visited:v.length,new_visited:v.filter(x=>x.isNew).length,exist_visited:v.filter(x=>!x.isNew).length,visits:0,orders:0,payment:0,order_stores:0,pay_stores:0,productive:0,cities:{}};
   s.forEach(x=>{o.visits+=x.visits;o.orders+=x.orders;o.payment+=x.payment;if(x.orders>0)o.order_stores++;if(x.payment>0)o.pay_stores++;if(x.orders>0||x.payment>0)o.productive++;
    const c=o.cities[x.city]=o.cities[x.city]||{stores:0,visited:0};c.stores++;if(x.visits>0)c.visited++});
   o.not_visited=o.stores-o.visited;o.coverage=pct(o.visited,o.stores);o.revisits=o.visits-o.visited;o.vps=o.visited?o.visits/o.visited:0;o.ppv=o.visits?o.payment/o.visits:0;o.productivity=pct(o.productive,o.visited);return o};
- const Z=zoneNames.map(z=>({zone:z,person:zonePerson(z),stores:zmap[z],s:stats(zmap[z])}));
- const T=stats(rows.map(x=>({name:'',city:'',visits:x.visits||0,orders:x.orders||0,payment:x.payments||0})));
+ const Z=zoneNames.map(z=>({zone:z,person:zonePerson(z),stores:zmap[z],s:stats(zmap[z]),exp:expOf(z)}));
+ const T=stats([].concat(...Z.map(z=>z.stores)));
  if(!Z.length){toast('No customers match the selected filters.');return null}
 
  // ---------- drawing helpers
@@ -749,10 +759,14 @@ function buildVisitMgmtPdf(r){
   const tp=Z.reduce((a,b)=>b.s.payment>a.s.payment?b:a);if(tp.s.payment)F.push(`**${zl(tp)}** collected the most: **${lakh(tp.s.payment)}** (${pct(tp.s.payment,T.payment).toFixed(0)}% of total collections).`);
   const zp=Z.filter(z=>z.s.payment===0);if(zp.length)F.push(`**No payment was recorded** in ${zp.map(zl).join(', ')}.`);
   const to=Z.reduce((a,b)=>b.s.orders>a.s.orders?b:a);if(T.orders&&pct(to.s.orders,T.orders)>=50)F.push(`Orders are concentrated: **${zl(to)}** booked **${inr(to.s.orders)} of ${inr(T.orders)} pcs (${pct(to.s.orders,T.orders).toFixed(0)}%)** from ${st(to.s.order_stores)}.`);
-  const bz=Z.reduce((a,b)=>b.s.visits>a.s.visits?b:a);if(bz.s.revisits>0&&bz.s.not_visited>0)F.push(`**${zl(bz)}** made the most visits (${bz.s.visits}, ${pct(bz.s.visits,T.visits).toFixed(0)}% of all visits), including **${bz.s.revisits} repeat visits**, while ${bz.s.not_visited} of its stores were not visited. Collection per visit was ${rs(bz.s.ppv)}, against an average of ${rs(T.ppv)}.`);
+  const bz=Z.reduce((a,b)=>b.s.visits>a.s.visits?b:a);if(bz.s.revisits>0&&bz.s.not_visited>0)F.push(`**${zl(bz)}** made the most visits (${bz.s.visits}, ${pct(bz.s.visits,T.visits).toFixed(0)}% of all visits), including **${bz.s.revisits} repeat visits**, while ${bz.s.not_visited} of its stores were not visited. Its expenses were ${rs(bz.exp.amt)}.`);
  }else{const z=Z[0];F.push(`Total collections **${lakh(z.s.payment)}** from ${st(z.s.pay_stores)}; orders **${inr(z.s.orders)} pcs** from ${st(z.s.order_stores)}.`);
   if(z.s.revisits)F.push(`**${z.s.revisits} repeat visits** were made while **${st(z.s.not_visited)}** were not visited.`);
-  F.push(`Collection per visit: **${rs(z.s.ppv)}**.`)}
+}
+ if(T.visited)F.push(`Visited stores: **${T.exist_visited} existing customers** and **${T.new_visited} new customers** (registered in this period).`);
+ F.push(`**Total expenses: ${rs(TE.amt)}**`+(TE.claims?` from ${TE.claims} expense claim${TE.claims===1?'':'s'} (${TE.days} field days)`:' (no expense claims in this period)')+(T.payment&&TE.amt?`, which is **${pct(TE.amt,T.payment).toFixed(1)}% of collections**.`:'.'));
+ if(Z.length>1&&TE.amt){const hz=Z.reduce((a,b)=>b.exp.amt>a.exp.amt?b:a);F.push(`**${zl(hz)}** spent the most: **${rs(hz.exp.amt)}** (${pct(hz.exp.amt,TE.amt).toFixed(0)}% of expenses) against ${lakh(hz.s.payment)} collected.`);
+  const nz=Z.filter(z=>z.exp.amt>0&&z.s.payment===0);if(nz.length)F.push(`Expenses with **no payment collected**: ${nz.map(z=>`${zl(z)} (${rs(z.exp.amt)})`).join(', ')}.`)}
  if(T.visited)F.push(`Only **${T.productive} of ${T.visited} visited stores (${T.productivity.toFixed(0)}%)** produced an order or a payment. The rest were relationship or follow-up visits.`);
  const A=Z.filter(z=>z.s.not_visited).sort((a,b)=>b.s.not_visited-a.s.not_visited).map(z=>{const cold=Object.entries(z.s.cities).filter(([,c])=>!c.visited).sort((a,b)=>b[1].stores-a[1].stores).slice(0,4);
   return `**${z.zone} · ${z.person}**: ${st(z.s.not_visited)} not visited`+(cold.length?`. Towns with no visit at all: ${cold.map(([c,d])=>`${c} (${d.stores})`).join(', ')}.`:'.')});
@@ -762,20 +776,22 @@ function buildVisitMgmtPdf(r){
  doc.text(`Store coverage, visits, orders and collections · ${Z.length} ${Z.length===1?'zone':'zones'} · ${label}`,ML,y+10.5);y+=15;
  const kw=(CW-6)/3,kh=20;
  [[`Stores in territory`,T.stores,`Customers assigned to ${Z.length} ${Z.length===1?'zone':'zones'}`],[`Stores visited`,T.visited,`${T.coverage.toFixed(1)}% coverage`],[`Stores not visited`,T.not_visited,`${(100-T.coverage).toFixed(1)}% of territory`,1],
-  [`Total visits`,T.visits,`${T.revisits} repeat visits · ${T.vps.toFixed(2)} per store`],[`Order quantity`,inr(T.orders),`pcs from ${st(T.order_stores)}`],[`Payment collected`,lakh(T.payment),`${rs(T.payment)} from ${st(T.pay_stores)}`]]
+  [`Existing customers visited`,T.exist_visited,`Registered before this period`],[`New customers visited`,T.new_visited,`Registered in this period`],[`Total visits`,T.visits,`${T.revisits} repeat visits · ${T.vps.toFixed(2)} per store`],
+  [`Order quantity`,inr(T.orders),`pcs from ${st(T.order_stores)}`],[`Payment collected`,lakh(T.payment),`${rs(T.payment)} from ${st(T.pay_stores)}`],[`Total expenses`,rs(TE.amt),`${TE.claims} claim${TE.claims===1?'':'s'}`+(T.payment?` · ${pct(TE.amt,T.payment).toFixed(1)}% of collections`:'')]]
   .forEach((k,i)=>kpi(ML+(i%3)*(kw+3),y+Math.floor(i/3)*(kh+3),kw,kh,k[0],k[1],k[2],k[3]));
- y+=2*(kh+3)+6;y=h2('Key findings',y);let by=y;y=bullets(F,ML+4,y+4.5,CW-8);box(ML,by,CW,y-by+1);y+=8;
+ y+=3*(kh+3)+6;y=h2('Key findings',y);let by=y;y=bullets(F,ML+4,y+4.5,CW-8);box(ML,by,CW,y-by+1);y+=8;
+ if(A.length&&y+A.length*5.2+24>BOTTOM){footer('Executive summary');doc.addPage();y=header()}
  if(A.length){y=h2('Where to focus next period',y);by=y;y=bullets(A,ML+4,y+4.5,CW-8);font('normal',7.5);color(MUTED);
   doc.text('The portal does not record why a store was not visited, so these are coverage gaps only. Confirm the reasons with each zone.',ML+4,y+0.5);y+=3;box(ML,by,CW,y-by+1)}
  footer('Executive summary');
 
  // ---------- page 2: zone scorecard (skipped when the filters leave a single zone)
  if(Z.length>1){doc.addPage();y=header();y=h2('Zone scorecard',y+1);
- doc.setCharSpace(0);doc.autoTable({...tblStyle,startY:y,head:[['Zone','Salesperson','Stores','Visited','Not visited','Coverage','Visits','Visits / store','Order qty','Ordering stores','Payment','Paying stores','Share']],
-  body:[...Z.map(z=>[z.zone,z.person,z.s.stores,z.s.visited,z.s.not_visited,z.s.coverage.toFixed(0)+'%',z.s.visits,z.s.vps.toFixed(2),inr(z.s.orders),z.s.order_stores,rs(z.s.payment),z.s.pay_stores,pct(z.s.payment,T.payment).toFixed(0)+'%']),
-   ['All zones','',T.stores,T.visited,T.not_visited,T.coverage.toFixed(0)+'%',T.visits,T.vps.toFixed(2),inr(T.orders),T.order_stores,rs(T.payment),T.pay_stores,'100%']],
+ doc.setCharSpace(0);doc.autoTable({...tblStyle,startY:y,head:[['Zone','Salesperson','Stores','Visited','Existing','New','Not visited','Coverage','Visits','Order qty','Payment','Expenses','Pay share']],
+  body:[...Z.map(z=>[z.zone,z.person,z.s.stores,z.s.visited,z.s.exist_visited,z.s.new_visited,z.s.not_visited,z.s.coverage.toFixed(0)+'%',z.s.visits,inr(z.s.orders),rs(z.s.payment),rs(z.exp.amt),pct(z.s.payment,T.payment).toFixed(0)+'%']),
+   ['All zones','',T.stores,T.visited,T.exist_visited,T.new_visited,T.not_visited,T.coverage.toFixed(0)+'%',T.visits,inr(T.orders),rs(T.payment),rs(TE.amt),'100%']],
   styles:{...tblStyle.styles,fontSize:7.2},
-  columnStyles:{0:{fontStyle:'bold',cellWidth:15},1:{cellWidth:21},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'},8:{halign:'right'},9:{halign:'right'},10:{halign:'right',cellWidth:23},11:{halign:'right'},12:{halign:'right'}},
+  columnStyles:{0:{fontStyle:'bold',cellWidth:15},1:{cellWidth:21},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'},8:{halign:'right'},9:{halign:'right'},10:{halign:'right',cellWidth:23},11:{halign:'right',cellWidth:20},12:{halign:'right'}},
   didParseCell:d=>{if(d.section==='head'&&d.column.index>=2)d.cell.styles.halign='right';if(d.section==='body'&&d.row.index===Z.length){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=[248,249,252]}
    if(d.section==='body'&&d.column.index===10&&d.row.index<Z.length&&Z[d.row.index].s.payment===0)d.cell.styles.textColor=RED}});
  y=doc.lastAutoTable.finalY+7;
@@ -785,18 +801,18 @@ function buildVisitMgmtPdf(r){
  const mini=(title,items,fmt,x,yy,note)=>{h3(title,x,yy);const b=yy+3;let e=hbars(items,x+3,b+4,half-6,fmt);if(note){font('normal',6.8);color(MUTED);doc.text(note,x+3,e+1.5);e+=3}box(x,b,half,e-b+1);return e+1};
  if(y+2*chartH+7>BOTTOM){footer('Zone scorecard');doc.addPage();y=header()}
  let e1=mini('Payment collected',Z.map(z=>[z.zone,z.s.payment]),lakh,ML,y),e2=mini('Order quantity (pcs)',Z.map(z=>[z.zone,z.s.orders]),v=>inr(v)+' pcs',ML+half+6,y);y=Math.max(e1,e2)+7;
- e1=mini('Collection per visit',Z.map(z=>[z.zone,z.s.ppv]),rs,ML,y);e2=mini('Productive visits',Z.map(z=>[z.zone,z.s.productivity]),v=>v.toFixed(0)+'%',ML+half+6,y,'Share of visited stores that gave an order or a payment.');
+ e1=mini('Total expenses',Z.map(z=>[z.zone,z.exp.amt]),rs,ML,y);e2=mini('Productive visits',Z.map(z=>[z.zone,z.s.productivity]),v=>v.toFixed(0)+'%',ML+half+6,y,'Share of visited stores that gave an order or a payment.');
  footer('Zone scorecard')}
 
  // ---------- one page per zone
  Z.forEach(z=>{const s=z.s;doc.addPage();y=header(z.zone+' · '+z.person);
   fill(NAVY);font('bold',9);const tw=doc.getTextWidth(z.zone)+5;doc.roundedRect(ML,y-0.8,tw,6.4,1.2,1.2,'F');color([255,255,255]);doc.text(z.zone,ML+2.5,y+3.8);
   font('bold',17);color(NAVY);doc.text(z.person,ML+tw+3,y+4.6);font('normal',8.5);color(MUTED);
-  doc.text(`${st(s.stores)} in ${Object.keys(s.cities).length} towns · ${s.visits} visits · ${inr(s.orders)} pcs ordered · ${rs(s.payment)} collected`,ML,y+11);y+=15;
+  doc.text(`${st(s.stores)} in ${Object.keys(s.cities).length} towns · ${s.visits} visits · ${inr(s.orders)} pcs ordered · ${rs(s.payment)} collected · ${rs(z.exp.amt)} expenses`,ML,y+11);y+=15;
   donut(ML+15,y+19,12.5,s.stores?s.visited/s.stores:0);
   const gx=ML+36,gw=(CW-36-9)/4,gh=18;
-  [['Visited',s.visited,`of ${st(s.stores)}`],['Not visited',s.not_visited,`${(100-s.coverage).toFixed(0)}% of the zone`,1],['Visits',s.visits,`${s.revisits} repeat · ${s.vps.toFixed(2)} per store`],['Productive stores',s.productive,`${s.productivity.toFixed(0)}% of visited`],
-   ['Order qty',inr(s.orders),`from ${st(s.order_stores)}`],['Payment',lakh(s.payment),`from ${st(s.pay_stores)}`,s.payment===0],['Per visit',rs(s.ppv),'collection per visit'],['Payment share',pct(s.payment,T.payment).toFixed(0)+'%','of total']]
+  [['Visited',s.visited,`${s.exist_visited} existing · ${s.new_visited} new`],['Not visited',s.not_visited,`${(100-s.coverage).toFixed(0)}% of the zone`,1],['Visits',s.visits,`${s.revisits} repeat · ${s.vps.toFixed(2)} per store`],['Productive stores',s.productive,`${s.productivity.toFixed(0)}% of visited`],
+   ['Order qty',inr(s.orders),`from ${st(s.order_stores)}`],['Payment',lakh(s.payment),`from ${st(s.pay_stores)}`,s.payment===0],['Total expenses',rs(z.exp.amt),`${z.exp.claims} claim${z.exp.claims===1?'':'s'} · ${z.exp.days} days`],['Payment share',pct(s.payment,T.payment).toFixed(0)+'%','of total']]
    .forEach((k,i)=>kpi(gx+(i%4)*(gw+3),y+Math.floor(i/4)*(gh+3),gw,gh,k[0],k[1],k[2],k[3]));
   y+=2*(gh+3)+5;
   const topP=z.stores.filter(x=>x.payment>0).sort((a,b)=>b.payment-a.payment).slice(0,6),topO=z.stores.filter(x=>x.orders>0).sort((a,b)=>b.orders-a.orders).slice(0,6);
@@ -827,34 +843,22 @@ function buildVisitMgmtPdf(r){
   font('normal',7.5);color(MUTED);doc.text(`The full list of the ${st(s.not_visited)} not visited, grouped by town, is in the appendix.`,ML,Math.min(maxY+5,BOTTOM+2));
   footer(z.zone+' detail')});
 
- // ---------- definitions & data notes
- doc.addPage();y=header();y=h2('Definitions',y+1);by=y;y=bullets([
-  '**Stores in territory**: customers assigned to the zone in the Customer Master (after the report filters).',
-  '**Visited / Not visited**: a store counts as visited if it has at least one visit record in the period.',
-  '**Coverage**: visited stores ÷ stores in territory.','**Repeat visits**: total visits minus visited stores (second and later visits to the same store).',
-  '**Productive store**: a visited store that gave an order (qty > 0) or a payment (amount > 0).','**Collection per visit**: payment collected ÷ total visits.'],ML+4,y+4.5,CW-8);box(ML,by,CW,y-by+1);y+=9;
- y=h2('Data notes',y);by=y;y=bullets([`Source: Reports > Monthly Visit Report · ${label} · ${scope}.`,'Excluded from all figures: test customers and customers in zones with no salesperson'+(skipped.length?' ('+skipped.slice(0,8).join(', ')+(skipped.length>8?', ...':'')+').':'.'),
-  'Order quantity is in pieces as entered by the salesperson. Payment is the amount recorded against the visit.','The portal does not record a reason for stores that were not visited.'],ML+4,y+4.5,CW-8);box(ML,by,CW,y-by+1);
- footer('Definitions and data notes');
-
- // ---------- appendix: stores not visited, by zone and town (3 columns)
- if(T.not_visited){doc.addPage();y=header();font('bold',17);color(NAVY);doc.text('Appendix · Stores not visited',ML,y+4);font('normal',8);color(MUTED);
-  doc.text(`Every store with no visit record in ${label}, by zone and town (towns with the most stores first). Use it as the next visit list.`,ML,y+9);y+=14;
-  // continuous 3-column flow: zone heading, then towns, then store names
-  const colW=(CW-8)/3,lh=3.2;let col=0,cy=y,colTop=y;
-  const colX=()=>ML+col*(colW+4);
-  const need=h=>{if(cy+h<=BOTTOM)return;col++;if(col>2){footer('Appendix');doc.addPage();cy=colTop=header();col=0}else cy=colTop};
+ // ---------- appendix: stores not visited — one table per zone, one row per town
+ if(T.not_visited){doc.addPage();const appStart=doc.internal.getNumberOfPages();y=header();font('bold',17);color(NAVY);doc.text('Appendix · Stores not visited',ML,y+4);font('normal',8);color(MUTED);
+  doc.text(`Every store with no visit record in ${label}, by zone and town (towns with the most stores first). Use it as the next visit list.`,ML,y+9);y+=15;
   Z.forEach(z=>{const nv=z.stores.filter(x=>!x.visits);if(!nv.length)return;
-   if(cy>colTop)cy+=2.5;need(17);let x=colX();
-   fill(NAVY);font('bold',8);const w=doc.getTextWidth(z.zone)+4;doc.roundedRect(x,cy-3.6,w,5,1,1,'F');color([255,255,255]);doc.text(z.zone,x+2,cy);
-   font('bold',9);color(NAVY);doc.text(doc.splitTextToSize(z.person,colW-w-3)[0],x+w+2,cy);
-   font('normal',7);color(MUTED);doc.text(`${st(nv.length)} not visited`,x,cy+4);cy+=8.5;
+   if(y+24>BOTTOM){doc.addPage();y=30}
+   fill(NAVY);font('bold',9);const w=doc.getTextWidth(z.zone)+5;doc.roundedRect(ML,y-4,w,6,1.2,1.2,'F');color([255,255,255]);doc.text(z.zone,ML+2.5,y);
+   font('bold',11);color(NAVY);doc.text(`${z.person} · ${st(nv.length)} not visited`,ML+w+3,y+0.2);y+=4;
    const byT={};nv.forEach(t=>(byT[t.city]=byT[t.city]||[]).push(t.name));
-   Object.entries(byT).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).forEach(([t,names])=>{
-    need(lh*2+1.5);x=colX();font('bold',7.3);color(NAVY);doc.text(t,x,cy);const tw2=doc.getTextWidth(t);font('normal',7);color(MUTED);doc.text(` (${names.length})`,x+tw2,cy);
-    draw(SOFT);doc.setLineWidth(0.25);doc.line(x,cy+0.9,x+colW,cy+0.9);cy+=lh+0.4;
-    names.sort().forEach(n=>{font('normal',6.9);const ls=doc.splitTextToSize(n,colW-3);need(lh*ls.length);x=colX();color(INK);ls.forEach((l,i)=>doc.text(l,x+(i?3.5:2),cy+i*lh));cy+=lh*ls.length});cy+=1.4})});
-  footer('Appendix')}
+   const body=Object.entries(byT).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([t,names],i)=>[i+1,t,names.length,names.sort().join('\n')]);
+   doc.setCharSpace(0);doc.autoTable({theme:'grid',startY:y,head:[['S.No','Town / city','Stores','Stores not visited']],body,
+    styles:{font:'helvetica',fontSize:7.6,cellPadding:{top:1.4,bottom:1.4,left:2,right:2},textColor:INK,lineColor:[214,217,230],lineWidth:0.2,valign:'top'},
+    headStyles:{fillColor:NAVY,textColor:[255,255,255],fontStyle:'bold',fontSize:7.6,valign:'middle'},alternateRowStyles:{fillColor:[248,249,252]},
+    columnStyles:{0:{cellWidth:11,halign:'center'},1:{cellWidth:38,fontStyle:'bold',textColor:NAVY},2:{cellWidth:15,halign:'center',fontStyle:'bold'},3:{cellWidth:CW-64}},
+    margin:{left:ML,right:MR,top:30,bottom:16},rowPageBreak:'avoid'});
+   y=doc.lastAutoTable.finalY+10});
+  for(let pg=appStart;pg<=doc.internal.getNumberOfPages();pg++){doc.setPage(pg);if(pg>appStart)header();footer('Appendix')}}
  const fileLabel=isMonth?r.month:String(r.month).replace(/\s+to\s+/,'_to_');
  const fileScope=(r.zone==='all'?'All_Zones':r.zone.replace(/\s+/g,'_'))+(r.person!=='all'?'_'+personName(r.person).replace(/\s+/g,'_'):'');
  return {doc,blob:doc.output('blob'),filename:`NACHIAS_Monthly_Visit_Report_${fileLabel}_${fileScope}.pdf`};
