@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NACHIAS | HR Portal</title>
+<link rel="icon" href="/hr/nachias-logo.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+:root{--navy:#292d91;--blue:#3b3f9f;--ink:#24263b;--muted:#6f7896;--line:#e0e5f3;--bg:#f5f6fb;--green:#3d6e59;--greenbg:#edf3ef;--orange:#8b6b40;--orangebg:#f5f0e8;--red:#9d4e58;--redbg:#f7edef;--purplebg:#eeeffa;--thread:#d8363c;--prev:#7b82e0;--cur:#3b3fa8;--shadow:0 4px 15px #252b8309}
+*{box-sizing:border-box}body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}
+.btn{border:1px solid transparent;border-radius:10px;padding:10px 14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}.primary{background:var(--navy);color:#fff}.outline{background:#fff;border-color:#d6dcef;color:var(--navy)}.soft{background:var(--purplebg);color:var(--navy)}.danger{background:var(--redbg);color:var(--red)}.sm{padding:7px 10px;font-size:12px}.full{width:100%}
+.brand{display:flex;align-items:center;gap:11px;color:var(--navy);font-size:21px;font-weight:850}.logo{width:43px;height:43px;object-fit:contain;border-radius:50%;background:#fff}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 20% 15%,#e3e6ff,transparent 34%),linear-gradient(135deg,#f8f9ff,#edf0fb)}.login-card{width:min(450px,100%);background:#fff;border:1px solid var(--line);border-radius:23px;padding:32px;box-shadow:0 20px 65px #252b8317}.login-card h1{margin:24px 0 5px;font-size:27px;color:var(--navy)}.login-card p{color:var(--muted);line-height:1.5;margin-top:0}
+.field{display:flex;flex-direction:column;gap:7px;margin:13px 0}.field label{font-size:12px;font-weight:800;color:#5c6481}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;border:1px solid #d9def0;background:#fff;border-radius:9px;padding:10px 11px;outline:none;color:var(--ink)}.field textarea{min-height:86px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4549b81a}.hint{font-size:11px;color:var(--muted)}
+.login-foot{border-top:1px solid var(--line);padding-top:14px;margin-top:18px;color:var(--muted);font-size:11px;line-height:1.6}.err{color:var(--red);font-size:13px;font-weight:700;min-height:18px}
+.app{display:flex;min-height:100vh}.sidebar{width:248px;flex-shrink:0;background:#111;color:#fff;padding:20px 13px;display:flex;flex-direction:column}.sidebar .brand{padding:0 10px 23px;color:#fff}.nav-label{padding:13px 13px 7px;color:#aaa;text-transform:uppercase;font-size:10px;letter-spacing:1px;font-weight:850}.nav{border:0;background:transparent;color:#ddd;padding:11px 13px;border-radius:10px;text-align:left;width:100%;font-weight:700;display:flex;gap:11px;align-items:center;margin:2px 0}.nav:hover,.nav.active{background:#fff;color:#111}.nav .ico{width:20px;text-align:center}.side-bottom{margin-top:auto;border-top:1px solid #333;padding:15px 10px 0}.user-mini{display:flex;align-items:center;gap:10px;margin-bottom:12px}.user-mini .name{color:#fff}.user-mini .sub{color:#bbb}.sidebar .btn.outline{background:#111;border-color:#666;color:#fff}
+.avatar{width:36px;height:36px;border-radius:50%;background:#e9eaff;color:var(--navy);display:grid;place-items:center;font-size:12px;font-weight:900;flex-shrink:0}
+.main{flex:1;min-width:0}.content{padding:25px 28px 42px;max-width:1500px;margin:auto}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:20px;flex-wrap:wrap}.heading h1{margin:0 0 5px;font-size:25px;color:var(--navy)}.heading p{margin:0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:15px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.metric{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px 19px;box-shadow:var(--shadow);position:relative;overflow:hidden}.metric:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:#a8b9eb}.metric.greenline:before{background:#5dd38c}.metric.orangeline:before{background:#ffb36b}.metric.redline:before{background:#fa8c94}.metric-label{font-size:11px;color:#737b97;font-weight:850;text-transform:uppercase;letter-spacing:.55px}.metric-value{font-size:30px;font-weight:900;color:var(--navy);margin:7px 0 2px;letter-spacing:-.7px}.metric-note{font-size:12px;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);margin-bottom:17px;min-width:0}.panel-head{padding:17px 19px;border-bottom:1px solid #edf0f8;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.panel-head h2{font-size:16px;margin:0;color:var(--navy)}.panel-body{padding:18px 19px}.two-col{grid-template-columns:1fr 1fr}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select{width:auto;min-width:150px;padding:9px 10px;font-size:13px}.toolbar .search{min-width:230px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;background:#f8f9fe;color:#737b97;text-transform:uppercase;font-size:10px;letter-spacing:.55px;padding:12px 13px;border-bottom:1px solid var(--line)}td{padding:12px 13px;border-bottom:1px solid #edf0f8;font-size:13px}tbody tr:hover{background:#fafbff}tbody tr:last-child td{border-bottom:0}td .actions{flex-wrap:nowrap}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.person{display:flex;align-items:center;gap:10px}.name{font-weight:800}.sub{font-size:11px;color:var(--muted);margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:850;white-space:nowrap}.pill.green{background:var(--greenbg);color:var(--green)}.pill.orange{background:var(--orangebg);color:var(--orange)}.pill.red{background:var(--redbg);color:var(--red)}.pill.blue{background:var(--purplebg);color:var(--navy)}
+.notice{background:#f0f2ff;border:1px solid #dfe3fb;color:#3d437e;border-radius:12px;padding:13px 15px;font-size:13px;margin-bottom:16px;line-height:1.5}.notice.ok{background:var(--greenbg);border-color:#d3e3d9;color:var(--green)}.notice.warn{background:var(--orangebg);border-color:#ebdfcc;color:var(--orange)}
+.unit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.unit-card{border:1px solid var(--line);border-radius:13px;padding:14px 15px;background:#fff}.unit-card.pending{background:#fcfcfe;border-style:dashed}.unit-card h3{margin:0;font-size:15px;color:var(--navy)}.unit-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.unit-stats{display:flex;gap:16px;font-size:12px;color:var(--muted);flex-wrap:wrap}.unit-stats b{display:block;font-size:19px;color:var(--ink)}.games{margin-top:9px;font-size:12px;color:#4c5370}
+.bars{display:flex;flex-direction:column;gap:11px}.bar-row{display:grid;grid-template-columns:130px 1fr 92px;gap:10px;align-items:center;font-size:13px}.bar-label{font-weight:700}.track{height:22px;position:relative;border-left:1px solid #cfd5ea}.bar{height:100%;background:var(--cur);border-radius:0 4px 4px 0;min-width:2px}.bar.prev{background:var(--prev)}.bar-val{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}.bar-val.na{color:var(--muted);font-weight:400;font-size:12px}
+.pair{display:flex;flex-direction:column;gap:2px}.pair .bar{height:11px}.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);align-items:center}.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.delta{font-weight:800;font-size:12px}.delta.up{color:var(--green)}.delta.down{color:var(--red)}.delta.flat{color:var(--muted)}
+.quote-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.quote{border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:13px;line-height:1.5}.quote h4{margin:0 0 8px;color:var(--navy);font-size:14px}.quote .lab{font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:850;margin-top:6px}.quote .lab.g{color:var(--green)}.quote .lab.r{color:var(--red)}.quote p{margin:2px 0 4px;white-space:pre-wrap}
+.snap-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}.snap-head .logo{width:48px;height:48px}.snap-head h2{margin:0;color:var(--navy);font-size:21px}.snap-head .thread{height:3px;width:60px;background:var(--thread);border-radius:3px;margin-top:5px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.span2{grid-column:1/-1}.rate-box{background:var(--purplebg);border-radius:10px;padding:10px 12px;font-weight:800;color:var(--navy);font-size:20px}
+.game-row{display:flex;gap:8px;margin-bottom:8px}.game-row input{flex:1}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.ph{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#eef0f8;border:1px solid var(--line)}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph button{position:absolute;top:5px;right:5px;border:0;background:#000a;color:#fff;border-radius:50%;width:24px;height:24px;font-weight:900;line-height:1}.ph-add{display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed #c9cfe8;border-radius:10px;color:var(--navy);font-weight:800;font-size:13px;cursor:pointer;text-align:center;padding:6px;background:#fafbff}
+.modal-bg{position:fixed;inset:0;background:#14163a66;display:grid;place-items:center;padding:18px;z-index:80}.modal{background:#fff;border-radius:18px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 80px #0004}.modal.wide{width:min(980px,100%)}.modal-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:#fff;z-index:1}.modal-head h3{margin:0;color:var(--navy)}.modal-body{padding:16px 20px 20px}.x{border:0;background:var(--purplebg);color:var(--navy);border-radius:50%;width:32px;height:32px;font-weight:900}
+.cred{background:#f8f9fe;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;line-height:1.9}.cred b{color:var(--navy)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:11px;font-size:14px;z-index:99;box-shadow:0 10px 30px #0003;max-width:90vw}
+.tip{position:fixed;pointer-events:none;background:#111;color:#fff;font-size:12px;padding:7px 10px;border-radius:8px;z-index:95;white-space:pre;line-height:1.45}
+.loading{padding:60px;text-align:center;color:var(--muted)}
+@media(max-width:1050px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}}
+@media(max-width:820px){.app{flex-direction:column}.sidebar{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:4px}.sidebar .brand{padding:0 10px 0 0;font-size:17px}.sidebar .brand .logo{width:34px;height:34px}.nav-label,.user-mini{display:none}.nav{width:auto;padding:9px 11px}.side-bottom{margin:0 0 0 auto;border:0;padding:0}.content{padding:18px 12px 40px}.unit-grid,.quote-grid,.form-grid{grid-template-columns:1fr}.span2{grid-column:auto}.bar-row{grid-template-columns:96px 1fr 70px}.metric-value{font-size:24px}.metric{padding:13px}}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-wrap">
+ <div class="login-card">
+  <div class="brand"><img class="logo" src="/hr/nachias-logo.png" alt="NACHIAS logo"><span>NACHIAS</span></div>
+  <h1>HR Portal</h1>
+  <p>Nachias Team Connect (NTC) — unit submissions, FOE logins and monthly reports.</p>
+  <form id="loginForm">
+   <div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" placeholder="you@nachias.com" autocomplete="username" required></div>
+   <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required></div>
+   <div class="err" id="loginErr"></div>
+   <button class="btn primary full" type="submit" id="loginBtn" disabled>Connecting…</button>
+  </form>
+  <div class="login-foot">HR signs in with the HR account. Each unit's FOE signs in with the login created by HR in the FOE Directory.</div>
+ </div>
+</div>
+
+<div id="app" class="app hidden">
+ <aside class="sidebar">
+  <div class="brand"><img class="logo" src="/hr/nachias-logo.png" alt=""><span>NACHIAS</span></div>
+  <div id="nav"></div>
+  <div class="side-bottom">
+   <div class="user-mini"><div class="avatar" id="meAvatar"></div><div><div class="name" id="meName"></div><div class="sub" id="meSub"></div></div></div>
+   <button class="btn outline sm full" id="logoutBtn">Log out</button>
+  </div>
+ </aside>
+ <main class="main"><div class="content" id="content"></div></main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="tip" class="tip hidden"></div>
+
+<script>
+/* ===================== CONFIG ===================== */
+const SUPABASE_URL='https://kytdnyoqflwmxmpoqjev.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5dGRueW9xZmx3bXhtcG9xamV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyMTUxNzksImV4cCI6MjEwNzc5MTE3OX0.xcHZG5UJ-eB6NZuPDQ2MPyUHPf_z2ib6jKulZV08kbY';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+/* All HR-portal rows live in the existing crm_data table (id int, payload json):
+   1000            -> HR config (HR login + FOE accounts)
+   10000000+YYYYMM*10+unit -> NTC submission details (one per unit per month)
+   20000000+YYYYMM*10+unit -> NTC photos for that submission                    */
+const CONFIG_ID=1000,META_BASE=10000000,IMG_BASE=20000000,MAX_PHOTOS=7;
+const UNITS=[{key:'headoffice',name:'Head Office'},{key:'kalavasal',name:'Kalavasal'},{key:'samayanallur',name:'Samayanallur'},{key:'thirumangalam',name:'Thirumangalam'},{key:'sidco',name:'SIDCO'},{key:'sivagangai',name:'Sivagangai'}];
+const DEFAULT_HR={email:'hr@nachias.com',password:'Nachias@123',name:'HR Executive'};
+
+/* ===================== HELPERS ===================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const curMonth=()=>todayISO().slice(0,7);
+const monthLabel=m=>`${MONTH[Number(m.slice(5))-1]} ${m.slice(0,4)}`;
+const monShort=m=>`${MON[Number(m.slice(5))-1]} ${m.slice(0,4)}`;
+const addMonths=(m,n)=>{let y=Number(m.slice(0,4)),mo=Number(m.slice(5))+n;while(mo<1){mo+=12;y--}while(mo>12){mo-=12;y++}return `${y}-${pad(mo)}`};
+const monthEnd=m=>{const d=new Date(Number(m.slice(0,4)),Number(m.slice(5)),0);return `${m}-${pad(d.getDate())}`};
+const fmtDate=iso=>{if(!iso)return '—';const[y,m,d]=iso.slice(0,10).split('-');return `${Number(d)} ${MON[Number(m)-1]} ${y}`};
+const unitIdx=k=>UNITS.findIndex(u=>u.key===k);
+const unitName=k=>(UNITS.find(u=>u.key===k)||{}).name||k;
+const ymNum=m=>Number(m.replace('-',''));
+const metaId=(m,k)=>META_BASE+ymNum(m)*10+unitIdx(k);
+const imgId=(m,k)=>IMG_BASE+ymNum(m)*10+unitIdx(k);
+const rateOf=s=>s&&Number(s.totalEmployees)>0?Math.round(Number(s.participants)/Number(s.totalEmployees)*1000)/10:0;
+const pct=v=>`${(Math.round(v*10)/10).toFixed(1)}%`;
+const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+function openModal(title,body,wide){$('modalRoot').innerHTML=`<div class="modal-bg" id="mbg"><div class="modal ${wide?'wide':''}"><div class="modal-head"><h3>${title}</h3><button class="x" onclick="closeModal()" aria-label="Close">✕</button></div><div class="modal-body">${body}</div></div></div>`;$('mbg').addEventListener('click',e=>{if(e.target.id==='mbg')closeModal()})}
+function closeModal(){$('modalRoot').innerHTML=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+/* lightweight hover tooltip for any element with data-tip */
+document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-tip]');const tip=$('tip');if(!el){tip.classList.add('hidden');return}tip.textContent=el.dataset.tip;tip.classList.remove('hidden')});
+document.addEventListener('mousemove',e=>{const tip=$('tip');if(tip.classList.contains('hidden'))return;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+14)+'px'});
+
+/* ===================== DATA ===================== */
+let cfg=null,metas=[],user=null,page='',selMonth=curMonth(),draft=null,busy=false,foeFilter={q:'',unit:'all',status:'all'};
+function normCfg(p){p=p&&typeof p==='object'?p:{};p.hr=Object.assign({},DEFAULT_HR,p.hr||{});p.foes=Array.isArray(p.foes)?p.foes:[];return p}
+async function fetchCfg(){const{data,error}=await sb.from('crm_data').select('payload').eq('id',CONFIG_ID).maybeSingle();if(error)throw error;
+ if(!data){const p=normCfg({});const{error:e}=await sb.from('crm_data').upsert({id:CONFIG_ID,payload:p});if(e)throw e;return p}return normCfg(data.payload)}
+async function mutateCfg(fn,okMsg){if(busy)return false;busy=true;
+ try{const fresh=await fetchCfg();if(fn(fresh)===false){busy=false;return false}fresh.updatedAt=new Date().toISOString();
+  const{error}=await sb.from('crm_data').upsert({id:CONFIG_ID,payload:fresh});if(error)throw error;cfg=fresh;busy=false;if(okMsg)toast(okMsg);render();return true}
+ catch(e){console.error(e);busy=false;toast('Could not save to the server. Check your connection and try again.');return false}}
+async function fetchMetas(){const{data,error}=await sb.from('crm_data').select('id,payload').gte('id',META_BASE).lt('id',IMG_BASE);if(error)throw error;
+ metas=(data||[]).map(r=>r.payload).filter(p=>p&&p.unit&&p.month)}
+const subFor=(m,k)=>metas.find(s=>s.month===m&&s.unit===k);
+async function fetchImages(ids){if(!ids.length)return{};const{data,error}=await sb.from('crm_data').select('id,payload').in('id',ids);if(error)throw error;const o={};(data||[]).forEach(r=>o[r.id]=(r.payload&&r.payload.images)||[]);return o}
+async function refresh(){try{[cfg]=await Promise.all([fetchCfg(),fetchMetas()]);render();toast('Data refreshed')}catch(e){console.error(e);toast('Could not reach the server.')}}
+
+/* ===================== AUTH ===================== */
+const SESSION_KEY='nachiasHRSession';
+function resolveUser(email,password,checkPw){email=String(email||'').trim().toLowerCase();
+ if(email===cfg.hr.email.toLowerCase()){if(checkPw&&password!==cfg.hr.password)return{err:'Incorrect password.'};return{user:{role:'hr',email,name:cfg.hr.name||'HR Executive'}}}
+ const f=cfg.foes.find(x=>x.email.toLowerCase()===email);if(!f)return{err:'No account found for this email. Ask HR to create your FOE login.'};
+ if(checkPw&&password!==f.password)return{err:'Incorrect password.'};if(!f.active)return{err:'This login has been deactivated. Please contact HR.'};
+ return{user:{role:'foe',email,foeId:f.id,unit:f.unit,name:f.name}}}
+function enterApp(u){user=u;localStorage.setItem(SESSION_KEY,JSON.stringify({email:u.email}));$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');
+ page=u.role==='hr'?'dash':'submit';draft=null;render()}
+function logout(){localStorage.removeItem(SESSION_KEY);user=null;$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');$('loginPassword').value=''}
+$('logoutBtn').onclick=logout;
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();if(!cfg)return;const r=resolveUser($('loginEmail').value,$('loginPassword').value,true);if(r.err){$('loginErr').textContent=r.err;return}$('loginErr').textContent='';enterApp(r.user)});
+
+/* ===================== SHELL ===================== */
+const NAV={hr:[['dash','📊','NTC Dashboard'],['subs','🗂️','Unit Submissions'],['foes','👥','FOE Directory'],['account','⚙️','HR Account']],foe:[['submit','📝','Submit NTC'],['history','🕘','My NTC History']]};
+function render(){if(!user)return;
+ const r=resolveUser(user.email,null,false);if(r.err){logout();$('loginErr').textContent=r.err;return}user=Object.assign(r.user,{});
+ $('nav').innerHTML=`<div class="nav-label">${user.role==='hr'?'HR':'FOE · '+esc(unitName(user.unit))}</div>`+NAV[user.role].map(([k,i,l])=>`<button class="nav ${page===k?'active':''}" onclick="go('${k}')"><span class="ico">${i}</span>${l}</button>`).join('');
+ $('meAvatar').textContent=initials(user.name);$('meName').textContent=user.name;$('meSub').textContent=user.role==='hr'?'HR Executive':unitName(user.unit)+' FOE';
+ const c=$('content');
+ ({dash:renderDash,subs:renderSubs,foes:renderFoes,account:renderAccount,submit:renderSubmit,history:renderHistory}[page]||renderDash)(c)}
+function go(p){page=p;if(p!=='submit')draft=null;render();scrollTo(0,0)}
+function monthOptions(sel,count=12,from=curMonth()){let o='';for(let i=0;i<count;i++){const m=addMonths(from,-i);o+=`<option value="${m}" ${m===sel?'selected':''}>${monthLabel(m)}</option>`}return o}
+const metric=(l,v,n,c='')=>`<div class="metric ${c}"><div class="metric-label">${l}</div><div class="metric-value">${v}</div><div class="metric-note">${n}</div></div>`;
+
+/* ===================== MONTH STATS ===================== */
+function monthStats(m){const subs=UNITS.map(u=>subFor(m,u.key)).filter(Boolean);
+ const tot=subs.reduce((a,s)=>a+Number(s.totalEmployees||0),0),par=subs.reduce((a,s)=>a+Number(s.participants||0),0),games=subs.reduce((a,s)=>a+(s.games||[]).length,0);
+ return{subs,count:subs.length,tot,par,games,rate:tot?par/tot*100:0,pending:UNITS.filter(u=>!subFor(m,u.key))}}
+function deltaHtml(cur,prev){if(cur==null||prev==null)return '<span class="delta flat">—</span>';const d=Math.round((cur-prev)*10)/10;
+ if(d>0)return `<span class="delta up">▲ +${d.toFixed(1)} pts</span>`;if(d<0)return `<span class="delta down">▼ ${d.toFixed(1)} pts</span>`;return '<span class="delta flat">● no change</span>'}
+
+/* ===================== HR: DASHBOARD ===================== */
+function renderDash(c){const m=selMonth,prevM=addMonths(m,-1),st=monthStats(m),pst=monthStats(prevM);
+ const unitCards=UNITS.map(u=>{const s=subFor(m,u.key);if(!s)return `<div class="unit-card pending"><div class="unit-top"><h3>${u.name}</h3><span class="pill orange">⏳ Pending</span></div><div class="muted small">NTC not yet submitted for ${monthLabel(m)}.</div></div>`;
+  return `<div class="unit-card"><div class="unit-top"><h3>${u.name}</h3><span class="pill green">✓ Submitted</span></div>
+  <div class="unit-stats"><div><b>${pct(rateOf(s))}</b>Participation</div><div><b>${s.participants}/${s.totalEmployees}</b>Participants</div><div><b>${(s.games||[]).length}</b>Games</div></div>
+  <div class="games">📅 ${fmtDate(s.date)} &nbsp;·&nbsp; 🎯 ${esc((s.games||[]).join(', '))}</div></div>`}).join('');
+ const bars=UNITS.map(u=>{const s=subFor(m,u.key);if(!s)return `<div class="bar-row"><div class="bar-label">${u.name}</div><div class="track"></div><div class="bar-val na">Not submitted</div></div>`;const r=rateOf(s);
+  return `<div class="bar-row"><div class="bar-label">${u.name}</div><div class="track"><div class="bar" style="width:${Math.min(r,100)}%" data-tip="${u.name}\n${pct(r)} participation\n${s.participants} of ${s.totalEmployees} employees"></div></div><div class="bar-val">${pct(r)}</div></div>`}).join('');
+ const cmp=UNITS.map(u=>{const s=subFor(m,u.key),p=subFor(prevM,u.key);const rs=s?rateOf(s):null,rp=p?rateOf(p):null;
+  return `<div class="bar-row"><div class="bar-label">${u.name}</div><div class="track pair">
+   <div class="bar prev" style="width:${rp==null?0:Math.min(rp,100)}%" data-tip="${u.name} · ${monShort(prevM)}\n${rp==null?'Not submitted':pct(rp)}"></div>
+   <div class="bar" style="width:${rs==null?0:Math.min(rs,100)}%" data-tip="${u.name} · ${monShort(m)}\n${rs==null?'Not submitted':pct(rs)}"></div></div>
+   <div>${deltaHtml(rs,rp)}</div></div>`}).join('');
+ const months=[5,4,3,2,1,0].map(i=>addMonths(m,-i));
+ const trendRows=UNITS.map(u=>`<tr><td class="name">${u.name}</td>${months.map(mm=>{const s=subFor(mm,u.key);return `<td class="num">${s?pct(rateOf(s)):'<span class="muted">—</span>'}</td>`}).join('')}<td>${deltaHtml(subFor(m,u.key)?rateOf(subFor(m,u.key)):null,subFor(prevM,u.key)?rateOf(subFor(prevM,u.key)):null)}</td></tr>`).join('')
+  +`<tr><td class="name">All units</td>${months.map(mm=>{const t=monthStats(mm);return `<td class="num name">${t.count?pct(t.rate):'<span class="muted">—</span>'}</td>`}).join('')}<td>${deltaHtml(st.count?st.rate:null,pst.count?pst.rate:null)}</td></tr>`;
+ const quotes=st.subs.map(s=>`<div class="quote"><h4>${esc(unitName(s.unit))}</h4><div class="lab g">✓ What went well</div><p>${esc(s.wentWell||'—')}</p><div class="lab r">✗ What didn't go well</div><p>${esc(s.didntGoWell||'—')}</p></div>`).join('');
+ c.innerHTML=`<div class="heading"><div><h1>Nachias Team Connect (NTC)</h1><p>Monthly NTC status across all ${UNITS.length} units — filled by each unit's FOE.</p></div>
+  <div class="actions"><select class="btn outline" style="font-weight:700" onchange="selMonth=this.value;render()">${monthOptions(m,18)}</select>
+  <button class="btn outline" onclick="refresh()">↻ Refresh</button><button class="btn soft" id="snapBtn" onclick="downloadSnapshot()">🖼️ Dashboard image</button><button class="btn primary" id="pptBtn" onclick="downloadPPT('${m}')">⬇ Download NTC report (PPT)</button></div></div>
+ <div id="snap" style="background:var(--bg);padding:4px">
+  <div class="snap-head"><img class="logo" src="/hr/nachias-logo.png" alt=""><div><h2>NTC Report — ${monthLabel(m)}</h2><div class="thread"></div></div></div>
+  <div class="grid metrics">${metric('Units submitted',`${st.count}/${UNITS.length}`,st.pending.length?`Pending: ${st.pending.map(u=>u.name).join(', ')}`:'All units submitted',st.pending.length?'orangeline':'greenline')}
+   ${metric('Overall participation',st.count?pct(st.rate):'—',st.count&&pst.count?`${monShort(prevM)}: ${pct(pst.rate)}`:'Participants ÷ total employees')}
+   ${metric('Participants',st.par,`of ${st.tot} employees in submitted units`,'greenline')}
+   ${metric('Games played',st.games,`Across ${st.count} unit${st.count===1?'':'s'}`)}</div>
+  <div class="panel"><div class="panel-head"><h2>Unit submission status — ${monthLabel(m)}</h2><span class="pill ${st.pending.length?'orange':'green'}">${st.count} of ${UNITS.length} submitted</span></div><div class="panel-body"><div class="unit-grid">${unitCards}</div></div></div>
+  <div class="grid two-col">
+   <div class="panel"><div class="panel-head"><h2>Participation rate by unit</h2><span class="muted small">${monthLabel(m)}</span></div><div class="panel-body"><div class="bars">${bars}</div></div></div>
+   <div class="panel"><div class="panel-head"><h2>Month-on-month comparison</h2><div class="legend"><span><i class="sw" style="background:var(--prev)"></i>${monShort(prevM)}</span><span><i class="sw" style="background:var(--cur)"></i>${monShort(m)}</span></div></div><div class="panel-body"><div class="bars">${cmp}</div></div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Participation trend — last 6 months</h2></div><div class="panel-body table-wrap"><table><thead><tr><th>Unit</th>${months.map(mm=>`<th class="num">${monShort(mm)}</th>`).join('')}<th>Change vs ${monShort(prevM)}</th></tr></thead><tbody>${trendRows}</tbody></table></div></div>
+  ${quotes?`<div class="panel"><div class="panel-head"><h2>Unit feedback — what went well / what didn't</h2></div><div class="panel-body"><div class="quote-grid">${quotes}</div></div></div>`:''}
+ </div>`}
+
+async function downloadSnapshot(){const b=$('snapBtn');b.disabled=true;b.textContent='Preparing…';
+ try{const cv=await html2canvas($('snap'),{scale:2,backgroundColor:'#f5f6fb',useCORS:true});const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download=`NTC_Dashboard_${selMonth}.png`;a.click()}
+ catch(e){console.error(e);toast('Could not create the image.')}b.disabled=false;b.textContent='🖼️ Dashboard image'}
+
+/* ===================== HR: SUBMISSIONS ===================== */
+function renderSubs(c){const m=selMonth;
+ const rows=UNITS.map(u=>{const s=subFor(m,u.key);return `<tr><td class="name">${u.name}</td><td>${s?'<span class="pill green">✓ Submitted</span>':'<span class="pill orange">⏳ Pending</span>'}</td>
+  <td>${s?fmtDate(s.date):'—'}</td><td class="num">${s?s.totalEmployees:'—'}</td><td class="num">${s?s.participants:'—'}</td><td class="num">${s?pct(rateOf(s)):'—'}</td><td class="num">${s?(s.games||[]).length:'—'}</td>
+  <td>${s?esc((s.games||[]).join(', ')):'—'}</td><td class="num">${s?s.imageCount||0:'—'}</td><td>${s?`<div class="sub">${esc(s.foeName||s.submittedBy||'')}</div><div class="sub">${fmtDate(s.updatedAt||s.submittedAt)}</div>`:'—'}</td>
+  <td>${s?`<button class="btn outline sm" onclick="viewSub('${m}','${u.key}')">View</button>`:''}</td></tr>`}).join('');
+ c.innerHTML=`<div class="heading"><div><h1>Unit Submissions</h1><p>Every unit's NTC entry for the month, with photos.</p></div><div class="actions"><select class="btn outline" style="font-weight:700" onchange="selMonth=this.value;render()">${monthOptions(m,18)}</select><button class="btn outline" onclick="refresh()">↻ Refresh</button></div></div>
+ <div class="panel"><div class="panel-head"><h2>${monthLabel(m)}</h2></div><div class="panel-body table-wrap"><table><thead><tr><th>Unit</th><th>Status</th><th>NTC date</th><th class="num">Total employees</th><th class="num">Participants</th><th class="num">Rate</th><th class="num">Games</th><th>Game names</th><th class="num">Photos</th><th>Submitted by</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+async function viewSub(m,k){const s=subFor(m,k);if(!s)return;
+ openModal(`${esc(unitName(k))} — NTC ${monthLabel(m)}`,`<div class="unit-stats" style="margin-bottom:14px"><div><b>${fmtDate(s.date)}</b>NTC date</div><div><b>${s.totalEmployees}</b>Total employees</div><div><b>${s.participants}</b>Participants</div><div><b>${pct(rateOf(s))}</b>Rate</div><div><b>${(s.games||[]).length}</b>Games</div></div>
+ <div class="games" style="margin-bottom:12px">🎯 ${esc((s.games||[]).join(', '))}</div>
+ <div class="quote-grid" style="margin-bottom:14px"><div class="quote"><div class="lab g">✓ What went well</div><p>${esc(s.wentWell||'—')}</p></div><div class="quote"><div class="lab r">✗ What didn't go well</div><p>${esc(s.didntGoWell||'—')}</p></div></div>
+ <div class="photos" id="subPhotos"><div class="muted small">Loading photos…</div></div>`,true);
+ try{const im=await fetchImages([imgId(m,k)]);const list=im[imgId(m,k)]||[];const el=$('subPhotos');if(!el)return;
+  el.innerHTML=list.length?list.map((d,i)=>`<a class="ph" href="${d}" download="${k}_${m}_photo${i+1}.jpg" title="Download photo"><img src="${d}" alt="NTC photo ${i+1}"></a>`).join(''):'<div class="muted small">No photos uploaded.</div>'}
+ catch(e){const el=$('subPhotos');if(el)el.innerHTML='<div class="err">Could not load photos.</div>'}}
+
+/* ===================== HR: FOE DIRECTORY ===================== */
+const defaultEmail=k=>`${k}.foe@nachias.com`;
+const defaultPw=k=>`${unitName(k).replace(/\s+/g,'')}@123`;
+function renderFoes(c){const f=foeFilter,list=cfg.foes.filter(x=>(f.unit==='all'||x.unit===f.unit)&&(f.status==='all'||(f.status==='active')===!!x.active)&&(!f.q||`${x.name} ${x.email} ${unitName(x.unit)}`.toLowerCase().includes(f.q.toLowerCase())));
+ const covered=new Set(cfg.foes.filter(x=>x.active).map(x=>x.unit));const m=curMonth();
+ const rows=list.map(x=>`<tr><td><div class="person"><div class="avatar">${initials(x.name)}</div><div><div class="name">${esc(x.name)}</div><div class="sub">${esc(x.email)}</div></div></div></td>
+  <td>${esc(unitName(x.unit))}</td><td>${esc(x.phone||'—')}</td><td>${fmtDate(x.createdAt)}</td><td>${x.active?'<span class="pill green">Active</span>':'<span class="pill red">Inactive</span>'}</td>
+  <td>${subFor(m,x.unit)?'<span class="pill green">✓ Submitted</span>':'<span class="pill orange">Pending</span>'}</td>
+  <td><div class="actions"><button class="btn outline sm" onclick="viewFoe('${x.id}')">View</button><button class="btn outline sm" onclick="editFoe('${x.id}')">Edit</button>
+  <button class="btn soft sm" onclick="toggleFoe('${x.id}')">${x.active?'Deactivate':'Activate'}</button><button class="btn danger sm" onclick="deleteFoe('${x.id}')">Delete</button></div></td></tr>`).join('');
+ c.innerHTML=`<div class="heading"><div><h1>FOE Directory</h1><p>Create unit FOE logins, assign units, and maintain active status.</p></div><button class="btn primary" onclick="editFoe()">＋ Add FOE</button></div>
+ <div class="grid metrics">${metric('Total FOEs',cfg.foes.length,'All records')}${metric('Active',cfg.foes.filter(x=>x.active).length,'Can log in','greenline')}${metric('Inactive',cfg.foes.filter(x=>!x.active).length,'Access blocked','redline')}${metric('Units without FOE',UNITS.length-covered.size,UNITS.filter(u=>!covered.has(u.key)).map(u=>u.name).join(', ')||'Every unit has a login','orangeline')}</div>
+ <div class="panel"><div class="panel-head"><h2>FOE directory</h2><span class="muted small">"${monShort(m)} NTC" shows this month's submission for the FOE's unit</span></div><div class="panel-body">
+  <div class="toolbar"><input class="search" placeholder="Search name, unit or email" value="${esc(f.q)}" oninput="foeFilter.q=this.value;clearTimeout(window._fq);window._fq=setTimeout(()=>{render();const s=document.querySelector('.search');s.focus();s.setSelectionRange(s.value.length,s.value.length)},250)">
+  <select onchange="foeFilter.unit=this.value;render()"><option value="all">All units</option>${UNITS.map(u=>`<option value="${u.key}" ${f.unit===u.key?'selected':''}>${u.name}</option>`).join('')}</select>
+  <select onchange="foeFilter.status=this.value;render()"><option value="all">All statuses</option><option value="active" ${f.status==='active'?'selected':''}>Active</option><option value="inactive" ${f.status==='inactive'?'selected':''}>Inactive</option></select></div>
+  <div class="table-wrap"><table><thead><tr><th>FOE</th><th>Unit</th><th>Phone</th><th>Created</th><th>Status</th><th>${monShort(m)} NTC</th><th>Actions</th></tr></thead><tbody>${rows||`<tr><td colspan="7" class="muted" style="text-align:center;padding:30px">${cfg.foes.length?'No FOEs match the filters.':'No FOE logins yet. Click “＋ Add FOE” to create one for each unit.'}</td></tr>`}</tbody></table></div></div></div>`}
+function editFoe(id){const x=id?cfg.foes.find(f=>f.id===id):null;const used=new Set(cfg.foes.filter(f=>f.active&&f.id!==id).map(f=>f.unit));const firstFree=(UNITS.find(u=>!used.has(u.key))||UNITS[0]).key;const unit=x?x.unit:firstFree;
+ openModal(x?'Edit FOE':'Add FOE',`<form id="foeForm"><div class="form-grid">
+  <div class="field"><label>FOE name</label><input id="fName" required value="${esc(x?x.name:'')}" placeholder="e.g. Priya R"></div>
+  <div class="field"><label>Unit</label><select id="fUnit">${UNITS.map(u=>`<option value="${u.key}" ${u.key===unit?'selected':''}>${u.name}${used.has(u.key)?' (has FOE)':''}</option>`).join('')}</select></div>
+  <div class="field span2"><label>Login email</label><input id="fEmail" type="email" required value="${esc(x?x.email:defaultEmail(unit))}"></div>
+  <div class="field"><label>Password</label><input id="fPw" required minlength="6" value="${esc(x?x.password:defaultPw(unit))}"></div>
+  <div class="field"><label>Phone (optional)</label><input id="fPhone" value="${esc(x?x.phone||'':'')}"></div></div>
+  <div class="err" id="fErr"></div><button class="btn primary full" type="submit">${x?'Save changes':'Create FOE login'}</button></form>`);
+ let emailTouched=!!x,pwTouched=!!x;$('fEmail').oninput=()=>emailTouched=true;$('fPw').oninput=()=>pwTouched=true;
+ $('fUnit').onchange=e=>{if(!emailTouched)$('fEmail').value=defaultEmail(e.target.value);if(!pwTouched)$('fPw').value=defaultPw(e.target.value)};
+ $('foeForm').onsubmit=async e=>{e.preventDefault();const v={name:$('fName').value.trim(),unit:$('fUnit').value,email:$('fEmail').value.trim().toLowerCase(),password:$('fPw').value.trim(),phone:$('fPhone').value.trim()};
+  if(v.password.length<6){$('fErr').textContent='Password must be at least 6 characters.';return}
+  let newId=x?x.id:uid();
+  const ok=await mutateCfg(fr=>{if(v.email===fr.hr.email.toLowerCase()||fr.foes.some(f=>f.id!==newId&&f.email.toLowerCase()===v.email)){$('fErr').textContent='This email is already used by another login.';return false}
+   if(x){const t=fr.foes.find(f=>f.id===x.id);if(!t)return false;Object.assign(t,v)}else fr.foes.push(Object.assign({id:newId,active:true,createdAt:todayISO()},v))},x?'FOE updated':'FOE login created');
+  if(ok){if(x)closeModal();else viewFoe(newId)}}}
+function credText(f){return `Nachias HR Portal — NTC login\nUnit: ${unitName(f.unit)}\nLink: ${location.origin}/hr/\nLogin email: ${f.email}\nPassword: ${f.password}`}
+function viewFoe(id){const f=cfg.foes.find(x=>x.id===id);if(!f)return;
+ openModal(esc(f.name),`<div class="cred"><div>Unit: <b>${esc(unitName(f.unit))}</b></div><div>Portal link: <b>${esc(location.origin)}/hr/</b></div><div>Login email: <b>${esc(f.email)}</b></div><div>Password: <b>${esc(f.password)}</b></div><div>Phone: <b>${esc(f.phone||'—')}</b></div><div>Status: ${f.active?'<span class="pill green">Active</span>':'<span class="pill red">Inactive</span>'}</div></div>
+ <p class="small muted">Copy these login details and send them to the FOE. They log in at the link above and submit their unit's NTC every month.</p>
+ <div class="actions"><button class="btn primary" onclick="copyCred('${f.id}')">📋 Copy login details</button><button class="btn outline" onclick="closeModal()">Done</button></div>`)}
+async function copyCred(id){const f=cfg.foes.find(x=>x.id===id);try{await navigator.clipboard.writeText(credText(f));toast('Login details copied — paste them in WhatsApp or email')}catch(e){prompt('Copy the login details:',credText(f))}}
+function toggleFoe(id){mutateCfg(fr=>{const t=fr.foes.find(f=>f.id===id);if(!t)return false;t.active=!t.active},'Status updated')}
+function deleteFoe(id){const f=cfg.foes.find(x=>x.id===id);if(!f)return;
+ openModal('Delete FOE?',`<p>Delete the login for <b>${esc(f.name)}</b> (${esc(unitName(f.unit))})? They will no longer be able to log in. The unit's past NTC submissions are kept.</p><p class="small muted">To block access but keep the record, use Deactivate instead.</p><div class="actions"><button class="btn danger" onclick="closeModal();mutateCfg(fr=>{fr.foes=fr.foes.filter(x=>x.id!=='${f.id}')},'FOE deleted')">Delete login</button><button class="btn outline" onclick="closeModal()">Cancel</button></div>`)}
+
+/* ===================== HR: ACCOUNT ===================== */
+function renderAccount(c){c.innerHTML=`<div class="heading"><div><h1>HR Account</h1><p>Change the HR login used to manage this portal.</p></div></div>
+ <div class="panel" style="max-width:560px"><div class="panel-body"><form id="accForm"><div class="field"><label>Display name</label><input id="aName" value="${esc(cfg.hr.name)}" required></div>
+ <div class="field"><label>HR login email</label><input id="aEmail" type="email" value="${esc(cfg.hr.email)}" required></div>
+ <div class="field"><label>New password</label><input id="aPw" type="password" minlength="6" placeholder="Leave blank to keep the current password"></div>
+ <div class="err" id="aErr"></div><button class="btn primary" type="submit">Save</button></form></div></div>`;
+ $('accForm').onsubmit=async e=>{e.preventDefault();const email=$('aEmail').value.trim().toLowerCase(),pw=$('aPw').value,name=$('aName').value.trim();
+  if(pw&&pw.length<6){$('aErr').textContent='Password must be at least 6 characters.';return}
+  const old=user.email;
+  const ok=await mutateCfg(fr=>{if(fr.foes.some(f=>f.email.toLowerCase()===email)){$('aErr').textContent='That email belongs to an FOE login.';return false}fr.hr.email=email;fr.hr.name=name;if(pw)fr.hr.password=pw;user.email=email},'HR account updated');
+  if(ok)localStorage.setItem(SESSION_KEY,JSON.stringify({email}));else user.email=old}}
+
+/* ===================== FOE: SUBMIT ===================== */
+function blankDraft(m){return{month:m,date:'',totalEmployees:'',participants:'',games:[''],wentWell:'',didntGoWell:'',images:[],loaded:true,existing:false}}
+async function loadDraft(m){const s=subFor(m,user.unit);if(!s){draft=blankDraft(m);render();return}
+ draft=Object.assign(blankDraft(m),JSON.parse(JSON.stringify(s)),{images:[],loaded:false,existing:true});if(!draft.games||!draft.games.length)draft.games=[''];render();
+ try{const im=await fetchImages([imgId(m,user.unit)]);if(draft&&draft.month===m){draft.images=im[imgId(m,user.unit)]||[];draft.loaded=true;render()}}catch(e){toast('Could not load saved photos.');draft.loaded=true;render()}}
+function renderSubmit(c){if(!draft){c.innerHTML='<div class="loading">Loading…</div>';loadDraft(curMonth());return}
+ const d=draft,s=subFor(d.month,user.unit),uName=unitName(user.unit);
+ c.innerHTML=`<div class="heading"><div><h1>Nachias Team Connect — ${esc(uName)}</h1><p>Fill this once each month after your unit's NTC.</p></div>
+  <select class="btn outline" style="font-weight:700" onchange="draft=null;loadDraft(this.value)">${monthOptions(d.month,3)}</select></div>
+ ${s?`<div class="notice ok">✓ <b>${monthLabel(d.month)} NTC submitted</b> on ${fmtDate(s.updatedAt||s.submittedAt)}. HR can see it now. You can still correct it below and save again.</div>`:`<div class="notice warn">⏳ <b>${monthLabel(d.month)} NTC is pending.</b> Fill the details below and press Submit.</div>`}
+ <form id="ntcForm"><div class="panel"><div class="panel-head"><h2>NTC details</h2></div><div class="panel-body"><div class="form-grid">
+  <div class="field"><label>NTC date</label><input type="date" id="nDate" required min="${d.month}-01" max="${monthEnd(d.month)}" value="${esc(d.date)}"></div>
+  <div class="field"><label>Total employees in unit</label><input type="number" id="nTotal" min="1" required inputmode="numeric" value="${esc(d.totalEmployees)}" placeholder="e.g. 52"></div>
+  <div class="field"><label>Employees who participated</label><input type="number" id="nPar" min="0" required inputmode="numeric" value="${esc(d.participants)}" placeholder="e.g. 45"></div>
+  <div class="field"><label>Participation rate (auto)</label><div class="rate-box" id="nRate">—</div></div>
+  <div class="field span2"><label>Games played (${d.games.length})</label><div id="gamesBox">${d.games.map((g,i)=>`<div class="game-row"><input required placeholder="Game ${i+1} name" value="${esc(g)}" oninput="draft.games[${i}]=this.value">${d.games.length>1?`<button type="button" class="btn danger sm" onclick="draft.games.splice(${i},1);render()">Remove</button>`:''}</div>`).join('')}</div>
+   <div><button type="button" class="btn soft sm" onclick="draft.games.push('');render()">＋ Add another game</button></div></div>
+ </div></div></div>
+ <div class="panel"><div class="panel-head"><h2>Photos (${d.images.length}/${MAX_PHOTOS})</h2><span class="muted small">Upload up to ${MAX_PHOTOS} photos — they go into the monthly report</span></div><div class="panel-body">
+  ${d.loaded?`<div class="photos">${d.images.map((im,i)=>`<div class="ph"><img src="${im}" alt="Photo ${i+1}"><button type="button" onclick="draft.images.splice(${i},1);render()" aria-label="Remove photo">✕</button></div>`).join('')}
+  ${d.images.length<MAX_PHOTOS?`<label class="ph-add">📷 Add photos<input type="file" accept="image/*" multiple class="hidden" onchange="addPhotos(this.files)"></label>`:''}</div>`:'<div class="muted small">Loading saved photos…</div>'}
+ </div></div>
+ <div class="panel"><div class="panel-head"><h2>Feedback</h2><span class="muted small">Simple words are fine</span></div><div class="panel-body"><div class="form-grid">
+  <div class="field"><label>✓ What went well</label><textarea id="nWell" required placeholder="e.g. Everyone enjoyed the tug of war, good team spirit">${esc(d.wentWell)}</textarea></div>
+  <div class="field"><label>✗ What didn't go well</label><textarea id="nBad" required placeholder="e.g. Started late, few staff missed due to shift">${esc(d.didntGoWell)}</textarea></div>
+ </div></div></div>
+ <div class="err" id="nErr"></div>
+ <button class="btn primary" type="submit" id="nSubmit" style="min-width:220px" ${d.loaded?'':'disabled'}>${s?'Save changes':`Submit ${monthLabel(d.month)} NTC`}</button></form>`;
+ const upd=()=>{d.date=$('nDate').value;d.totalEmployees=$('nTotal').value;d.participants=$('nPar').value;d.wentWell=$('nWell').value;d.didntGoWell=$('nBad').value;
+  const t=Number(d.totalEmployees),p=Number(d.participants);$('nRate').textContent=t>0&&d.participants!==''?pct(p/t*100):'—'};
+ ['nDate','nTotal','nPar','nWell','nBad'].forEach(id=>$(id).addEventListener('input',upd));upd();
+ $('ntcForm').onsubmit=e=>{e.preventDefault();upd();submitNTC()}}
+function compressImage(file,max=1400,q=.74){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',q))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
+async function addPhotos(files){const room=MAX_PHOTOS-draft.images.length;const list=[...files].slice(0,room);if(files.length>room)toast(`Only ${MAX_PHOTOS} photos allowed — extra photos were skipped.`);
+ for(const f of list){const d=await compressImage(f);if(d)draft.images.push(d)}render()}
+async function submitNTC(){const d=draft,err=t=>{$('nErr').textContent=t};const t=Number(d.totalEmployees),p=Number(d.participants);const games=d.games.map(g=>g.trim()).filter(Boolean);
+ if(!d.date||d.date.slice(0,7)!==d.month)return err(`Pick an NTC date inside ${monthLabel(d.month)}.`);
+ if(!(t>0))return err('Enter the total employees in your unit.');if(!(p>=0)||p>t)return err('Participants must be between 0 and the total employees.');
+ if(!games.length)return err('Add at least one game name.');if(!d.images.length)return err('Upload at least one photo (up to 7).');
+ const b=$('nSubmit');b.disabled=true;b.textContent='Saving…';err('');
+ try{const prev=subFor(d.month,user.unit),now=new Date().toISOString();
+  const{error:e1}=await sb.from('crm_data').upsert({id:imgId(d.month,user.unit),payload:{unit:user.unit,month:d.month,images:d.images}});if(e1)throw e1;
+  const meta={unit:user.unit,month:d.month,date:d.date,totalEmployees:t,participants:p,games,wentWell:d.wentWell.trim(),didntGoWell:d.didntGoWell.trim(),imageCount:d.images.length,submittedBy:user.email,foeName:user.name,submittedAt:prev&&prev.submittedAt||now,updatedAt:now};
+  const{error:e2}=await sb.from('crm_data').upsert({id:metaId(d.month,user.unit),payload:meta});if(e2)throw e2;
+  await fetchMetas();toast(`${monthLabel(d.month)} NTC submitted — HR can see it now`);draft.games=games;render();scrollTo(0,0)}
+ catch(e){console.error(e);b.disabled=false;b.textContent='Try again';err('Could not save. Check your internet connection and try again.')}}
+
+/* ===================== FOE: HISTORY ===================== */
+function renderHistory(c){const mine=metas.filter(s=>s.unit===user.unit).sort((a,b)=>b.month.localeCompare(a.month));
+ c.innerHTML=`<div class="heading"><div><h1>My NTC History</h1><p>${esc(unitName(user.unit))} — all submitted months.</p></div></div>
+ <div class="panel"><div class="panel-body table-wrap"><table><thead><tr><th>Month</th><th>NTC date</th><th class="num">Total</th><th class="num">Participants</th><th class="num">Rate</th><th>Change</th><th>Games</th><th></th></tr></thead><tbody>
+ ${mine.map(s=>{const p=subFor(addMonths(s.month,-1),s.unit);return `<tr><td class="name">${monthLabel(s.month)}</td><td>${fmtDate(s.date)}</td><td class="num">${s.totalEmployees}</td><td class="num">${s.participants}</td><td class="num">${pct(rateOf(s))}</td><td>${deltaHtml(rateOf(s),p?rateOf(p):null)}</td><td>${esc((s.games||[]).join(', '))}</td><td><button class="btn outline sm" onclick="draft=null;page='submit';loadDraft('${s.month}')">Open</button></td></tr>`}).join('')||'<tr><td colspan="8" class="muted" style="text-align:center;padding:30px">No NTC submitted yet.</td></tr>'}
+ </tbody></table></div></div>`}
+
+/* ===================== PPT REPORT ===================== */
+let logoData=null;
+async function getLogo(){if(logoData)return logoData;const b=await (await fetch('/hr/nachias-logo.png')).blob();logoData=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});return logoData}
+function cropTo(src,aspect,maxW=1600){return new Promise(res=>{const im=new Image();im.onload=()=>{const ia=im.width/im.height;let sw=im.width,sh=im.height,sx=0,sy=0;
+ if(ia>aspect){sw=im.height*aspect;sx=(im.width-sw)/2}else{sh=im.width/aspect;sy=(im.height-sh)/2}const W=Math.min(maxW,Math.round(sw)),H=Math.round(W/aspect);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,W,H);res(cv.toDataURL('image/jpeg',.86))};im.onerror=()=>res(null);im.src=src})}
+function photoSlots(n,x,y,w,h,g=.1){if(!n)return[];const rows=n<=3?1:2,top=Math.ceil(n/rows),counts=rows===1?[n]:[top,n-top],rh=(h-g*(rows-1))/rows,out=[];
+ counts.forEach((cnt,r)=>{const cw=(w-g*(cnt-1))/cnt;for(let i=0;i<cnt;i++)out.push({x:x+i*(cw+g),y:y+r*(rh+g),w:cw,h:rh})});return out}
+async function downloadPPT(m){const btn=$('pptBtn');btn.disabled=true;btn.textContent='Building report…';
+ try{await fetchMetas();const st=monthStats(m),prevM=addMonths(m,-1),pst=monthStats(prevM);
+  if(!st.count){toast(`No unit has submitted NTC for ${monthLabel(m)} yet.`);return}
+  const logo=await getLogo();const imgs=await fetchImages(st.subs.map(s=>imgId(m,s.unit)));
+  const NAVY='292D91',INK='24263B',MUTED='6F7896',RED='D8363C',LINE='E0E5F3',GREEN='3D6E59',BAD='9D4E58',F='Calibri';
+  const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.title=`NTC Report ${monthLabel(m)}`;pptx.company='Nachias';
+  const header=(s,title,sub)=>{s.background={color:'FFFFFF'};s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.333,h:0.12,fill:{color:NAVY},line:{color:NAVY}});
+   s.addText(title,{x:0.45,y:0.3,w:10.8,h:0.6,fontFace:F,fontSize:26,bold:true,color:NAVY,margin:0});
+   if(sub)s.addText(sub,{x:0.45,y:0.88,w:10.8,h:0.35,fontFace:F,fontSize:13,color:MUTED,margin:0});
+   s.addShape(pptx.ShapeType.rect,{x:0.45,y:1.3,w:0.9,h:0.05,fill:{color:RED},line:{color:RED}});
+   s.addImage({data:logo,x:12.15,y:0.28,w:0.78,h:0.78});
+   s.addText(`Nachias Team Connect · ${monthLabel(m)}`,{x:0.45,y:7.05,w:8,h:0.3,fontFace:F,fontSize:10,color:MUTED,margin:0})};
+  const tile=(s,x,y,w,label,val,note)=>{s.addShape(pptx.ShapeType.roundRect,{x,y,w,h:1.25,fill:{color:'F5F6FB'},line:{color:LINE},rectRadius:0.08});
+   s.addText(label.toUpperCase(),{x:x+0.18,y:y+0.12,w:w-0.3,h:0.25,fontFace:F,fontSize:10,bold:true,color:MUTED,margin:0});
+   s.addText(String(val),{x:x+0.18,y:y+0.38,w:w-0.3,h:0.5,fontFace:F,fontSize:26,bold:true,color:NAVY,margin:0});
+   if(note)s.addText(note,{x:x+0.18,y:y+0.9,w:w-0.3,h:0.25,fontFace:F,fontSize:10,color:MUTED,margin:0})};
+  /* 1. Cover */
+  let s=pptx.addSlide();s.background={color:'FFFFFF'};s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:0.35,h:7.5,fill:{color:NAVY},line:{color:NAVY}});
+  s.addImage({data:logo,x:1.1,y:1.3,w:1.6,h:1.6});
+  s.addText('Nachias Team Connect',{x:1.1,y:3.2,w:11,h:0.9,fontFace:F,fontSize:44,bold:true,color:NAVY,margin:0});
+  s.addText(`Monthly NTC Report — ${monthLabel(m)}`,{x:1.1,y:4.1,w:11,h:0.6,fontFace:F,fontSize:24,color:INK,margin:0});
+  s.addShape(pptx.ShapeType.rect,{x:1.1,y:4.85,w:1.4,h:0.07,fill:{color:RED},line:{color:RED}});
+  s.addText(`${st.count} of ${UNITS.length} units · ${st.par} participants · ${pct(st.rate)} overall participation`,{x:1.1,y:5.1,w:11,h:0.4,fontFace:F,fontSize:15,color:MUTED,margin:0});
+  /* 2. Summary */
+  s=pptx.addSlide();header(s,'Summary',`All units — ${monthLabel(m)}`);
+  tile(s,0.45,1.6,2.95,'Units submitted',`${st.count}/${UNITS.length}`,st.pending.length?`Pending: ${st.pending.map(u=>u.name).join(', ')}`:'All units submitted');
+  tile(s,3.6,1.6,2.95,'Overall participation',pct(st.rate),pst.count?`${monShort(prevM)}: ${pct(pst.rate)}`:'');
+  tile(s,6.75,1.6,2.95,'Participants',st.par,`of ${st.tot} employees`);
+  tile(s,9.9,1.6,2.95,'Games played',st.games,`across ${st.count} units`);
+  const th=t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:NAVY}}});
+  const rows=[[th('Unit'),th('NTC date'),th('Total'),th('Participated'),th('Rate'),th('Games')]].concat(UNITS.map(u=>{const x=subFor(m,u.key);return x?[u.name,fmtDate(x.date),String(x.totalEmployees),String(x.participants),pct(rateOf(x)),(x.games||[]).join(', ')]:[u.name,{text:'Not submitted',options:{color:BAD,italic:true}},'—','—','—','—']}));
+  s.addTable(rows,{x:0.45,y:3.1,w:7.4,colW:[1.4,1.15,0.7,1.05,0.8,2.3],fontFace:F,fontSize:11,color:INK,border:{type:'solid',pt:0.5,color:LINE},rowH:0.4,valign:'middle'});
+  s.addChart(pptx.ChartType.bar,[{name:'Participation %',labels:st.subs.map(x=>unitName(x.unit)),values:st.subs.map(x=>rateOf(x))}],{x:8.1,y:3.0,w:4.8,h:3.9,barDir:'bar',chartColors:['3B3FA8'],valAxisMaxVal:100,valAxisMinVal:0,showValue:true,dataLabelFormatCode:'0.0"%"',dataLabelFontSize:10,catAxisLabelFontSize:11,valAxisLabelFontSize:9,valGridLine:{color:'EEEEEE',size:0.5},showTitle:true,title:'Participation rate by unit',titleFontSize:13,titleColor:NAVY,catAxisOrientation:'maxMin',barGapWidthPct:60});
+  /* 3. Comparison */
+  s=pptx.addSlide();header(s,'Month-on-month comparison',`${monthLabel(prevM)} vs ${monthLabel(m)} — participation rate by unit`);
+  s.addChart(pptx.ChartType.bar,[{name:monShort(prevM),labels:UNITS.map(u=>u.name),values:UNITS.map(u=>{const x=subFor(prevM,u.key);return x?rateOf(x):0})},{name:monShort(m),labels:UNITS.map(u=>u.name),values:UNITS.map(u=>{const x=subFor(m,u.key);return x?rateOf(x):0})}],
+   {x:0.45,y:1.55,w:7.6,h:5.35,barDir:'col',chartColors:['7B82E0','3B3FA8'],valAxisMaxVal:100,valAxisMinVal:0,showValue:true,dataLabelFormatCode:'0.0"%";-0.0"%";""',dataLabelFontSize:9,showLegend:true,legendPos:'t',legendFontSize:11,catAxisLabelFontSize:11,valAxisLabelFontSize:9,valGridLine:{color:'EEEEEE',size:0.5},barGapWidthPct:70});
+  const dRow=u=>{const a=subFor(m,u.key),b=subFor(prevM,u.key);const ra=a?rateOf(a):null,rb=b?rateOf(b):null;let d='—',col=MUTED;
+   if(ra!=null&&rb!=null){const v=Math.round((ra-rb)*10)/10;d=v>0?`▲ +${v.toFixed(1)}`:v<0?`▼ ${v.toFixed(1)}`:'● 0.0';col=v>0?GREEN:v<0?BAD:MUTED}
+   return[u.name,rb==null?'—':pct(rb),ra==null?'—':pct(ra),{text:d,options:{color:col,bold:true}}]};
+  s.addTable([[th('Unit'),th(monShort(prevM)),th(monShort(m)),th('Change (pts)')]].concat(UNITS.map(dRow)).concat([[{text:'All units',options:{bold:true}},pst.count?pct(pst.rate):'—',st.count?pct(st.rate):'—',(()=>{if(!pst.count)return '—';const v=Math.round((st.rate-pst.rate)*10)/10;return{text:v>0?`▲ +${v.toFixed(1)}`:v<0?`▼ ${v.toFixed(1)}`:'● 0.0',options:{bold:true,color:v>0?GREEN:v<0?BAD:MUTED}}})()]]),
+   {x:8.35,y:1.75,w:4.55,colW:[1.5,0.95,0.95,1.15],fontFace:F,fontSize:11,color:INK,border:{type:'solid',pt:0.5,color:LINE},rowH:0.42,valign:'middle'});
+  /* 4. One slide per submitted unit */
+  for(const x of st.subs){s=pptx.addSlide();header(s,unitName(x.unit),`NTC on ${fmtDate(x.date)} · FOE: ${x.foeName||x.submittedBy||''}`);
+   const photos=imgs[imgId(m,x.unit)]||[];const slots=photoSlots(photos.length,0.45,1.55,8.1,5.4);
+   for(let i=0;i<slots.length;i++){const sl=slots[i];const c=await cropTo(photos[i],sl.w/sl.h);if(c)s.addImage({data:c,x:sl.x,y:sl.y,w:sl.w,h:sl.h})}
+   if(!photos.length)s.addText('No photos uploaded',{x:0.45,y:1.55,w:8.1,h:5.4,align:'center',fontFace:F,fontSize:14,color:MUTED,fill:{color:'F5F6FB'}});
+   const px=8.8,pw=4.1;
+   const stat=(yy,label,val)=>{s.addText(label.toUpperCase(),{x:px,y:yy,w:pw/2,h:0.22,fontFace:F,fontSize:9,bold:true,color:MUTED,margin:0});s.addText(String(val),{x:px,y:yy+0.2,w:pw/2,h:0.42,fontFace:F,fontSize:22,bold:true,color:NAVY,margin:0})};
+   const stat2=(yy,label,val)=>{s.addText(label.toUpperCase(),{x:px+pw/2,y:yy,w:pw/2,h:0.22,fontFace:F,fontSize:9,bold:true,color:MUTED,margin:0});s.addText(String(val),{x:px+pw/2,y:yy+0.2,w:pw/2,h:0.42,fontFace:F,fontSize:22,bold:true,color:NAVY,margin:0})};
+   stat(1.55,'Total employees',x.totalEmployees);stat2(1.55,'Participated',x.participants);
+   const p=subFor(prevM,x.unit);stat(2.3,'Participation',pct(rateOf(x)));stat2(2.3,`vs ${monShort(prevM)}`,p?((rateOf(x)-rateOf(p)>=0?'+':'')+(Math.round((rateOf(x)-rateOf(p))*10)/10).toFixed(1)+' pts'):'—');
+   s.addText([{text:`GAMES PLAYED (${(x.games||[]).length})`,options:{bold:true,color:MUTED,fontSize:9,breakLine:true}},{text:(x.games||[]).join(', '),options:{color:INK,fontSize:13}}],{x:px,y:3.1,w:pw,h:0.75,fontFace:F,valign:'top',margin:0});
+   s.addShape(pptx.ShapeType.roundRect,{x:px,y:3.95,w:pw,h:1.45,fill:{color:'EDF3EF'},line:{color:'EDF3EF'},rectRadius:0.06});
+   s.addText([{text:'✓ WHAT WENT WELL',options:{bold:true,color:GREEN,fontSize:10,breakLine:true}},{text:x.wentWell||'—',options:{color:INK,fontSize:12}}],{x:px+0.12,y:4.02,w:pw-0.24,h:1.32,fontFace:F,valign:'top',margin:0,fit:'shrink'});
+   s.addShape(pptx.ShapeType.roundRect,{x:px,y:5.5,w:pw,h:1.45,fill:{color:'F7EDEF'},line:{color:'F7EDEF'},rectRadius:0.06});
+   s.addText([{text:"✗ WHAT DIDN'T GO WELL",options:{bold:true,color:BAD,fontSize:10,breakLine:true}},{text:x.didntGoWell||'—',options:{color:INK,fontSize:12}}],{x:px+0.12,y:5.57,w:pw-0.24,h:1.32,fontFace:F,valign:'top',margin:0,fit:'shrink'})}
+  /* 5. Key insights */
+  s=pptx.addSlide();header(s,'Key insights',monthLabel(m));
+  const sorted=st.subs.slice().sort((a,b)=>rateOf(b)-rateOf(a));const ins=[];
+  ins.push(`${st.count} of ${UNITS.length} units conducted NTC in ${monthLabel(m)}; ${st.par} of ${st.tot} employees took part (${pct(st.rate)}).`);
+  if(pst.count){const v=Math.round((st.rate-pst.rate)*10)/10;ins.push(`Overall participation ${v>=0?'rose':'fell'} by ${Math.abs(v).toFixed(1)} pts compared with ${monthLabel(prevM)} (${pct(pst.rate)}).`)}
+  ins.push(`Highest participation: ${unitName(sorted[0].unit)} at ${pct(rateOf(sorted[0]))}.`);
+  if(sorted.length>1)ins.push(`Lowest participation: ${unitName(sorted[sorted.length-1].unit)} at ${pct(rateOf(sorted[sorted.length-1]))} — needs attention next month.`);
+  const ch=st.subs.map(x=>{const p=subFor(prevM,x.unit);return p?{u:x.unit,d:rateOf(x)-rateOf(p)}:null}).filter(Boolean).sort((a,b)=>b.d-a.d);
+  if(ch.length&&ch[0].d>0)ins.push(`Most improved: ${unitName(ch[0].u)} (+${ch[0].d.toFixed(1)} pts vs ${monShort(prevM)}).`);
+  if(ch.length&&ch[ch.length-1].d<0)ins.push(`Biggest drop: ${unitName(ch[ch.length-1].u)} (${ch[ch.length-1].d.toFixed(1)} pts vs ${monShort(prevM)}).`);
+  ins.push(`${st.games} games played in total.`);
+  if(st.pending.length)ins.push(`Pending submission: ${st.pending.map(u=>u.name).join(', ')}.`);
+  s.addText(ins.map(t=>({text:t,options:{bullet:{code:'25A0'},breakLine:true,paraSpaceAfter:12}})),{x:0.6,y:1.65,w:12,h:5.2,fontFace:F,fontSize:18,color:INK,valign:'top'});
+  await pptx.writeFile({fileName:`NTC_Report_${m}.pptx`});toast('NTC report downloaded')}
+ catch(e){console.error(e);toast('Could not build the report. Please try again.')}
+ finally{const b=$('pptBtn');if(b){b.disabled=false;b.textContent='⬇ Download NTC report (PPT)'}}}
+
+/* ===================== BOOT ===================== */
+(async function boot(){try{cfg=await fetchCfg();await fetchMetas();$('loginBtn').disabled=false;$('loginBtn').textContent='Log in';
+  const raw=localStorage.getItem(SESSION_KEY);if(raw){const r=resolveUser(JSON.parse(raw).email,null,false);if(r.user)enterApp(r.user);else localStorage.removeItem(SESSION_KEY)}}
+ catch(e){console.error(e);$('loginErr').textContent='Could not connect to the server. Check your internet and reload the page.';$('loginBtn').textContent='Offline'}})();
+</script>
+</body>
+</html>
