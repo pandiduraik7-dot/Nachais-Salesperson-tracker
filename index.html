@@ -1264,7 +1264,7 @@ const CL_LISTS=[['brands','Brands','e.g. FORMAL'],['faultTypes','Fault types','e
 const CL_PAL=['#292d91','#d8363c','#2f9e8f','#e8963a','#7a5af8','#3d8fd1','#b8164f','#8a6a00','#3d6e59','#9aa1bd'];
 const CL_SC={Open:'#d8363c','In Progress':'#e8963a',Closed:'#3d6e59'};
 const CL_STATUSES=['Open','In Progress','Closed'];
-let clStore=null,clLoading=false,clLoadedAt=0,clErr='',clEdit=null,clDraft=null,clBusy=false;
+let clStore=null,clLoading=false,clLoadedAt=0,clErr='',clEdit=null,clDraft=null,clBusy=false,clTab='dash';
 const clF0=()=>({period:'month',month:todayISO().slice(0,7),from:'',to:'',zone:'all',store:'',brand:'all',type:'all',stage:'all',status:'all'});
 const clSF0=()=>({period:'all',month:todayISO().slice(0,7),from:'',to:'',store:'',type:'all',status:'all'});
 let clF=clF0(),clSF=clSF0();
@@ -1334,7 +1334,7 @@ clCss.textContent=`.cl-grid{display:grid;grid-template-columns:repeat(3,minmax(0
 .cl-ac-item{padding:8px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #f1f2f8}.cl-ac-item:hover,.cl-ac-item.act{background:#eeeffa}.cl-ac-item small{display:block;color:var(--muted);font-size:11px}.cl-ac-none{padding:9px 11px;color:var(--muted);font-size:12px}
 .cl-zone{display:inline-flex;align-items:center;gap:6px;min-height:38px;font-weight:800;color:var(--navy)}.cl-form textarea{min-height:64px;resize:vertical}
 .cl-tbl td{vertical-align:top}.cl-tbl td.wrap{white-space:normal;min-width:190px;max-width:320px}.cl-opt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.cl-opt .cl-chip{background:#f3f4fa;color:var(--ink)}
-.cl-muted{color:var(--muted);font-size:12px}.cl-warn{color:#9d4e58;font-weight:700}`;
+.cl-muted{color:var(--muted);font-size:12px}.cl-msg{font-size:11.5px;color:#4f5876;line-height:1.4;white-space:normal;min-width:230px;max-width:290px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;background:#f7f8fc;border:1px solid var(--line);border-radius:8px;padding:6px 8px}.cl-msg-act{display:flex;gap:6px;align-items:center;margin:6px 0 2px;flex-wrap:wrap}.cl-wa{background:#1fa855!important;border-color:#1fa855!important;color:#fff!important}.cl-warn{color:#9d4e58;font-weight:700}`;
 document.head.appendChild(clCss);
 
 /* ---------- charts ---------- */
@@ -1377,6 +1377,23 @@ function clAcPick(inp,cid){
  else if(k==='sfilter'){clSF.store=cid||'';clRefresh()}
 }
 const zonePeople=z=>data.salespeople.filter(p=>p.zone===z).map(p=>p.name).join(', ')||'no salesperson';
+
+/* ---------- customer messages (WhatsApp) ---------- */
+const clOne=t=>String(t||'').replace(/\s+/g,' ').trim(),clSent=t=>clOne(t).replace(/[\s.]+$/,'');
+function clPhone(cu){const raw=String(cu?.pocMobile||'').trim();let d=raw.replace(/\D/g,'');if(!d)return null;
+ if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;if(d.length<11)return null;return{wa:d,display:raw}}
+function clMsg(c,kind){
+ const cu=customerById(c.customerId),to=clOne(cu?.poc)||c.customerName||cu?.name||'Sir/Madam',store=c.customerName||cu?.name||'';
+ if(kind==='ack')return `Dear ${to}, thank you for contacting Nachias. We acknowledge your complaint ${clNo(c)} dated ${fmtDate(c.date)}${store?` for ${store}`:''}: ${c.faultType||'complaint'}${c.description?` - ${clSent(c.description)}`:''}. Our team is working on it and will resolve it at the earliest. - Team Nachias`;
+ const se=zonePeople(clZone(c));
+ return `Dear ${to}, your complaint ${clNo(c)} (${c.faultType||'complaint'}) has been resolved${c.actionTaken?`: ${clSent(c.actionTaken)}`:''}. Please reach out to your Nachias sales executive${se&&se!=='no salesperson'?` (${se})`:''} to confirm. Thank you for your patience. - Team Nachias`;
+}
+function clMsgCell(c,kind){
+ if(kind==='res'&&clStatus(c)!=='Closed')return '<span class="cl-muted">Ready once the complaint is Closed</span>';
+ const cu=customerById(c.customerId),ph=clPhone(cu),sent=kind==='ack'?c.ackSentAt:c.resSentAt,txt=clMsg(c,kind);
+ return `<div class="cl-msg" title="${esc(txt)}">${esc(txt)}</div><div class="cl-msg-act"><button class="btn sm cl-wa" data-cl="wa" data-k="${kind}" data-id="${esc(c.id)}">${sent?'↗ Send again':'↗ Send on WhatsApp'}</button>${sent?`<span class="pill green">Sent ${esc(fmtDate(String(sent).slice(0,10)))}</span>`:'<span class="pill orange">Not sent</span>'}</div>`
+  +(ph?`<div class="cl-muted">To ${esc(clOne(cu.poc)||cu.name||'')} · ${esc(ph.display)}</div>`:'<div class="cl-warn" style="font-size:11px">No mobile number in Customer Master — WhatsApp will ask you to pick the contact</div>');
+}
 
 /* ---------- Sales Operations page ---------- */
 function clFilterBar(f,sales){
@@ -1440,13 +1457,25 @@ function clTable(){
   return `<tr><td>${i+1}</td><td><b>${esc(clNo(c))}</b></td><td>${fmtDate(c.date)}</td><td>${esc(clMon(c.date.slice(0,7)))}</td><td>${esc(c.raisedBy||'—')}</td><td>${esc(c.brand||'—')}</td>
   <td class="wrap">${esc(clPlace(c))}</td><td>${esc(clZone(c))}</td><td>${esc(c.faultType||'—')}</td><td>${esc(c.faultStage||'—')}</td><td class="wrap">${esc(c.description||'—')}</td><td class="wrap">${esc(c.actionTaken||'—')}</td>
   <td>${c.resolvedDate?fmtDate(c.resolvedDate):'—'}</td><td>${clPill(s)}</td><td class="${late?'cl-warn':''}">${d}</td>
+  <td>${clMsgCell(c,'ack')}</td><td>${clMsgCell(c,'res')}</td>
   <td><div class="actions"><button class="btn outline sm" data-cl="edit" data-id="${esc(c.id)}">Edit</button><button class="btn danger sm" data-cl="del" data-id="${esc(c.id)}">Delete</button></div></td></tr>`}).join('');
- return panel(`Complaints (${list.length})`,`<div class="table-wrap"><table class="cl-tbl"><thead><tr><th>S.No</th><th>Complaint No.</th><th>Complaint date</th><th>Month</th><th>Raised by</th><th>Brand</th><th>Customer name &amp; place</th><th>Zone</th><th>Fault type</th><th>Fault stage</th><th>Fault description</th><th>Action taken</th><th>Resolved date</th><th>Status</th><th>Days open</th><th>Actions</th></tr></thead>
- <tbody>${rows||'<tr><td colspan="16" class="empty">No complaints match the selected filters.</td></tr>'}</tbody></table></div>`,`<button class="btn outline sm" data-cl="export">⇩ Download Excel</button>`);
+ return panel(`Complaints (${list.length})`,`<div class="table-wrap"><table class="cl-tbl"><thead><tr><th>S.No</th><th>Complaint No.</th><th>Complaint date</th><th>Month</th><th>Raised by</th><th>Brand</th><th>Customer name &amp; place</th><th>Zone</th><th>Fault type</th><th>Fault stage</th><th>Fault description</th><th>Action taken</th><th>Resolved date</th><th>Status</th><th>Days open</th><th>Acknowledgement message</th><th>Resolution message</th><th>Actions</th></tr></thead>
+ <tbody>${rows||'<tr><td colspan="18" class="empty">No complaints match the selected filters.</td></tr>'}</tbody></table></div>`,`<button class="btn outline sm" data-cl="export">⇩ Download Excel</button>`);
+}
+function clMsgSummary(){
+ if(!clStore)return `${clFilterBar(clF)}<div class="notice">${clErr?esc(clErr):'Loading complaints…'}</div>`;
+ const list=clFilter(clAll(),clF),closed=list.filter(c=>clStatus(c)==='Closed');
+ const kpi=(l,v,n,cls)=>`<div class="cl-kpi ${cls||''}" style="cursor:default"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
+ const ack=list.filter(c=>c.ackSentAt).length,res=closed.filter(c=>c.resSentAt).length;
+ return `${clFilterBar(clF)}<div class="cl-kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${kpi('Complaints',list.length,esc(clPeriodLabel(clF)))}
+ ${kpi('Acknowledgements sent',ack+' / '+list.length,list.length-ack?`${list.length-ack} not sent yet`:'All sent',list.length-ack?'amber':'green')}
+ ${kpi('Resolution messages sent',res+' / '+closed.length,closed.length-res?`${closed.length-res} closed, not informed`:'All closed complaints informed',closed.length-res?'amber':'green')}
+ ${kpi('Open + in progress',list.length-closed.length,'Still to be closed',list.length-closed.length?'red':'')}</div>`;
 }
 function clOpsPage(){clLoad();
- return `${heading('Complaints Log','Log customer complaints, track actions and closing time, and review the trend by fault, stage, zone and brand.',`<button class="btn primary" data-cl="new">＋ New complaint</button><button class="btn outline" data-cl="export">⇩ Download Excel</button>`)}
- <div id="clDash">${clDash()}</div><div id="clFormBox" style="margin-top:16px">${clForm()}</div><div id="clTable">${clTable()}</div>`}
+ const tabs=`<div class="tabs" style="margin-bottom:15px"><button class="tab ${clTab==='dash'?'active':''}" data-cl="tab" data-v="dash">Dashboard</button><button class="tab ${clTab==='list'?'active':''}" data-cl="tab" data-v="list">Complaints &amp; messages</button></div>`;
+ return `${heading('Complaints Log','Log customer complaints, track actions and closing time, and review the trend by fault, stage, zone and brand.',`<button class="btn primary" data-cl="new">＋ New complaint</button><button class="btn outline" data-cl="export">⇩ Download Excel</button>`)}${tabs}
+ ${clTab==='dash'?`<div id="clDash">${clDash()}</div>`:`<div id="clListTop">${clMsgSummary()}</div><div id="clFormBox" style="margin-top:6px">${clForm()}</div><div id="clTable">${clTable()}</div>`}`}
 
 /* ---------- salesperson page (read-only, own zone) ---------- */
 function clSalesBody(){
@@ -1476,8 +1505,8 @@ function clLoadScript(src){return new Promise((ok,no)=>{const s=document.createE
 async function clExport(){
  if(!clStore){toast('Complaints are still loading.');return}
  const f=clF,o=clOpts(),list=clSort(clFilter(clAll(),f)).reverse(),per=clPeriodLabel(f),now=new Date();
- const head=['S.No','Complaint No.','Complaint Date','Month','Raised By','Brand','Customer Name & Place','Zone','Fault Type','Fault Stage','Fault Description','Action Taken','Resolved Date','Status','Days Open'];
- const rows=list.map((c,i)=>[i+1,clNo(c),c.date?clD(c.date):'',clMon(c.date.slice(0,7)),c.raisedBy||'',c.brand||'',clPlace(c),clZone(c),c.faultType||'',c.faultStage||'',c.description||'',c.actionTaken||'',c.resolvedDate?clD(c.resolvedDate):'',clStatus(c),clDays(c)]);
+ const head=['S.No','Complaint No.','Complaint Date','Month','Raised By','Brand','Customer Name & Place','Zone','Fault Type','Fault Stage','Fault Description','Action Taken','Resolved Date','Status','Days Open','Acknowledgement Sent','Resolution Msg Sent'];
+ const rows=list.map((c,i)=>[i+1,clNo(c),c.date?clD(c.date):'',clMon(c.date.slice(0,7)),c.raisedBy||'',c.brand||'',clPlace(c),clZone(c),c.faultType||'',c.faultStage||'',c.description||'',c.actionTaken||'',c.resolvedDate?clD(c.resolvedDate):'',clStatus(c),clDays(c),c.ackSentAt?clD(String(c.ackSentAt).slice(0,10)):'',c.resSentAt?clD(String(c.resSentAt).slice(0,10)):'']);
  const grp=(name,key,order)=>[[name,'Total','Open','In Progress','Closed','Avg Days to Close'],...clGroup(list,key,order).map(([k,l])=>{const s=clStats(l);return[k,s.total,s.open,s.prog,s.closed,s.avg==null?'-':Number(s.avg.toFixed(1))]})];
  const S=clStats(list),openAll=clAll().filter(c=>clStatus(c)!=='Closed'),oldest=openAll.length?Math.max(...openAll.map(clDays)):0;
  const endM=f.period==='month'?f.month:todayISO().slice(0,7),trend=[['Month','Total','Open','In Progress','Closed','Avg Days to Close']];
@@ -1489,15 +1518,15 @@ async function clExport(){
   const wb=new ExcelJS.Workbook();wb.creator='Nachias Sales CRM';
   const NAVY='FF292D91',thin={style:'thin',color:{argb:'FFD9DCE8'}},border={top:thin,left:thin,bottom:thin,right:thin};
   const ws=wb.addWorksheet('Complaints Log',{views:[{state:'frozen',ySplit:4}]});
-  [6,13,14,9,17,11,30,10,21,18,42,46,13,13,10].forEach((w,i)=>ws.getColumn(i+1).width=w);
-  ws.mergeCells(1,1,1,15);Object.assign(ws.getCell('A1'),{value:'Nachias Sales Operations  |  Customer Complaints Log'});ws.getCell('A1').font={bold:true,size:15,color:{argb:NAVY}};ws.getRow(1).height=24;
-  ws.mergeCells(2,1,2,15);ws.getCell('A2').value=`Period: ${per}   ·   Generated: ${now.toLocaleString('en-IN')}   ·   Status is Closed when Action Taken and Resolved Date are both filled; In Progress when only Action Taken is filled.`;ws.getCell('A2').font={italic:true,size:9,color:{argb:'FF6F7896'}};
+  [6,13,14,9,17,11,30,10,21,18,42,46,13,13,10,14,14].forEach((w,i)=>ws.getColumn(i+1).width=w);
+  ws.mergeCells(1,1,1,17);Object.assign(ws.getCell('A1'),{value:'Nachias Sales Operations  |  Customer Complaints Log'});ws.getCell('A1').font={bold:true,size:15,color:{argb:NAVY}};ws.getRow(1).height=24;
+  ws.mergeCells(2,1,2,17);ws.getCell('A2').value=`Period: ${per}   ·   Generated: ${now.toLocaleString('en-IN')}   ·   Status is Closed when Action Taken and Resolved Date are both filled; In Progress when only Action Taken is filled.`;ws.getCell('A2').font={italic:true,size:9,color:{argb:'FF6F7896'}};
   const hr=ws.getRow(4);hr.values=head;hr.height=30;hr.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true};c.border=border});
   rows.forEach(r=>{const row=ws.addRow(r);row.eachCell({includeEmpty:true},(c,ci)=>{c.border=border;c.alignment={vertical:'top',wrapText:[7,11,12].includes(ci)}});
-   [3,13].forEach(ci=>{if(row.getCell(ci).value)row.getCell(ci).numFmt='dd-mm-yyyy'});
+   [3,13,16,17].forEach(ci=>{if(row.getCell(ci).value)row.getCell(ci).numFmt='dd-mm-yyyy'});
    const st=row.getCell(14),col=st.value==='Closed'?'FFE3F1E7':st.value==='In Progress'?'FFFDF0DC':'FFFBE3E4';st.fill={type:'pattern',pattern:'solid',fgColor:{argb:col}};st.font={bold:true};
    if(st.value!=='Closed'&&row.getCell(15).value>o.closeTargetDays)row.getCell(15).font={bold:true,color:{argb:'FFC0392B'}}});
-  ws.autoFilter={from:{row:4,column:1},to:{row:4+rows.length,column:15}};
+  ws.autoFilter={from:{row:4,column:1},to:{row:4+rows.length,column:17}};
   const sm=wb.addWorksheet('Management Summary');[26,12,12,13,12,18].forEach((w,i)=>sm.getColumn(i+1).width=w);
   sm.mergeCells(1,1,1,6);sm.getCell('A1').value='Sales Operations  |  Complaints – Management Summary';sm.getCell('A1').font={bold:true,size:15,color:{argb:NAVY}};
   sm.getCell('A2').value='Period: '+per;sm.getCell('A2').font={italic:true,color:{argb:'FF6F7896'}};
@@ -1523,7 +1552,7 @@ async function clExport(){
 
 /* ---------- actions ---------- */
 function clRefresh(){
- if(currentPage==='complaints'){const d=$('clDash'),t=$('clTable');if(d)d.innerHTML=clDash();if(t)t.innerHTML=clTable()}
+ if(currentPage==='complaints'){const d=$('clDash'),lt=$('clListTop'),t=$('clTable');if(d)d.innerHTML=clDash();if(lt)lt.innerHTML=clMsgSummary();if(t)t.innerHTML=clTable()}
  else if(currentPage==='mycomplaints'){const m=$('clMine');if(m)m.innerHTML=clSalesBody()}
 }
 const clCur=()=>currentPage==='mycomplaints'?clSF:clF;
@@ -1550,7 +1579,12 @@ document.addEventListener('click',e=>{
  else if(a==='x'){const k=t.dataset.k;f[k]=k==='store'?'':'all';clRefresh()}
  else if(a==='clear'){if(currentPage==='mycomplaints')clSF=clSF0();else clF=clF0();clRefresh()}
  else if(a==='refresh')clLoad(true);
- else if(a==='new'){clEdit=null;clDraft=null;const b=$('clFormBox');if(b){b.innerHTML=clForm();b.scrollIntoView({behavior:'smooth',block:'start'})}}
+ else if(a==='tab'){clTab=t.dataset.v==='list'?'list':'dash';renderPage()}
+ else if(a==='new'){clEdit=null;clDraft=null;if(clTab!=='list'){clTab='list';renderPage()}const b=$('clFormBox');if(b){b.innerHTML=clForm();b.scrollIntoView({behavior:'smooth',block:'start'})}}
+ else if(a==='wa'){const c=clAll().find(x=>x.id===t.dataset.id);if(!c)return;const kind=t.dataset.k==='res'?'res':'ack',ph=clPhone(customerById(c.customerId));
+  window.open('https://wa.me/'+(ph?ph.wa:'')+'?text='+encodeURIComponent(clMsg(c,kind)),'_blank','noopener');
+  const at=new Date().toISOString(),by=currentUser?.email||'';
+  clMutate(st=>{const x=st.complaints.find(y=>y.id===c.id);if(!x)return false;if(kind==='ack'){x.ackSentAt=at;x.ackSentBy=by}else{x.resSentAt=at;x.resSentBy=by}},'WhatsApp opened — message marked as sent.')}
  else if(a==='edit'){const c=clAll().find(x=>x.id===t.dataset.id);if(!c)return;clEdit=c.id;clDraft=c.customerId;const b=$('clFormBox');if(b){b.innerHTML=clForm();b.scrollIntoView({behavior:'smooth',block:'start'})}}
  else if(a==='cancel'){clEdit=null;clDraft=null;const b=$('clFormBox');if(b)b.innerHTML=clForm()}
  else if(a==='save')clSaveForm();
