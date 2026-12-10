@@ -781,6 +781,74 @@ tr.imp-bad td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .grid.metrics.metrics-6 .metric-value{font-size:22px;letter-spacing:-.6px}
 #zone0Perf th,#zone0Perf td{padding-left:10px;padding-right:10px}
 #zone0Perf .ach{min-width:96px}
+/* ===== Dashboard: Monthly Visit Report on screen ===== */
+:root{--vd-navy:#26338A;--vd-soft:#C9CDEA;--vd-red:#D8363C}
+[data-theme="dark"]{--vd-navy:#7C8CF0;--vd-soft:#2E3658;--vd-red:#F0686C}
+.vd-filters{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.vd-filters label{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;color:var(--muted)}
+.vd-filters input,.vd-filters select{height:36px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit;font-weight:500}
+.vd-scope{margin-left:auto;font-size:12px;color:var(--muted)}
+.vd-kpis{display:grid;gap:12px;margin-bottom:16px}
+.vd-kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vd-kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.vd-kpi{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--vd-navy);border-radius:12px;padding:12px 16px;min-width:0}
+.vd-kpi.alert{border-top-color:var(--vd-red)}
+.vd-kl{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd-kv{font-size:24px;font-weight:750;color:var(--ink);margin:4px 0 2px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.vd-kn{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd-panel{margin-bottom:16px}
+.vd-panel .panel-head h2{color:var(--vd-navy)}
+.vd-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.vd-two.wide{gap:16px;align-items:start}.vd-two.wide>.panel{margin-bottom:16px}
+.vd-grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.vd-list{margin:0;padding-left:18px;display:grid;gap:8px;font-size:13px;line-height:1.55;color:var(--ink)}
+.vd-note{font-size:11.5px;color:var(--muted);margin-top:10px}
+.vd-bars{display:grid;gap:9px}
+.vd-bar-row{display:grid;grid-template-columns:minmax(70px,auto) 1fr 82px;gap:10px;align-items:center;font-size:12.5px;border-radius:6px}
+.vd-bar-row.cov{grid-template-columns:minmax(120px,190px) 1fr 44px}
+.vd-bar-row[data-vdz]{cursor:pointer}.vd-bar-row[data-vdz]:hover .vd-bl,.vd-bar-row[data-vdz]:focus .vd-bl{color:var(--vd-navy);text-decoration:underline}
+.vd-bl{color:var(--ink);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd-track{height:14px;position:relative;display:block}
+.vd-track i{display:block;height:100%;background:var(--vd-navy);border-radius:4px}
+.vd-track.cov{height:20px;background:var(--vd-soft);border-radius:5px;overflow:hidden}
+.vd-track.cov i{border-radius:5px 0 0 5px;color:#fff;font:700 11px/20px Inter,system-ui,sans-serif;font-style:normal;padding-left:7px;box-sizing:border-box;box-shadow:2px 0 0 var(--card)}
+.vd-track.cov em{position:absolute;right:7px;top:0;font:500 11px/20px Inter,system-ui,sans-serif;font-style:normal;color:var(--vd-navy)}
+.vd-bv{font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.vd-legend{display:flex;gap:16px;margin:10px 0 0 200px;font-size:11.5px;color:var(--muted)}
+.vd-legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}.sw.on{background:var(--vd-navy)}.sw.off{background:var(--vd-soft)}
+.vd-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.vd-table th{background:var(--bg);color:var(--vd-navy);font-size:11px;font-weight:700;text-align:left;padding:8px 10px;border-bottom:2px solid var(--vd-soft);white-space:nowrap;position:sticky;top:0;z-index:1}
+.vd-table td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.vd-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.vd-table tr.total td{font-weight:700;background:var(--bg)}
+.vd-table tr.click{cursor:pointer}.vd-table tr.click:hover td{background:var(--primary-50)}
+.vd-table .bad,.vd-mini .bad{color:var(--vd-red)}
+.cv.good{color:#1D6B3A}.cv.mid{color:#9A5A12}.cv.bad{color:var(--vd-red)}
+[data-theme="dark"] .cv.good{color:#4ADE80}[data-theme="dark"] .cv.mid{color:#FBBF24}
+.vd-scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.vd-names{font-size:12px;line-height:1.6}
+.vd-ztabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.vd-ztabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
+.vd-ztabs button span{font-weight:500;color:var(--muted);font-size:11.5px}
+.vd-ztabs button.active{background:var(--vd-navy);border-color:var(--vd-navy);color:#fff}.vd-ztabs button.active span{color:#DDE2FF}
+.vd-zhead{display:flex;gap:10px;align-items:center}
+.vd-zhead h3{margin:0;font-size:22px;color:var(--vd-navy);letter-spacing:-.4px}
+.vd-badge{background:var(--vd-navy);color:#fff;font-weight:700;font-size:12px;border-radius:6px;padding:4px 9px}
+.vd-sub{color:var(--muted);font-size:13px;margin:6px 0 14px}
+.vd-zgrid{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:center;margin-bottom:18px}
+.vd-donut{width:130px;height:130px}.vd-dv{font:750 20px Inter,system-ui,sans-serif;fill:var(--ink)}.vd-dl{font:500 10px Inter,system-ui,sans-serif;fill:var(--muted)}
+.vd-h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink)}
+.vd-h4 .muted{text-transform:none;letter-spacing:0;font-weight:500}
+.vd-mini{width:100%;border-collapse:collapse;font-size:12.5px}.vd-mini td{padding:6px 4px;border-bottom:1px solid var(--line)}.vd-mini .num{text-align:right;white-space:nowrap}
+.vd-rv{font-size:12.5px;line-height:1.55;margin:14px 0 16px}
+.vd-nv{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.vd-nv summary{cursor:pointer;font-size:13px}.vd-nv[open] summary{margin-bottom:10px}
+@media(max-width:1100px){.vd-kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.vd-two,.vd-two.wide,.vd-grid2{grid-template-columns:1fr}.vd-kpis.k3{grid-template-columns:repeat(2,minmax(0,1fr))}.vd-zgrid{grid-template-columns:1fr;justify-items:center}.vd-zgrid .vd-kpis{width:100%}.vd-legend{margin-left:0}.vd-scope{margin-left:0;width:100%}}
+@media(max-width:520px){.vd-kpis.k3,.vd-kpis.k4{grid-template-columns:1fr 1fr}.vd-kv{font-size:20px}.vd-bar-row.cov{grid-template-columns:90px 1fr 40px}.vd-filters label{width:100%}.vd-filters input,.vd-filters select{flex:1}}
+.vd-table.score th,.vd-table.score td{padding-left:7px;padding-right:7px}
+.vd-table.score th{font-size:10.5px;letter-spacing:.2px}
+@media(max-width:520px){.vd-kl,.vd-kn{white-space:normal}.vd-kpi{padding:10px 12px}}
 
 </style>
 </head>
@@ -865,9 +933,9 @@ tr.imp-bad td:first-child{box-shadow:inset 3px 0 0 var(--red)}
         <div class="gsearch" id="gsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="gsearchInput" type="search" placeholder="Search customers, people, records, pages…" autocomplete="off" aria-label="Global search"><kbd>Ctrl K</kbd><div class="dropdown gs-results hidden" id="gsResults"></div></div>
       </div>
       <div class="top-right">
-        <label class="org-sel" title="Organisation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg><select id="orgSelect" aria-label="Organisation"></select></label>
-        <span class="sync ok" id="syncDot" title="All changes saved"><i></i><span>Saved</span></span>
-        <span class="pill blue role-tag" id="roleTag">Sales Operations</span>
+        <label class="org-sel hidden" aria-hidden="true" title="Organisation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg><select id="orgSelect" aria-label="Organisation"></select></label>
+        <span class="sync ok hidden" aria-hidden="true" id="syncDot" title="All changes saved"><i></i><span>Saved</span></span>
+        <span class="pill blue role-tag hidden" aria-hidden="true" id="roleTag">Sales Operations</span>
         <button class="btn outline icon-btn hide-sm" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle light / dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
         <div class="rel hidden" aria-hidden="true"><button class="btn outline icon-btn" id="notifBtn" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge-dot hidden" id="notifCount">0</span></button><div class="dropdown notif-panel hidden" id="notifPanel"></div></div>
         <button class="btn primary hide-sm" id="quickNew" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
@@ -2629,7 +2697,7 @@ const MODULES=[
  ['Updates',[['wf.notifications','Notifications']]],
  ['Insights & data',[['reports','Reports & analytics'],['data.docs','Documents']]],
  ['Administration',[['admin.users','Users & access'],['admin.roles','Roles & permissions'],['admin.org','Organisation masters'],['admin.categories','Categories & dropdowns'],['admin.fields','Custom fields'],['admin.nav','Menu configuration'],['admin.settings','System settings'],['admin.audit','Audit logs']]],
- ['Support',[['support','Help centre & tickets']]]
+ ['Support',[['support','Guide']]]
 ];
 const ACTS=['view','add','edit','delete','approve','export','import','download'];
 const ACT_LABEL={view:'View',add:'Add',edit:'Edit',delete:'Delete',approve:'Approve',export:'Export',import:'Import',download:'Download'};
@@ -2764,7 +2832,7 @@ function applyInPlace(t,src){
   else t[k]=b;
  });
 }
-function setSyncState(s){SY.state=s;const el=$('syncDot');if(el){el.className='sync '+s;const sp=el.querySelector('span');if(sp)sp.textContent=s==='ok'?'Saved':s==='busy'?'Saving…':'Offline';el.title=s==='ok'?'All changes saved':s==='busy'?'Saving…':'Offline — changes are kept on this device and will sync automatically'}}
+function setSyncState(s){SY.state=s;const el=$('syncDot');if(el){el.className='sync hidden '+s;const sp=el.querySelector('span');if(sp)sp.textContent=s==='ok'?'Saved':s==='busy'?'Saving…':'Offline';el.title=s==='ok'?'All changes saved':s==='busy'?'Saving…':'Offline — changes are kept on this device and will sync automatically'}}
 async function fetchMain(){const{data:row,error}=await sb.from('crm_data').select('payload').eq('id',DATA_ROW_ID).maybeSingle();if(error)throw error;return row?.payload||null}
 async function syncNow(){
  if(SY.syncing){SY.again=true;return}
@@ -2913,19 +2981,19 @@ window.addEventListener('online',()=>{syncNow();flushAudit()});
    ===================================================================== */
 const ALLB=['ops','management','salesperson'];
 function fuBadge(){const p=myPerson();if(!p)return 0;const t=todayISO(),a=isoAdd(t,-2),b=isoAdd(t,2);return (data.visits||[]).filter(v=>v.personId===p.id&&v.followUpDate&&v.followUpDate>=a&&v.followUpDate<=b&&!v.completedFollowUp).length}
-/* one main menu (max 7 items per role); each item opens a page whose sub-pages are tabs */
-const HUBS=[
- {id:'dash',l:'Dashboard',i:'grid'},
- {id:'cust',l:'Customers',i:'store'},
- {id:'sales',l:'Sales activity',i:'route'},
- {id:'team',l:'Team & attendance',lsp:'My attendance',i:'usercheck'},
- {id:'exp',l:'Expense claims',i:'receipt'},
- {id:'rep',l:'Reports & analytics',i:'pie'},
- {id:'admin',l:'Administration',i:'shield'}
-];
+/* main menu per role: each item opens a page; items with several pages show them as tabs */
+const REPS=['nx:rep/visit','nx:rep/expense','nx:rep/perf','nx:rep/coverage','nx:rep/sku','nx:rep/prod'];
+const HUBDEF={
+ ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['salescalendar','nx:reportcal']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:[...REPS,'nx:claims']},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
+ management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:[...REPS,'nx:claims']},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
+ salesperson:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash','mydashboard']},{id:'cust',l:'My customers',i:'store',keys:['mycustomers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['mycomplaints']},{id:'trip',l:'Daily trip sheet',i:'route',keys:['dailytrip']},{id:'visits',l:'Visit register',i:'history',keys:['mytrips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['salescalendar','nx:reportcal']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['reminders']},{id:'tp',l:'Travel plan',i:'pin',keys:['travelplan']},{id:'att',l:'Attendance',i:'usercheck',keys:['mark']},{id:'exp',l:'Expense claims',i:'receipt',keys:['expenses']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}]
+};
+function roleHubs(r){return HUBDEF[r||baseRole()]||HUBDEF.ops}
+const ADMIN_TABS=[['users','Users & access','admin.users','users'],['roles','Roles & permissions','admin.roles','shield'],['org','Organisation masters','admin.org','sitemap'],['categories','Categories & dropdowns','admin.categories','tag'],['fields','Custom fields','admin.fields','sliders'],['nav','Menu configuration','admin.nav','list'],['settings','System settings','admin.settings','settings'],['audit','Audit logs','admin.audit','history']];
 const NAV=[
- {k:'nx:home',l:'Overview',i:'grid',h:'dash',b:['ops','management'],m:'dashboard'},
- {k:'mydashboard',l:'My dashboard',i:'grid',h:'dash',b:['salesperson'],m:'dashboard'},
+ {k:'nx:dash',l:'Monthly visit dashboard',i:'grid',b:ALLB,m:'dashboard'},
+ {k:'nx:home',l:'Overview',i:'grid',b:['ops','management'],m:'dashboard'},
+ {k:'mydashboard',l:'Today',i:'grid',h:'dash',b:['salesperson'],m:'dashboard'},
  {k:'management',l:'Zone 0 · All zones',i:'bar',h:'dash',b:['ops','management'],m:'dashboard',kids:()=>managementZones().map(z=>({k:'mgmtzone:'+z,l:z}))},
  {k:'customers',l:'Customer master',i:'store',h:'cust',b:['ops','management'],m:'sales.customers'},
  {k:'mycustomers',l:'My customers',i:'store',h:'cust',b:['salesperson'],m:'sales.customers'},
@@ -2933,19 +3001,19 @@ const NAV=[
  {k:'mycomplaints',l:'Complaints log',i:'megaphone',h:'cust',b:['salesperson'],m:'crm.complaints'},
  {k:'trips',l:'Visit register',i:'route',h:'sales',b:['ops','management'],m:'sales.visits'},
  {k:'dailytrip',l:'Daily trip sheet',i:'route',h:'sales',b:['salesperson'],m:'sales.visits'},
- {k:'mytrips',l:'Visit history',i:'history',h:'sales',b:['salesperson'],m:'sales.visits'},
+ {k:'mytrips',l:'Visit register',i:'history',h:'sales',b:['salesperson'],m:'sales.visits'},
  {k:'salescalendar',l:'Sales calendar',i:'calendar',h:'sales',b:['ops','salesperson'],m:'sales.calendar'},
  {k:'followups',l:'Follow-up reminders',i:'clock',h:'sales',b:['ops'],m:'sales.followups'},
  {k:'reminders',l:'Follow-up reminders',i:'clock',h:'sales',b:['salesperson'],m:'sales.followups',badge:()=>({n:fuBadge(),c:'warn'})},
  {k:'travelplans',l:'Travel plans',i:'pin',h:'sales',b:['ops','management'],m:'ops.travel'},
- {k:'travelplan',l:'My travel plan',i:'pin',h:'sales',b:['salesperson'],m:'ops.travel'},
+ {k:'travelplan',l:'Travel plan',i:'pin',h:'sales',b:['salesperson'],m:'ops.travel'},
  {k:'nx:reportcal',l:'Reporting calendar',i:'flag',h:'sales',b:['ops','salesperson'],m:'ops.reportcal',badge:()=>({n:NX.reportDueCount?NX.reportDueCount():0,c:'warn'})},
  {k:'team',l:'Sales team',i:'users',h:'team',b:['ops','management'],m:'hr.team'},
  {k:'attendance',l:'Attendance',i:'usercheck',h:'team',b:['ops','management'],m:'hr.attendance'},
  {k:'attrequests',l:'Attendance requests',i:'checkcircle',h:'team',b:['ops'],m:'hr.attreq',badge:()=>({n:(data?.attendanceRequests||[]).filter(r=>(r.status||'Pending')==='Pending').length,c:'warn'})},
- {k:'mark',l:'My attendance',i:'usercheck',h:'team',b:['salesperson'],m:'hr.attendance'},
+ {k:'mark',l:'Attendance',i:'usercheck',h:'team',b:['salesperson'],m:'hr.attendance'},
  {k:'nx:claims',l:'Expense claims',i:'receipt',h:'exp',b:['ops','management'],m:'fin.expenses'},
- {k:'expenses',l:'My expense claims',i:'receipt',h:'exp',b:['salesperson'],m:'fin.expenses'},
+ {k:'expenses',l:'Expense claims',i:'receipt',h:'exp',b:['salesperson'],m:'fin.expenses'},
  {k:'nx:rep/visit',l:'Monthly visit report',i:'route',h:'rep',b:ALLB,m:'reports'},
  {k:'nx:rep/expense',l:'Monthly expenses report',i:'receipt',h:'rep',b:ALLB,m:'reports'},
  {k:'nx:rep/perf',l:'Sales performance',i:'bar',h:'rep',b:ALLB,m:'reports'},
@@ -2953,28 +3021,27 @@ const NAV=[
  {k:'nx:rep/sku',l:'Product / SKU performance',i:'tag',h:'rep',b:ALLB,m:'reports'},
  {k:'nx:rep/prod',l:'Sales productivity',i:'pie',h:'rep',b:ALLB,m:'reports'},
  {k:'nx:admin',l:'Administration',i:'shield',h:'admin',b:['ops'],m:'admin.*',kids:()=>ADMIN_TABS.filter(t=>can(t[2])).map(t=>({k:'nx:admin/'+t[0],l:t[1]}))},
- {k:'nx:help',l:'Help centre',i:'help',h:null,b:ALLB,m:'support'}
+ {k:'nx:help',l:'Guide',i:'help',b:ALLB,m:'support'},
+ {k:'myaccount',l:'My account',i:'user',b:ALLB,m:null}
 ];
-NAV.forEach(it=>{it.s=it.h?HUBS.find(x=>x.id===it.h).l:'Help'});
-const ADMIN_TABS=[['users','Users & access','admin.users','users'],['roles','Roles & permissions','admin.roles','shield'],['org','Organisation masters','admin.org','sitemap'],['categories','Categories & dropdowns','admin.categories','tag'],['fields','Custom fields','admin.fields','sliders'],['nav','Menu configuration','admin.nav','list'],['settings','System settings','admin.settings','settings'],['audit','Audit logs','admin.audit','history']];
-NX.NAV=NAV;NX.ADMIN_TABS=ADMIN_TABS;NX.HUBS=HUBS;
-const SECTIONS=HUBS.map(h=>h.l);
+NAV.forEach(it=>{Object.defineProperty(it,'s',{get(){const h=roleHubs().find(h=>h.keys.includes(it.k));return h?hubLabel(h):''},configurable:true})});
+NX.NAV=NAV;NX.ADMIN_TABS=ADMIN_TABS;Object.defineProperty(NX,'HUBS',{get:()=>roleHubs(),configurable:true});NX.HUBDEF=HUBDEF;NX.roleHubs=roleHubs;
 /* legacy page -> module, for access control and breadcrumbs */
 const LEGACY_MOD={dashboard:'dashboard',accounts:'admin.users',attrequests:'hr.attreq',reports:'reports',salesreports:'reports',visitreport:'reports',myaccount:null};
-function navCanSee(it){if(!it.b.includes(baseRole()))return false;if(it.m==='admin.*')return ADMIN_TABS.some(t=>can(t[2]));return can(it.m,'view')}
-const hubLabel=h=>cfg().nav.labels?.['hub:'+h.id]||(baseRole()==='salesperson'&&h.lsp?h.lsp:h.l);
+function navCanSee(it){if(!it.b.includes(baseRole()))return false;if(!it.m)return true;if(it.m==='admin.*')return ADMIN_TABS.some(t=>can(t[2]));return can(it.m,'view')}
+const hubLabel=h=>cfg().nav.labels?.['hub:'+baseRole()+':'+h.id]||h.l;
 /* tabs (sub-pages) of a hub that the current user can see */
 function hubTabs(hid){
- const c=cfg(),hid2=new Set((c.nav.hidden||{})[roleId()]||[]);const out=[];
- NAV.filter(it=>it.h===hid&&navCanSee(it)&&!hid2.has(it.k)).forEach(it=>{
+ const c=cfg(),hid2=new Set((c.nav.hidden||{})[roleId()]||[]),hub=roleHubs().find(h=>h.id===hid);const out=[];if(!hub)return out;
+ hub.keys.map(k=>NAV.find(it=>it.k===k)).filter(it=>it&&navCanSee(it)&&!hid2.has(it.k)).forEach(it=>{
   if(it.k==='nx:admin'){ADMIN_TABS.filter(t=>can(t[2])).forEach(t=>out.push({k:'nx:admin/'+t[0],l:t[1],i:t[3]}));return}
-  out.push({k:it.k,l:c.nav.labels?.[it.k]||it.l,i:it.i,badge:it.badge});
+  out.push({k:it.k,l:c.nav.labels?.[it.k]||(it.k==='management'?'Zone 0 · All zones':it.l),i:it.i,badge:it.badge});
   if(it.k==='management')managementZones().forEach(z=>out.push({k:'mgmtzone:'+z,l:z,i:'bar'}));
  });
  return out;
 }
-function hubOf(page){if(!page)return null;if(page.startsWith('mgmtzone:'))return 'dash';if(page.startsWith('nx:admin'))return 'admin';return NAV.find(x=>x.k===page)?.h||null}
-function navItems(){return HUBS.map(h=>({h,tabs:hubTabs(h.id)})).filter(x=>x.tabs.length)}
+function hubOf(page){if(!page)return null;const H=roleHubs();if(page.startsWith('mgmtzone:'))page='management';if(page.startsWith('nx:admin'))page='nx:admin';return H.find(h=>h.keys.includes(page))?.id||null}
+function navItems(){return roleHubs().map(h=>({h,tabs:hubTabs(h.id)})).filter(x=>x.tabs.length)}
 NX.hubTabs=hubTabs;NX.hubOf=hubOf;
 function navFind(key){if(!key)return null;if(key.startsWith('mgmtzone:'))return {...NAV.find(x=>x.k==='management'),sub:decodeURIComponent(key.slice(9))};if(key.startsWith('nx:admin/')){const t=ADMIN_TABS.find(t=>t[0]===key.slice(9));return {...NAV.find(x=>x.k==='nx:admin'),sub:t?.[1],m:t?.[2]}}return NAV.find(x=>x.k===key)}
 NX.navFind=navFind;
@@ -2991,7 +3058,7 @@ window.renderNav=function(){
 function hubStrip(){
  const hid=hubOf(currentPage);if(!hid)return '';const tabs=hubTabs(hid);if(tabs.length<2)return '';
  (NX.state.hubLast||(NX.state.hubLast={}))[hid]=currentPage;
- return `<div class="hub-tabs no-print" role="tablist" aria-label="${E(hubLabel(HUBS.find(h=>h.id===hid)))}">${tabs.map(t=>{const n=t.badge?t.badge().n:0;return `<button role="tab" aria-selected="${t.k===currentPage}" class="hub-tab ${t.k===currentPage?'active':''}" data-nav="${E(t.k)}">${I(t.i||'grid')}<span>${E(t.l)}</span>${n?`<span class="nav-count ${t.badge().c||''}">${n}</span>`:''}</button>`}).join('')}</div>`;
+ return `<div class="hub-tabs no-print" role="tablist" aria-label="${E(hubLabel(roleHubs().find(h=>h.id===hid)))}">${tabs.map(t=>{const n=t.badge?t.badge().n:0;return `<button role="tab" aria-selected="${t.k===currentPage}" class="hub-tab ${t.k===currentPage?'active':''}" data-nav="${E(t.k)}">${I(t.i||'grid')}<span>${E(t.l)}</span>${n?`<span class="nav-count ${t.badge().c||''}">${n}</span>`:''}</button>`}).join('')}</div>`;
 }
 NX.refreshBadges=function(){if(!currentUser)return;const n=NX.unreadCount(),el=$('notifCount');if(el){el.textContent=n>99?'99+':n;el.classList.toggle('hidden',!n)}};
 function go(page,opts={}){
@@ -3015,12 +3082,12 @@ function pageMeta(){
  const T={myaccount:['My account',null],accounts:['Users & access','Administration'],attrequests:['Attendance requests','People & HR'],dashboard:['Operations dashboard','Overview'],reports:['Monthly reports','Insights & data'],salesreports:['Monthly reports','Insights & data'],visitreport:['Monthly visit report','Insights & data']};
  const t=T[currentPage];return t?{title:t[0],sec:t[1],m:LEGACY_MOD[currentPage]}:{title:$('topTitle')?.textContent||'',sec:null};
 }
-function homeKey(){return baseRole()==='salesperson'?'mydashboard':can('dashboard')?'nx:home':(navItems()[0]?.tabs[0]?.k||'myaccount')}
+function homeKey(){return can('dashboard')?'nx:dash':baseRole()==='salesperson'?'mydashboard':(navItems()[0]?.tabs[0]?.k||'myaccount')}
 NX.homeKey=homeKey;
-const REDIRECT={dashboard:'nx:home',accounts:'nx:admin/users',reports:'nx:rep/visit',salesreports:'nx:rep/visit',visitreport:'nx:rep/visit','nx:reports':'nx:rep/visit','nx:rep':'nx:rep/visit','nx:approvals':'nx:home','nx:data':'nx:home','nx:notifications':'nx:home','nx:docs':'nx:home','nx:support':'nx:help'};
+const REDIRECT={dashboard:'nx:dash','nx:home':'nx:dash',accounts:'nx:admin/users',reports:'nx:rep/visit',salesreports:'nx:rep/visit',visitreport:'nx:rep/visit','nx:reports':'nx:rep/visit','nx:rep':'nx:rep/visit','nx:approvals':'nx:dash','nx:data':'nx:dash','nx:notifications':'nx:dash','nx:docs':'nx:dash','nx:support':'nx:help'};
 window.renderPage=function(){
  if(!currentUser)return;cfg();
- if(REDIRECT[currentPage]&&!(currentPage==='dashboard'&&baseRole()==='salesperson'))currentPage=REDIRECT[currentPage];
+ if(REDIRECT[currentPage])currentPage=REDIRECT[currentPage];
  if(currentPage==='nx:home'&&baseRole()==='salesperson')currentPage='mydashboard';
  if(currentPage==='nx:admin')currentPage='nx:admin/'+(ADMIN_TABS.find(t=>can(t[2]))?.[0]||'users');
  const meta=pageMeta();const changed=lastRendered!==currentPage;
@@ -3031,7 +3098,7 @@ window.renderPage=function(){
  else if((baseRole()!=='salesperson'||NX.overrideAll?.[currentPage])&&NX.override[currentPage]){try{$('page').innerHTML=NX.override[currentPage]()}catch(e){console.error(e);$('page').innerHTML=errPage()}try{wirePage()}catch(e){}}
  else{_render.apply(this,arguments);try{NX.afterLegacy[currentPage]&&NX.afterLegacy[currentPage]()}catch(e){console.error(e)}}
  $('topTitle').textContent=meta.title||$('topTitle').textContent;
- {const hid=hubOf(currentPage),hub=hid&&HUBS.find(h=>h.id===hid);$('topKicker').textContent=hub?hubLabel(hub):'Workspace'}
+ {const hid=hubOf(currentPage),hub=hid&&roleHubs().find(h=>h.id===hid);$('topKicker').textContent=hub?hubLabel(hub):'Workspace'}
  document.title=`${meta.title||'Portal'} · ${cfg().settings.portalName||'NACHIAS Portal'}`;
  if(currentPage==='team')$('clOptionsBox')?.remove();
  decorate(meta);
@@ -3043,7 +3110,7 @@ window.renderPage=function(){
 function errPage(){return `<div class="panel"><div class="empty-state"><div class="ei">${I('alert')}</div><b>This page could not be displayed</b>Please refresh the page. If the problem continues, contact Sales Operations.<div style="margin-top:12px"><button class="btn primary" onclick="location.reload()">Refresh</button></div></div></div>`}
 function decorate(meta){
  const pg=$('page');if(!pg||pg.querySelector(':scope>.crumbs'))return;
- const home=homeKey(),parts=[`<a data-nav="${home}">Home</a>`];const hid=hubOf(currentPage),hub=hid&&HUBS.find(h=>h.id===hid);
+ const home=homeKey(),parts=[`<a data-nav="${home}">Home</a>`];const hid=hubOf(currentPage),hub=hid&&roleHubs().find(h=>h.id===hid);
  if(hub&&hubTabs(hid).length>1)parts.push(`<span>${E(hubLabel(hub))}</span>`);
  if(currentPage!==home)parts.push(`<span style="color:var(--ink2);font-weight:600">${E(meta.title)}</span>`);
  pg.insertAdjacentHTML('afterbegin',`<nav class="crumbs no-print" aria-label="Breadcrumb">${parts.join(I('chevr'))}</nav>${hubStrip()}`);
@@ -3087,13 +3154,13 @@ function themeApply(){
 NX.themeApply=themeApply;
 function brandApply(){const s=cfg().settings;['sideBrand','loginBrandName'].forEach(id=>{if($(id))$(id).textContent=(s.portalName||'NACHIAS Portal').replace(/\s*Portal$/i,'')||'NACHIAS'});if($('loginPortalName'))$('loginPortalName').textContent=s.portalName||'NACHIAS Portal';if($('sideBrandSub'))$('sideBrandSub').textContent=(s.tagline||'SALES PORTAL').toUpperCase();if($('loginCopy'))$('loginCopy').textContent='© '+new Date().getFullYear()+' '+(s.companyName||'');if(s.logo){['sideLogo','loginLogo'].forEach(id=>{if($(id))$(id).src=s.logo});document.querySelectorAll('.card-logo').forEach(x=>x.src=s.logo)}}
 NX.brandApply=brandApply;
-function orgApply(){const sel=$('orgSelect');if(!sel)return;const cos=cfg().org.companies.filter(c=>c.active!==false);if(!NX.state.company||!cos.some(c=>c.id===NX.state.company))NX.state.company=localStorage.getItem('nxCompany')||cos[0]?.id||'';sel.innerHTML=cos.map(c=>`<option value="${E(c.id)}" ${c.id===NX.state.company?'selected':''}>${E(c.name)}</option>`).join('');sel.closest('.org-sel').classList.toggle('hidden',cos.length<1)}
+function orgApply(){const sel=$('orgSelect');if(!sel)return;const cos=cfg().org.companies.filter(c=>c.active!==false);if(!NX.state.company||!cos.some(c=>c.id===NX.state.company))NX.state.company=localStorage.getItem('nxCompany')||cos[0]?.id||'';sel.innerHTML=cos.map(c=>`<option value="${E(c.id)}" ${c.id===NX.state.company?'selected':''}>${E(c.name)}</option>`).join('');sel.closest('.org-sel').classList.add('hidden')}
 function profileApply(){
  const name=userLabel(),r=roleObj();
  ['topAvatar','pmAvatar','sideAvatar'].forEach(id=>{if($(id))$(id).textContent=initials(name)});
  if($('pmName'))$('pmName').textContent=name;if($('pmRole'))$('pmRole').textContent=r.name+(currentUser.email?' · '+currentUser.email:'');
  if($('sideName'))$('sideName').textContent=name;if($('sideRole'))$('sideRole').textContent=r.name+(baseRole()==='salesperson'&&myPerson()?.zone?' · '+myPerson().zone:'');
- $('pmItems').innerHTML=[['myaccount','user','My account'],['nx:help','help','Help centre']].filter(x=>x[0]==='myaccount'||navCanSee(NAV.find(n=>n.k===x[0])||{b:ALLB,m:'support'})).map(([k,i,l])=>`<button class="menu-item" data-nav="${k}">${I(i)} ${l}</button>`).join('')+`<button class="menu-item" id="pmTheme">${I('moon')} Toggle dark mode</button>`;
+ $('pmItems').innerHTML=[['myaccount','user','My account'],['nx:help','help','Guide']].filter(x=>x[0]==='myaccount'||navCanSee(NAV.find(n=>n.k===x[0])||{b:ALLB,m:'support'})).map(([k,i,l])=>`<button class="menu-item" data-nav="${k}">${I(i)} ${l}</button>`).join('')+`<button class="menu-item" id="pmTheme">${I('moon')} Toggle dark mode</button>`;
 }
 NX.onLogin=function(explicit){setTimeout(()=>{try{NX.pullNow&&NX.pullNow()}catch(e){}},600);
  themeApply();brandApply();orgApply();profileApply();
@@ -4337,16 +4404,17 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('[data-cfent],[
  else if(d.cfmv){const[i,dir]=d.cfmv.split('|').map(Number);[list[i],list[i+dir]]=[list[i+dir],list[i]];save();renderPage()}
  else if(d.cfdel){const f=list[Number(d.cfdel)];NX.confirm(`Delete field “${f.label}”?`,'Stored values stay on records but the field is no longer shown. Consider marking it inactive instead.',()=>{list.splice(Number(d.cfdel),1);save();toast('Field deleted.','ok');renderPage()},'Delete')}});
 
-/* menu configuration — one main menu (max 7 items); each item's pages appear as tabs */
+/* menu configuration — the main menu of each role; items with several pages show them as tabs */
 ADMIN.nav=function(){const c=cfg(),rid=NX.state.navRole||'manager',role=c.roles.find(r=>r.id===rid)||c.roles[0],hid=new Set(c.nav.hidden[rid]||[]);
- const items=NX.NAV.filter(it=>it.h&&it.h!=='admin'&&it.b.includes(role.base));
- return `${adminHead('Menu configuration','The portal has one main menu with up to seven items. Choose which pages each role sees inside each menu item and rename them. Hiding a page does not change permissions.',`<button class="btn outline" data-navreset>${I('refresh')} Restore defaults</button>`)}
- <div class="split"><div class="panel" style="margin:0"><div class="panel-head"><h2>${I('shield')} Role</h2></div><div class="panel-body" style="padding:8px">${c.roles.map(r=>`<button class="vnav-item ${r.id===rid?'active':''}" data-navrole="${r.id}"><b>${E(r.name)}</b><span>${NX.NAV.filter(it=>it.h&&it.h!=='admin'&&it.b.includes(r.base)).length-(c.nav.hidden[r.id]||[]).length} visible page(s)</span></button>`).join('')}</div></div>
- <div style="min-width:0">${NX.HUBS.filter(h=>h.id!=='admin').map(h=>{const its=items.filter(it=>it.h===h.id);if(!its.length)return '';
-  return `<div class="panel"><div class="panel-head"><h2>${I(h.i)} <input class="nx-input" style="max-width:260px" data-navlbl="hub:${h.id}" value="${E(c.nav.labels?.['hub:'+h.id]||(role.base==='salesperson'&&h.lsp?h.lsp:h.l))}" aria-label="Menu item label"></h2></div><div class="panel-body flush"><table><thead><tr><th style="width:80px">Visible</th><th>Page (tab) label</th><th>Permission needed</th></tr></thead><tbody>${its.map(it=>`<tr><td><label class="switch"><input type="checkbox" data-navshow="${it.k}" ${hid.has(it.k)?'':'checked'}><span></span></label></td><td><input class="nx-input" data-navlbl="${it.k}" value="${E(c.nav.labels?.[it.k]||it.l)}" aria-label="Page label"></td><td class="muted small">${E(it.m)}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')}</div></div>`};
+ const H=NX.roleHubs(role.base).filter(h=>h.id!=='admin'),pg=h=>h.keys.map(k=>NX.NAV.find(n=>n.k===k)).filter(it=>it&&it.b.includes(role.base));
+ const count=r=>NX.roleHubs(r.base).filter(h=>h.id!=='admin').reduce((n,h)=>n+h.keys.filter(k=>NX.NAV.find(x=>x.k===k)?.b.includes(r.base)).length,0)-(c.nav.hidden[r.id]||[]).length;
+ return `${adminHead('Menu configuration','Choose which pages each role sees in its main menu and rename the menu items and pages. Hiding a page does not change permissions.',`<button class="btn outline" data-navreset>${I('refresh')} Restore defaults</button>`)}
+ <div class="split"><div class="panel" style="margin:0"><div class="panel-head"><h2>${I('shield')} Role</h2></div><div class="panel-body" style="padding:8px">${c.roles.map(r=>`<button class="vnav-item ${r.id===rid?'active':''}" data-navrole="${r.id}"><b>${E(r.name)}</b><span>${count(r)} visible page(s)</span></button>`).join('')}</div></div>
+ <div style="min-width:0">${H.map(h=>{const its=pg(h);if(!its.length)return '';const hk='hub:'+role.base+':'+h.id;
+  return `<div class="panel"><div class="panel-head"><h2>${I(h.i)} <input class="nx-input" style="max-width:260px" data-navlbl="${hk}" value="${E(c.nav.labels?.[hk]||h.l)}" aria-label="Menu item label"></h2></div><div class="panel-body flush"><table><thead><tr><th style="width:80px">Visible</th><th>Page (tab) label</th><th>Permission needed</th></tr></thead><tbody>${its.map(it=>`<tr><td><label class="switch"><input type="checkbox" data-navshow="${it.k}" ${hid.has(it.k)?'':'checked'}><span></span></label></td><td><input class="nx-input" data-navlbl="${it.k}" value="${E(c.nav.labels?.[it.k]||it.l)}" aria-label="Page label"></td><td class="muted small">${E(it.m||'—')}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')}</div></div>`};
 document.addEventListener('change',e=>{const el=e.target,c=cfg(),rid=NX.state.navRole||'manager';
  if(el.dataset?.navshow){const h=new Set(c.nav.hidden[rid]||[]);el.checked?h.delete(el.dataset.navshow):h.add(el.dataset.navshow);c.nav.hidden[rid]=[...h];save();renderNav();toast('Menu visibility updated.','ok')}
- else if(el.dataset?.navlbl){const k=el.dataset.navlbl,v=el.value.trim();c.nav.labels=c.nav.labels||{};const def=k.startsWith('hub:')?NX.HUBS.find(h=>'hub:'+h.id===k)?.l:NX.NAV.find(n=>n.k===k)?.l;if(v&&v!==def)c.nav.labels[k]=v;else delete c.nav.labels[k];save();renderNav();toast('Label saved.','ok')}});
+ else if(el.dataset?.navlbl){const k=el.dataset.navlbl,v=el.value.trim();c.nav.labels=c.nav.labels||{};const def=k.startsWith('hub:')?NX.roleHubs(k.split(':')[1]).find(h=>h.id===k.split(':')[2])?.l:NX.NAV.find(n=>n.k===k)?.l;if(v&&v!==def)c.nav.labels[k]=v;else delete c.nav.labels[k];save();renderNav();toast('Label saved.','ok')}});
 document.addEventListener('click',e=>{const t=e.target.closest?.('[data-navrole],[data-navreset]');if(!t)return;const d=t.dataset,c=cfg();
  if(d.navrole){NX.state.navRole=d.navrole;renderPage();return}
  if(d.navreset!==undefined){NX.confirm('Restore default menus?','Visibility and labels return to the standard layout for every role.',()=>{c.nav={hidden:{},order:{},labels:{},sectionOrder:[],section:{}};save();renderNav();renderPage();toast('Default menus restored.','ok')},'Restore')}});
@@ -4389,7 +4457,7 @@ document.addEventListener('click',e=>{if(e.target.closest?.('[data-auref]')){NX.
 const ALL3=['ops','management','salesperson'];
 NX.HELP=[
  {id:'h1',cat:'Getting started',roles:ALL3,t:'Signing in and your account',body:'<p>Sign in with your official email and password. Salespeople register once from the sign-in page using their official email and employee ID — the employee record must already exist in <b>Sales team</b>.</p><p>Change your password any time from <b>My account</b> (click your name at the top right). If you forget it, use <b>Forgot password</b> on the sign-in page with your email and employee ID.</p>'},
- {id:'h2',cat:'Getting started',roles:ALL3,t:'Finding your way around',body:'<p>The left menu has one entry per area; the pages of an area appear as tabs at the top of the page. Collapse it with the arrow at the bottom to get more space. Use the search box at the top (<b>Ctrl + K</b>) to jump to any page, customer, salesperson, claim or help article.</p><p>Switch between light and dark themes with the moon / sun icon.</p>'},
+ {id:'h2',cat:'Getting started',roles:ALL3,t:'Finding your way around',body:'<p>The left menu lists the main areas for your role. Where an area has more than one page (for example Zones or Reports &amp; analytics), its pages appear as tabs at the top of the page. <b>Dashboard</b> shows the Monthly Visit Report for the selected month, with a <b>Download PDF</b> button. Collapse it with the arrow at the bottom to get more space. Use the search box at the top (<b>Ctrl + K</b>) to jump to any page, customer, salesperson, claim or help article.</p><p>Switch between light and dark themes with the moon / sun icon.</p>'},
  {id:'h3',cat:'Getting started',roles:['ops','management'],t:'Using filters, KPIs and drill-down',body:'<p>Every dashboard and register has the same filter bar: period (today through annual, financial-year aware, or a custom range), zone, salesperson, department, team and more. Active filters appear as chips — remove one with ×, or <b>Clear all</b>.</p><p>KPI cards, chart bars, points and slices are clickable: they open the exact records behind the number.</p>'},
  {id:'h4',cat:'Sales & visits',roles:['salesperson'],t:'Recording customer visits',body:'<p>Open <b>Daily trip sheet</b>, choose the customer (or add a new one), purpose, orders and collection amount, and set a follow-up date if needed. You can record several visits a day.</p><p>Your follow-ups appear in <b>Follow-up reminders</b> and on the <b>Sales calendar</b>. Add product lines (product, quantity, value) to an order visit so it counts in the <b>Product / SKU performance</b> report.</p>'},
  {id:'h5',cat:'Sales & visits',roles:['ops','management'],t:'Working with registers (tables)',body:'<p>Registers support search, column filters, multi-column sorting (Shift + click), pagination and page size. Use <b>Columns</b> to show, hide, reorder, resize or freeze columns — your layout is remembered.</p><p>Switch views between <b>Table</b>, <b>Grid</b>, <b>Grouped</b>, <b>Kanban</b> and <b>Calendar</b>. Select rows to run bulk actions such as assign, archive or export.</p>'},
@@ -4398,7 +4466,7 @@ NX.HELP=[
  {id:'h9',cat:'Reports',roles:ALL3,t:'Reports and exports',body:'<p><b>Reports &amp; analytics</b> has six reports: Monthly visit report, Monthly expenses report, Sales performance (target vs achievement by employee and zone), Customer coverage, Product / SKU performance and Sales productivity. Use the filter bar for period, zone and salesperson.</p><p>Sales Operations sets monthly targets with <b>Set targets</b> on the Sales performance report. Every table can be exported to Excel, CSV or PDF.</p>'},
  {id:'h10',cat:'Reports',roles:['ops','salesperson'],t:'Reporting calendar',body:'<p>Scheduled reports appear in the <b>Reporting calendar</b> with due dates and status (pending, due today, overdue, completed). Submit your report with a file and remarks; the reviewer accepts it or sends it back with remarks.</p>'},
  {id:'h11',cat:'Data',roles:['ops','management'],t:'Importing data safely',body:'<p>Click <b>Import</b> on <b>Customer master</b> or <b>Sales team</b>: download the template, fill it in, then upload. The preview checks every row for missing fields, invalid values and duplicates. Correct cells directly in the preview — rows with problems are never imported silently and are listed in the downloadable error report.</p>'},
- {id:'h12',cat:'Administration',roles:['ops'],t:'Roles, permissions and menus',body:'<p><b>Roles &amp; permissions</b> controls View / Add / Edit / Delete / Approve / Export / Import / Download per module. <b>Menu configuration</b> controls which areas and pages each role sees and their labels. <b>Users &amp; access</b> creates portal users with a role and zone scope.</p>'},
+ {id:'h12',cat:'Administration',roles:['ops'],t:'Roles, permissions and menus',body:'<p><b>Roles &amp; permissions</b> controls View / Add / Edit / Delete / Approve / Export / Import / Download per module. <b>Menu configuration</b> controls which pages each role sees in its main menu and their labels. <b>Users &amp; access</b> creates portal users with a role and zone scope.</p>'},
  {id:'h13',cat:'Administration',roles:['ops'],t:'Masters, dropdowns and custom fields',body:'<p>Maintain companies, branches, units, departments, teams, designations, locations and zones in <b>Organisation masters</b>. Dropdown lists (visit purposes, store types and more) are managed in <b>Categories &amp; dropdowns</b>, including Excel upload of each list. Add your own form fields with validation in <b>Custom fields</b>.</p>'},
  {id:'h14',cat:'Troubleshooting',roles:ALL3,t:'“Saved on this device” or offline message',body:'<p>The portal keeps working if the connection drops: changes are saved on your device and synchronised automatically when the connection returns. Avoid clearing browser data until the sync indicator shows the data is saved.</p>'},
  {id:'h15',cat:'Troubleshooting',roles:ALL3,t:'I cannot see a page or button',body:'<p>Pages and actions depend on your role. If something you need is missing, ask Sales Operations — they can update your permissions.</p>'},
@@ -4414,7 +4482,7 @@ NX.pages.help=function(){
  const b=baseRole(),q=(NX.state.helpQ||'').toLowerCase(),arts=NX.HELP.filter(a=>a.roles.includes(b)&&(!q||(a.t+' '+a.body).toLowerCase().includes(q))),open=NX.state.nav?.rid||NX.state.helpOpen;
  const cats=[...new Set(arts.map(a=>a.cat))];const faqs=FAQ.filter(f=>f[2].includes(b)&&(!q||(f[0]+f[1]).toLowerCase().includes(q)));
  const s=cfg().settings;
- return `${pageHead('Help centre','Guides, answers and troubleshooting for your role.')}
+ return `${pageHead('Guide','Guides, answers and troubleshooting for your role.')}
  <div class="help-hero"><div style="max-width:560px;margin:0 auto;text-align:center"><h2>How can we help?</h2><div class="gsearch" style="max-width:none;margin-top:12px">${I('search')}<input id="helpQ" placeholder="Search help articles and FAQs" value="${E(NX.state.helpQ||'')}" autocomplete="off"></div></div></div>
  <div class="cols-2" style="grid-template-columns:2fr 1fr">${`<div>${cats.map(c=>`<div class="panel"><div class="panel-head"><h2>${I('book')} ${E(c)}</h2></div><div class="panel-body" style="padding:6px 10px">${arts.filter(a=>a.cat===c).map(a=>`<details class="faq" ${open===a.id?'open':''} id="help_${a.id}"><summary>${E(a.t)}</summary><div class="faq-body">${a.body}</div></details>`).join('')}</div></div>`).join('')||`<div class="panel"><div class="empty-state"><div class="ei">${I('search')}</div><b>No articles match “${E(NX.state.helpQ)}”</b>Try another word or contact Sales Operations.</div></div>`}</div>`}
  <div><div class="panel"><div class="panel-head"><h2>${I('help')} Frequently asked</h2></div><div class="panel-body" style="padding:6px 10px">${faqs.map(f=>`<details class="faq"><summary>${E(f[0])}</summary><div class="faq-body">${E(f[1])}</div></details>`).join('')||'<div class="muted small" style="padding:8px">No FAQs match.</div>'}</div></div>
@@ -4694,6 +4762,137 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-scv],[da
  else if(b.dataset.sck){s.kinds[b.dataset.sck]=!s.kinds[b.dataset.sck]}
  else if(b.dataset.scd){s.sel=b.dataset.scd}
  renderPage()});
+
+/* ---- mod_dash.js ---- */
+/* =====================================================================
+   DASHBOARD — the Monthly Visit Report (same figures as its PDF) on screen
+   ===================================================================== */
+(function(){
+const VD=()=>NX.state.vd||(NX.state.vd={month:todayISO().slice(0,7),zone:'all',person:'all',z:null,nv:false});
+const inr=n=>Math.round(Number(n)||0).toLocaleString('en-IN'),rs=n=>'₹'+inr(n),lakh=n=>'₹'+((Number(n)||0)/100000).toFixed(2)+' L';
+const pc=(a,b)=>b?100*a/b:0,st=n=>n===1?'1 store':inr(n)+' stores';
+const tc=s=>String(s||'').trim().replace(/,+$/,'').toLowerCase().replace(/\b\w/g,m=>m.toUpperCase())||'Unknown';
+const amt=v=>typeof expenseAmount==='function'?expenseAmount(v):(Number(v)||0);
+const md=t=>E(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const isSP=()=>baseRole()==='salesperson';
+
+/* the same rows the Reports page passes to the PDF */
+function reportInput(){
+ const s=VD(),me=isSP()?myPerson():null,person=me?me.id:s.person,zone=me?'all':s.zone,month=s.month;
+ const rows=(data.customers||[]).filter(c=>(person==='all'||c.salespersonId===person||data.visits.some(v=>v.personId===person&&v.customerId===c.id))&&(zone==='all'||c.zone===zone))
+  .sort((a,b)=>String(a.name).localeCompare(b.name)).map((c,i)=>{const vs=data.visits.filter(v=>v.customerId===c.id&&String(v.date||'').startsWith(month)&&(person==='all'||v.personId===person)&&(zone==='all'||personById(v.personId)?.zone===zone));
+   return {sn:i+1,c,visits:vs.length,orders:vs.reduce((n,v)=>n+amt(v.orderCount),0),payments:vs.reduce((n,v)=>n+amt(v.amount),0)}});
+ const exp=typeof expensesReportRows==='function'?expensesReportRows(month,person,zone,'all',null):[];
+ return {r:{month,rows,person,zone,customer:'all'},e:{month,rows:exp,person,zone,customer:'all'}};
+}
+/* the PDF's calculations */
+function compute(){
+ const {r,e}=reportInput();
+ const staffed=new Set((data.salespeople||[]).map(p=>p.zone));
+ const rows=r.rows.filter(x=>!/^test\b/i.test(x.c.name||'')&&(r.person!=='all'||staffed.has(x.c.zone)));
+ if(r.person!=='all'){const pz=personById(r.person)?.zone;if(pz){const have=new Set(rows.map(x=>x.c.id));
+  (data.customers||[]).filter(c=>c.zone===pz&&!have.has(c.id)&&!/^test\b/i.test(c.name||'')).forEach(c=>rows.push({c,visits:0,orders:0,payments:0}))}}
+ const zmap={};
+ rows.forEach(x=>{const z=x.c.zone||'Unassigned';(zmap[z]=zmap[z]||[]).push({id:x.c.id,name:x.c.name||'',city:tc(x.c.city),visits:x.visits||0,orders:x.orders||0,payment:x.payments||0,isNew:String(x.c.created||'').startsWith(r.month)})});
+ const expBy={};e.rows.forEach(x=>{const z=x.p?.zone||x.c?.zone||'Unassigned',o=expBy[z]=expBy[z]||{amt:0,claims:0,days:0};o.amt+=Number(x.total)||0;o.claims++;o.days+=Number(x.days)||0});
+ const TE=e.rows.reduce((o,x)=>({amt:o.amt+(Number(x.total)||0),claims:o.claims+1,days:o.days+(Number(x.days)||0)}),{amt:0,claims:0,days:0});
+ const zonePerson=z=>r.person!=='all'?personName(r.person):([...new Set((data.salespeople||[]).filter(p=>p.zone===z).map(p=>p.name))].join(', ')||'—');
+ const stats=s=>{const v=s.filter(x=>x.visits>0),o={stores:s.length,visited:v.length,new_visited:v.filter(x=>x.isNew).length,exist_visited:v.filter(x=>!x.isNew).length,visits:0,orders:0,payment:0,order_stores:0,pay_stores:0,productive:0,cities:{}};
+  s.forEach(x=>{o.visits+=x.visits;o.orders+=x.orders;o.payment+=x.payment;if(x.orders>0)o.order_stores++;if(x.payment>0)o.pay_stores++;if(x.orders>0||x.payment>0)o.productive++;
+   const c=o.cities[x.city]=o.cities[x.city]||{stores:0,visited:0};c.stores++;if(x.visits>0)c.visited++});
+  o.not_visited=o.stores-o.visited;o.coverage=pc(o.visited,o.stores);o.revisits=o.visits-o.visited;o.vps=o.visited?o.visits/o.visited:0;o.productivity=pc(o.productive,o.visited);return o};
+ const Z=Object.keys(zmap).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(z=>({zone:z,person:zonePerson(z),stores:zmap[z],s:stats(zmap[z]),exp:expBy[z]||{amt:0,claims:0,days:0}}));
+ const T=stats([].concat(...Z.map(z=>z.stores)));
+ const zl=z=>z.zone+' ('+z.person+')',F=[];
+ if(Z.length){
+ F.push(`**${T.visited} of ${st(T.stores)} (${T.coverage.toFixed(0)}%)** were visited in this period; **${st(T.not_visited)} were not visited at all.**`);
+ if(Z.length>1){const best=Z.reduce((a,b)=>b.s.coverage>a.s.coverage?b:a),worst=Z.reduce((a,b)=>b.s.coverage<a.s.coverage?b:a);
+  F.push(`Coverage ranges from **${best.s.coverage.toFixed(0)}% in ${zl(best)}** down to **${worst.s.coverage.toFixed(0)}% in ${zl(worst)}**.`);
+  const gap=Z.reduce((a,b)=>b.s.not_visited>a.s.not_visited?b:a);if(gap.s.not_visited)F.push(`The largest gap is in **${zl(gap)}**: **${gap.s.not_visited} of ${st(gap.s.stores)}** not visited.`);
+  const tp=Z.reduce((a,b)=>b.s.payment>a.s.payment?b:a);if(tp.s.payment)F.push(`**${zl(tp)}** collected the most: **${lakh(tp.s.payment)}** (${pc(tp.s.payment,T.payment).toFixed(0)}% of total collections).`);
+  const zp=Z.filter(z=>z.s.payment===0);if(zp.length)F.push(`**No payment was recorded** in ${zp.map(zl).join(', ')}.`);
+  const to=Z.reduce((a,b)=>b.s.orders>a.s.orders?b:a);if(T.orders&&pc(to.s.orders,T.orders)>=50)F.push(`Orders are concentrated: **${zl(to)}** booked **${inr(to.s.orders)} of ${inr(T.orders)} pcs (${pc(to.s.orders,T.orders).toFixed(0)}%)** from ${st(to.s.order_stores)}.`);
+  const bz=Z.reduce((a,b)=>b.s.visits>a.s.visits?b:a);if(bz.s.revisits>0&&bz.s.not_visited>0)F.push(`**${zl(bz)}** made the most visits (${bz.s.visits}, ${pc(bz.s.visits,T.visits).toFixed(0)}% of all visits), including **${bz.s.revisits} repeat visits**, while ${bz.s.not_visited} of its stores were not visited. Its expenses were ${rs(bz.exp.amt)}.`);
+ }else{const z=Z[0];F.push(`Total collections **${lakh(z.s.payment)}** from ${st(z.s.pay_stores)}; orders **${inr(z.s.orders)} pcs** from ${st(z.s.order_stores)}.`);
+  if(z.s.revisits)F.push(`**${z.s.revisits} repeat visits** were made while **${st(z.s.not_visited)}** were not visited.`)}
+ if(T.visited)F.push(`Visited stores: **${T.exist_visited} existing customers** and **${T.new_visited} new customers** (registered in this period).`);
+ F.push(`**Total expenses: ${rs(TE.amt)}**`+(TE.claims?` from ${TE.claims} expense claim${TE.claims===1?'':'s'} (${TE.days} field days)`:' (no expense claims in this period)')+(T.payment&&TE.amt?`, which is **${pc(TE.amt,T.payment).toFixed(1)}% of collections**.`:'.'));
+ if(Z.length>1&&TE.amt){const hz=Z.reduce((a,b)=>b.exp.amt>a.exp.amt?b:a);F.push(`**${zl(hz)}** spent the most: **${rs(hz.exp.amt)}** (${pc(hz.exp.amt,TE.amt).toFixed(0)}% of expenses) against ${lakh(hz.s.payment)} collected.`);
+  const nz=Z.filter(z=>z.exp.amt>0&&z.s.payment===0);if(nz.length)F.push(`Expenses with **no payment collected**: ${nz.map(z=>`${zl(z)} (${rs(z.exp.amt)})`).join(', ')}.`)}
+ if(T.visited)F.push(`Only **${T.productive} of ${T.visited} visited stores (${T.productivity.toFixed(0)}%)** produced an order or a payment. The rest were relationship or follow-up visits.`);
+ }
+ const A=Z.filter(z=>z.s.not_visited).sort((a,b)=>b.s.not_visited-a.s.not_visited).map(z=>{const cold=Object.entries(z.s.cities).filter(([,c])=>!c.visited).sort((a,b)=>b[1].stores-a[1].stores).slice(0,4);
+  return `**${z.zone} · ${z.person}**: ${st(z.s.not_visited)} not visited`+(cold.length?`. Towns with no visit at all: ${cold.map(([c,d])=>`${c} (${d.stores})`).join(', ')}.`:'.')});
+ return {r,e,Z,T,TE,F,A};
+}
+NX.visitDashData=compute;
+
+/* ---------- small pieces ---------- */
+const tile=(l,v,n,alert)=>`<div class="vd-kpi ${alert?'alert':''}"><div class="vd-kl">${E(l)}</div><div class="vd-kv" title="${E(String(v))}">${E(String(v))}</div><div class="vd-kn">${E(n||'')}</div></div>`;
+const bars=(items,fmt,note)=>{const mx=Math.max(1,...items.map(i=>i[1]));return `<div class="vd-bars">${items.map(([l,v,k])=>`<div class="vd-bar-row" title="${E(l)}: ${E(fmt(v))}"${k?` data-vdz="${E(k)}" role="button" tabindex="0"`:''}><span class="vd-bl">${E(l)}</span><span class="vd-track"><i style="width:${Math.max(v>0?1.5:0.6,100*v/mx).toFixed(1)}%"></i></span><b class="vd-bv">${E(fmt(v))}</b></div>`).join('')}</div>${note?`<div class="vd-note">${E(note)}</div>`:''}`};
+const covbars=Z=>`<div class="vd-bars">${Z.map(z=>{const s=z.s,w=s.stores?100*s.visited/s.stores:0;return `<div class="vd-bar-row cov" data-vdz="${E(z.zone)}" role="button" tabindex="0" title="${E(z.zone)}: ${s.visited} visited, ${s.not_visited} not visited of ${s.stores}"><span class="vd-bl">${E(z.zone)} · ${E(z.person)}</span><span class="vd-track cov"><i style="width:${w.toFixed(1)}%">${w>=8?s.visited:''}</i><em>${s.not_visited}</em></span><b class="vd-bv">${s.coverage.toFixed(0)}%</b></div>`}).join('')}</div><div class="vd-legend"><span><i class="sw on"></i>Visited</span><span><i class="sw off"></i>Not visited</span></div>`;
+const donut=f=>{const r=42,c=2*Math.PI*r,v=Math.max(0,Math.min(1,f));return `<svg class="vd-donut" viewBox="0 0 110 110" role="img" aria-label="${(v*100).toFixed(0)}% coverage"><circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--vd-soft)" stroke-width="16"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--vd-navy)" stroke-width="16" stroke-dasharray="${(c*v).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 55 55)"/><text x="55" y="56" text-anchor="middle" class="vd-dv">${(v*100).toFixed(0)}%</text><text x="55" y="72" text-anchor="middle" class="vd-dl">coverage</text></svg>`};
+const covCls=v=>v>=60?'good':v>=35?'mid':'bad';
+const panel=(title,body,extra='')=>`<section class="panel vd-panel"><div class="panel-head"><h2>${title}</h2>${extra}</div><div class="panel-body">${body}</div></section>`;
+
+function zoneDetail(z,T){
+ const s=z.s,topP=z.stores.filter(x=>x.payment>0).sort((a,b)=>b.payment-a.payment).slice(0,6),topO=z.stores.filter(x=>x.orders>0).sort((a,b)=>b.orders-a.orders).slice(0,6);
+ const small=(list,key,fmt)=>list.length?`<table class="vd-mini"><tbody>${list.map(t=>`<tr><td>${E(t.name)}</td><td class="muted">${E(t.city)}</td><td class="num"><b>${E(fmt(t[key]))}</b></td></tr>`).join('')}</tbody></table>`:'<div class="muted small">None recorded in this period.</div>';
+ const rv=z.stores.filter(x=>x.visits>1).sort((a,b)=>b.visits-a.visits);
+ const towns=Object.entries(s.cities).sort((a,b)=>(b[1].stores-b[1].visited)-(a[1].stores-a[1].visited)||b[1].stores-a[1].stores||a[0].localeCompare(b[0]));
+ const nv=z.stores.filter(x=>!x.visits),byT={};nv.forEach(x=>(byT[x.city]=byT[x.city]||[]).push(x.name));
+ const nvT=Object.entries(byT).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
+ const open=VD().nv;
+ return `<div class="vd-zhead"><span class="vd-badge">${E(z.zone)}</span><h3>${E(z.person)}</h3></div>
+ <div class="vd-sub">${st(s.stores)} in ${Object.keys(s.cities).length} towns · ${inr(s.visits)} visits · ${inr(s.orders)} pcs ordered · ${rs(s.payment)} collected · ${rs(z.exp.amt)} expenses</div>
+ <div class="vd-zgrid">${donut(s.stores?s.visited/s.stores:0)}<div class="vd-kpis k4">${[
+  tile('Visited',inr(s.visited),`${s.exist_visited} existing · ${s.new_visited} new`),tile('Not visited',inr(s.not_visited),`${(100-s.coverage).toFixed(0)}% of the zone`,1),tile('Visits',inr(s.visits),`${s.revisits} repeat · ${s.vps.toFixed(2)} per store`),tile('Productive stores',inr(s.productive),`${s.productivity.toFixed(0)}% of visited`),
+  tile('Order qty',inr(s.orders),`from ${st(s.order_stores)}`),tile('Payment',lakh(s.payment),`from ${st(s.pay_stores)}`,s.payment===0),tile('Total expenses',rs(z.exp.amt),`${z.exp.claims} claim${z.exp.claims===1?'':'s'} · ${z.exp.days} days`),tile('Payment share',pc(s.payment,T.payment).toFixed(0)+'%','of total')].join('')}</div></div>
+ <div class="vd-two"><div><h4 class="vd-h4">Top collections</h4>${small(topP,'payment',rs)}</div><div><h4 class="vd-h4">Top orders (pcs)</h4>${small(topO,'orders',inr)}</div></div>
+ <p class="vd-rv"><b>Stores visited more than once:</b> ${rv.length?rv.slice(0,12).map(x=>`${E(x.name)} (${x.visits})`).join(', ')+(rv.length>12?` and ${rv.length-12} more`:''):'None'}</p>
+ <h4 class="vd-h4">Town-wise coverage <span class="muted">(towns with the most unvisited stores first)</span></h4>
+ <div class="table-wrap vd-scroll"><table class="vd-table"><thead><tr><th>Town / city</th><th class="num">Stores</th><th class="num">Visited</th><th class="num">Not visited</th><th class="num">Coverage</th></tr></thead><tbody>${towns.map(([c,d])=>{const cv=pc(d.visited,d.stores);return `<tr><td>${E(c)}</td><td class="num">${d.stores}</td><td class="num">${d.visited}</td><td class="num ${d.visited===0?'bad':''}">${d.stores-d.visited}</td><td class="num"><b class="cv ${covCls(cv)}">${cv.toFixed(0)}%</b></td></tr>`}).join('')||'<tr><td colspan="5" class="muted">No stores.</td></tr>'}</tbody></table></div>
+ ${nv.length?`<details class="vd-nv" ${open?'open':''} data-vdnv><summary><b>Stores not visited · ${st(nv.length)}</b> <span class="muted small">grouped by town — use it as the next visit list</span></summary><div class="table-wrap vd-scroll"><table class="vd-table"><thead><tr><th style="width:56px">S.No</th><th>Town / city</th><th class="num" style="width:80px">Stores</th><th>Stores not visited</th></tr></thead><tbody>${nvT.map(([c,l],i)=>`<tr><td>${i+1}</td><td><b>${E(c)}</b></td><td class="num"><b>${l.length}</b></td><td class="vd-names">${l.map(E).join('<br>')}</td></tr>`).join('')}</tbody></table></div></details>`:''}`;
+}
+
+NX.pages.dash=function(){
+ const s=VD(),D=compute(),{Z,T,TE,F,A}=D;
+ const label=new Date(s.month+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+ const sp=isSP(),me=sp?myPerson():null;
+ const zones=managementZones?managementZones():[...new Set((data.salespeople||[]).map(p=>p.zone))];
+ const people=(data.salespeople||[]).filter(p=>s.zone==='all'||p.zone===s.zone).sort((a,b)=>a.name.localeCompare(b.name));
+ const scope=sp?(me?.name||''):(s.zone==='all'?'All zones':s.zone)+' · '+(s.person==='all'?'All salespersons':personName(s.person));
+ const filters=`<div class="vd-filters"><label>Month <input type="month" id="vdMonth" value="${E(s.month)}" max="${todayISO().slice(0,7)}"></label>${sp?'':`<label>Zone <select id="vdZone"><option value="all">All zones</option>${zones.map(z=>`<option ${z===s.zone?'selected':''}>${E(z)}</option>`).join('')}</select></label><label>Salesperson <select id="vdPerson"><option value="all">All salespersons</option>${people.map(p=>`<option value="${E(p.id)}" ${p.id===s.person?'selected':''}>${E(p.name)}</option>`).join('')}</select></label>`}<span class="vd-scope">${E(scope)}</span></div>`;
+ const actions=`<button class="btn primary" type="button" data-vdpdf>${I('download')} Download PDF</button>`;
+ const head=NX.pageHead('Monthly Visit Report',`Store coverage, visits, orders and collections · ${Z.length} ${Z.length===1?'zone':'zones'} · ${E(label)}`,actions);
+ if(!Z.length)return `${head}${filters}<div class="panel"><div class="empty-state"><div class="ei">${I('store')}</div><b>No customers match these filters</b>Choose another month, zone or salesperson.</div></div>`;
+ const k9=[tile('Stores in territory',inr(T.stores),`Customers assigned to ${Z.length} ${Z.length===1?'zone':'zones'}`),tile('Stores visited',inr(T.visited),`${T.coverage.toFixed(1)}% coverage`),tile('Stores not visited',inr(T.not_visited),`${(100-T.coverage).toFixed(1)}% of territory`,1),
+  tile('Existing customers visited',inr(T.exist_visited),'Registered before this period'),tile('New customers visited',inr(T.new_visited),'Registered in this period'),tile('Total visits',inr(T.visits),`${T.revisits} repeat visits · ${T.vps.toFixed(2)} per store`),
+  tile('Order quantity',inr(T.orders),`pcs from ${st(T.order_stores)}`),tile('Payment collected',lakh(T.payment),`${rs(T.payment)} from ${st(T.pay_stores)}`),tile('Total expenses',rs(TE.amt),`${TE.claims} claim${TE.claims===1?'':'s'}`+(T.payment?` · ${pc(TE.amt,T.payment).toFixed(1)}% of collections`:''))].join('');
+ const findings=`<div class="vd-two wide">${panel('Key findings',`<ul class="vd-list">${F.map(t=>`<li>${md(t)}</li>`).join('')}</ul>`)}${A.length?panel('Where to focus next period',`<ul class="vd-list">${A.map(t=>`<li>${md(t)}</li>`).join('')}</ul><div class="vd-note">The portal does not record why a store was not visited, so these are coverage gaps only. Confirm the reasons with each zone.</div>`):''}</div>`;
+ let score='';
+ if(Z.length>1){
+  score=panel('Zone scorecard',`<div class="table-wrap"><table class="vd-table score"><thead><tr><th>Zone</th><th>Salesperson</th><th class="num">Stores</th><th class="num">Visited</th><th class="num">Existing</th><th class="num">New</th><th class="num">Not visited</th><th class="num">Coverage</th><th class="num">Visits</th><th class="num">Order qty</th><th class="num">Payment</th><th class="num">Expenses</th><th class="num">Pay share</th></tr></thead><tbody>${Z.map(z=>`<tr data-vdz="${E(z.zone)}" class="click"><td><b>${E(z.zone)}</b></td><td>${E(z.person)}</td><td class="num">${z.s.stores}</td><td class="num">${z.s.visited}</td><td class="num">${z.s.exist_visited}</td><td class="num">${z.s.new_visited}</td><td class="num">${z.s.not_visited}</td><td class="num">${z.s.coverage.toFixed(0)}%</td><td class="num">${z.s.visits}</td><td class="num">${inr(z.s.orders)}</td><td class="num ${z.s.payment===0?'bad':''}">${rs(z.s.payment)}</td><td class="num">${rs(z.exp.amt)}</td><td class="num">${pc(z.s.payment,T.payment).toFixed(0)}%</td></tr>`).join('')}<tr class="total"><td><b>All zones</b></td><td></td><td class="num">${T.stores}</td><td class="num">${T.visited}</td><td class="num">${T.exist_visited}</td><td class="num">${T.new_visited}</td><td class="num">${T.not_visited}</td><td class="num">${T.coverage.toFixed(0)}%</td><td class="num">${T.visits}</td><td class="num">${inr(T.orders)}</td><td class="num">${rs(T.payment)}</td><td class="num">${rs(TE.amt)}</td><td class="num">100%</td></tr></tbody></table></div>`,'<span class="muted small">Click a zone for its detail</span>')
+  +panel('Store coverage by zone (visited vs not visited)',covbars(Z))
+  +`<div class="vd-grid2">${panel('Payment collected',bars(Z.map(z=>[z.zone,z.s.payment,z.zone]),lakh))}${panel('Order quantity (pcs)',bars(Z.map(z=>[z.zone,z.s.orders,z.zone]),v=>inr(v)+' pcs'))}${panel('Total expenses',bars(Z.map(z=>[z.zone,z.exp.amt,z.zone]),rs))}${panel('Productive visits',bars(Z.map(z=>[z.zone,z.s.productivity,z.zone]),v=>v.toFixed(0)+'%','Share of visited stores that gave an order or a payment.'))}</div>`;
+ }
+ const sel=Z.find(z=>z.zone===s.z)||Z[0];
+ const zt=Z.length>1?`<div class="vd-ztabs" role="tablist">${Z.map(z=>`<button role="tab" aria-selected="${z===sel}" class="${z===sel?'active':''}" data-vdz="${E(z.zone)}">${E(z.zone)}<span>${z.s.coverage.toFixed(0)}%</span></button>`).join('')}</div>`:'';
+ return `${head}${filters}<div class="vd-kpis k3">${k9}</div>${findings}${score}<section class="panel vd-panel" id="vdZoneDetail"><div class="panel-head"><h2>Zone detail</h2></div><div class="panel-body">${zt}${zoneDetail(sel,T)}</div></section>`;
+};
+
+document.addEventListener('change',e=>{const t=e.target;if(!t?.id)return;const s=VD();
+ if(t.id==='vdMonth'&&t.value){s.month=t.value;renderPage()}
+ else if(t.id==='vdZone'){s.zone=t.value;if(s.person!=='all'&&personById(s.person)?.zone!==s.zone&&s.zone!=='all')s.person='all';s.z=null;renderPage()}
+ else if(t.id==='vdPerson'){s.person=t.value;s.z=null;renderPage()}});
+document.addEventListener('toggle',e=>{if(e.target?.matches?.('[data-vdnv]'))VD().nv=e.target.open},true);
+function pickZone(z){VD().z=z;renderPage();setTimeout(()=>$("vdZoneDetail")?.scrollIntoView({behavior:'smooth',block:'start'}),30)}
+document.addEventListener('click',e=>{if(currentPage!=='nx:dash')return;
+ const z=e.target.closest?.('[data-vdz]');if(z){const inTabs=!!z.closest('.vd-ztabs');VD().z=z.dataset.vdz;if(inTabs){renderPage()}else pickZone(z.dataset.vdz);return}
+ if(e.target.closest?.('[data-vdpdf]')){const {r,e:ex}=reportInput();window.currentOpsVisitReport=r;window.currentOpsExpenseReport=ex;
+  try{const out=buildVisitMgmtPdf(r);if(out){triggerPdfDownload(out);toast('Report PDF downloaded.')}}catch(err){console.error(err);toast('The PDF could not be created.')}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&currentPage==='nx:dash'){const z=e.target.closest?.('.vd-bar-row[data-vdz]');if(z)pickZone(z.dataset.vdz)}});
+})();
 
 })();
 </script>
