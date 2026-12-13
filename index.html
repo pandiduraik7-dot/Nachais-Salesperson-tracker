@@ -5066,6 +5066,7 @@ NX.claimStayDays=function(c){
 };
 /* ---- actual district of a shop / place (Tamil Nadu towns -> district) ---- */
 const TN_DIST={
+aruppukkottai:'Virudhunagar',dhalavaipuram:'Virudhunagar',chekkanoorani:'Madurai',yothakadai:'Madurai',othakadai:'Madurai',thiruppuvanam:'Sivaganga',tiruppuvanam:'Sivaganga',eral:'Thoothukudi',thiruchendur:'Thoothukudi',kalakad:'Tirunelveli',kalakkad:'Tirunelveli',alagiyamandapam:'Kanyakumari',azhagiyamandapam:'Kanyakumari',
  madurai:'Madurai',usilampatti:'Madurai',melur:'Madurai',thirumangalam:'Madurai',tirumangalam:'Madurai',peraiyur:'Madurai',elumalai:'Madurai',vadipatti:'Madurai',sholavandan:'Madurai',alanganallur:'Madurai',kallikudi:'Madurai',kappalur:'Madurai',kottampatti:'Madurai',thiruparankundram:'Madurai',
  theni:'Theni',chinnamanur:'Theni',andipatti:'Theni',bodi:'Theni',bodinayakanur:'Theni',cumbum:'Theni',kambam:'Theni',periyakulam:'Theni',uthamapalayam:'Theni',gudalur:'Theni',devaram:'Theni',
  dindigul:'Dindigul',batlagundu:'Dindigul',kodaikanal:'Dindigul',palani:'Dindigul',oddanchatram:'Dindigul',natham:'Dindigul',vedasandur:'Dindigul',nilakottai:'Dindigul',vathalagundu:'Dindigul',
@@ -5153,8 +5154,8 @@ NX.claimPdfExtra=function(doc,claim){
    [`#${r.no}${r.current?' *':''}`,`${fmtDate(r.start)} - ${fmtDate(r.end)}`,dl,String(r.visits),String(r.shopsDone),String(r.shopsLeft),`${r.distLeft} / ${T.districts}`].forEach((v,i)=>{doc.text(v,x+1,y);x+=cols[i][1]});
    doc.setDrawColor(200);doc.setLineWidth(.2);doc.line(tx,y+rh-3.6,tx+W-8,y+rh-3.6);y+=rh});
   doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(90);doc.text('* this claim. Shops done, shops left and districts left are cumulative for the month up to the end of each trip.',tx,y+0.6);doc.setTextColor(0);y+=6.5;
-  doc.setFontSize(fs+0.5);doc.setFont('helvetica','bold');const t=doc.splitTextToSize(`Districts Not Visited: ${NX.claimNotVisited(claim)}`,W-8);
-  t.forEach((ln,i)=>doc.text(ln,tx,y+i*lh));doc.setFont('helvetica','normal');y+=t.length*lh;
+  {const lb='Districts Not Visited:';doc.setFontSize(8.8);doc.setFont('helvetica','bold');doc.text(lb,tx,y);const lw2=doc.getTextWidth(lb)+1.5;doc.setFont('helvetica','normal');
+   const t=doc.splitTextToSize(NX.claimNotVisited(claim),W-8-lw2);t.forEach((ln,i)=>doc.text(ln,tx+lw2,y+i*4.1));y+=t.length*4.1}
   doc.setDrawColor(60);doc.setLineWidth(.3);doc.rect(L,top,W,y-top+1.5);y+=9}
  head('Terms and Conditions');para(TERMS,true);
 
