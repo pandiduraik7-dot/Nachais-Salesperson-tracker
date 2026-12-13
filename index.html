@@ -1502,7 +1502,7 @@ function createExpenseClaimPdf(claim){
   y=doc.lastAutoTable.finalY+5;
   doc.autoTable({...tbl,startY:y,head:[['Sl No.','Description','Amount (Rs.)','Notes']],
    body:[['1','Bus Fare',pdfMoney(claim.busFare),claim.busNotes||''],['2','Local Transportation (Cab/Auto/Bus/Bike)',pdfMoney(claim.localTransport),claim.localNotes||''],['3','Room Rent',pdfMoney(claim.roomRent),claim.roomNotes||''],['4','Outstation Allowance',pdfMoney(claim.outstationAllowance),claim.outNotes||''],['5','Car and Driver Allowance',pdfMoney(claim.carDriver),claim.carNotes||''],['6','Other Expenses',pdfMoney(claim.otherExpenses),claim.otherNotes||'']],
-   foot:[['','','Total Expenses',pdfMoney(total)]],footStyles:{fillColor:[240,240,240],textColor:[0,0,0],fontStyle:'bold',fontSize:fs},
+   foot:[['','Total Expenses',{content:pdfMoney(total),styles:{halign:'right'}},'']],footStyles:{fillColor:[240,240,240],textColor:[0,0,0],fontStyle:'bold',fontSize:fs},
    columnStyles:{0:{cellWidth:16,halign:'center'},1:{cellWidth:80},2:{cellWidth:36,halign:'right'},3:{cellWidth:W-132}},
    didParseCell:d=>{if(d.section==='head'&&d.column.index===2)d.cell.styles.halign='right';if(d.section==='foot'&&d.column.index===2)d.cell.styles.halign='right'}});
   y=doc.lastAutoTable.finalY+5;
