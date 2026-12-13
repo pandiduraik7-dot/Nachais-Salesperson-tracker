@@ -5064,21 +5064,69 @@ NX.claimStayDays=function(c){
  if(rate>0&&room>0)return Math.round(room/rate);
  return room>0?claimDays(c):0;
 };
-/* districts and shops still to visit for the claim's month, as of the trip end date */
+/* ---- actual district of a shop / place (Tamil Nadu towns -> district) ---- */
+const TN_DIST={
+ madurai:'Madurai',usilampatti:'Madurai',melur:'Madurai',thirumangalam:'Madurai',tirumangalam:'Madurai',peraiyur:'Madurai',elumalai:'Madurai',vadipatti:'Madurai',sholavandan:'Madurai',alanganallur:'Madurai',kallikudi:'Madurai',kappalur:'Madurai',kottampatti:'Madurai',thiruparankundram:'Madurai',
+ theni:'Theni',chinnamanur:'Theni',andipatti:'Theni',bodi:'Theni',bodinayakanur:'Theni',cumbum:'Theni',kambam:'Theni',periyakulam:'Theni',uthamapalayam:'Theni',gudalur:'Theni',devaram:'Theni',
+ dindigul:'Dindigul',batlagundu:'Dindigul',kodaikanal:'Dindigul',palani:'Dindigul',oddanchatram:'Dindigul',natham:'Dindigul',vedasandur:'Dindigul',nilakottai:'Dindigul',vathalagundu:'Dindigul',
+ ramanathapuram:'Ramanathapuram',ramnad:'Ramanathapuram',paramakudi:'Ramanathapuram',kamuthi:'Ramanathapuram',sayalgudi:'Ramanathapuram',mudukulathur:'Ramanathapuram',rameswaram:'Ramanathapuram',keelakarai:'Ramanathapuram',kilakarai:'Ramanathapuram',tiruvadanai:'Ramanathapuram',kadaladi:'Ramanathapuram',
+ sivaganga:'Sivaganga',sivagangai:'Sivaganga',manamadurai:'Sivaganga',karaikudi:'Sivaganga',devakottai:'Sivaganga',ilayangudi:'Sivaganga',tiruppattur:'Sivaganga',singampunari:'Sivaganga',kalayarkoil:'Sivaganga',
+ virudhunagar:'Virudhunagar',sivakasi:'Virudhunagar',rajapalayam:'Virudhunagar',srivilliputhur:'Virudhunagar',aruppukottai:'Virudhunagar',sattur:'Virudhunagar',watrap:'Virudhunagar',tiruchuli:'Virudhunagar',
+ tirunelveli:'Tirunelveli',nellai:'Tirunelveli',ambasamudram:'Tirunelveli',valliyur:'Tirunelveli',cheranmahadevi:'Tirunelveli',palayamkottai:'Tirunelveli',nanguneri:'Tirunelveli',
+ tenkasi:'Tenkasi',sankarankovil:'Tenkasi',kadayanallur:'Tenkasi',puliyangudi:'Tenkasi',shencottai:'Tenkasi',sengottai:'Tenkasi',alangulam:'Tenkasi',surandai:'Tenkasi',
+ thoothukudi:'Thoothukudi',tuticorin:'Thoothukudi',kovilpatti:'Thoothukudi',tiruchendur:'Thoothukudi',ettayapuram:'Thoothukudi',vilathikulam:'Thoothukudi',sathankulam:'Thoothukudi',
+ kanyakumari:'Kanyakumari',nagercoil:'Kanyakumari',marthandam:'Kanyakumari',thuckalay:'Kanyakumari',kuzhithurai:'Kanyakumari',
+ chennai:'Chennai',madras:'Chennai',tambaram:'Chengalpattu',chengalpattu:'Chengalpattu',kanchipuram:'Kanchipuram',kancheepuram:'Kanchipuram',sriperumbudur:'Kanchipuram',tiruvallur:'Tiruvallur',ponneri:'Tiruvallur',avadi:'Tiruvallur',
+ vellore:'Vellore',gudiyatham:'Vellore',katpadi:'Vellore',ranipet:'Ranipet',arakkonam:'Ranipet',arcot:'Ranipet',walajapet:'Ranipet',tirupattur:'Tirupattur',vaniyambadi:'Tirupattur',ambur:'Tirupattur',
+ tiruvannamalai:'Tiruvannamalai',arani:'Tiruvannamalai',polur:'Tiruvannamalai',cheyyar:'Tiruvannamalai',villupuram:'Viluppuram',viluppuram:'Viluppuram',tindivanam:'Viluppuram',gingee:'Viluppuram',kallakurichi:'Kallakurichi',ulundurpet:'Kallakurichi',
+ cuddalore:'Cuddalore',chidambaram:'Cuddalore',neyveli:'Cuddalore',panruti:'Cuddalore',virudhachalam:'Cuddalore',vridhachalam:'Cuddalore',
+ salem:'Salem',attur:'Salem',omalur:'Salem',mettur:'Salem',edappadi:'Salem',namakkal:'Namakkal',tiruchengode:'Namakkal',rasipuram:'Namakkal',paramathi:'Namakkal',
+ dharmapuri:'Dharmapuri',harur:'Dharmapuri',krishnagiri:'Krishnagiri',hosur:'Krishnagiri',
+ erode:'Erode',gobichettipalayam:'Erode',gobi:'Erode',bhavani:'Erode',sathyamangalam:'Erode',perundurai:'Erode',tiruppur:'Tiruppur',tirupur:'Tiruppur',palladam:'Tiruppur',udumalaipettai:'Tiruppur',udumalpet:'Tiruppur',dharapuram:'Tiruppur',kangeyam:'Tiruppur',avinashi:'Tiruppur',
+ coimbatore:'Coimbatore',kovai:'Coimbatore',pollachi:'Coimbatore',mettupalayam:'Coimbatore',sulur:'Coimbatore',ooty:'Nilgiris',udhagamandalam:'Nilgiris',coonoor:'Nilgiris',nilgiris:'Nilgiris',
+ karur:'Karur',kulithalai:'Karur',tiruchirappalli:'Tiruchirappalli',trichy:'Tiruchirappalli',tiruchy:'Tiruchirappalli',srirangam:'Tiruchirappalli',manapparai:'Tiruchirappalli',musiri:'Tiruchirappalli',thuraiyur:'Tiruchirappalli',lalgudi:'Tiruchirappalli',
+ perambalur:'Perambalur',ariyalur:'Ariyalur',jayankondam:'Ariyalur',pudukkottai:'Pudukkottai',pudukottai:'Pudukkottai',aranthangi:'Pudukkottai',
+ thanjavur:'Thanjavur',tanjore:'Thanjavur',kumbakonam:'Thanjavur',pattukkottai:'Thanjavur',orathanadu:'Thanjavur',tiruvarur:'Tiruvarur',thiruvarur:'Tiruvarur',mannargudi:'Tiruvarur',
+ nagapattinam:'Nagapattinam',nagai:'Nagapattinam',vedaranyam:'Nagapattinam',mayiladuthurai:'Mayiladuthurai',sirkali:'Mayiladuthurai',sirkazhi:'Mayiladuthurai',
+ puducherry:'Puducherry',pondicherry:'Puducherry',karaikal:'Karaikal'
+};
+const placeKey=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/\b(district|dt|dist|town|city|rural|urban)\b\.?/g,'').replace(/[^a-z]/g,'');
+const distOfPlace=s=>{const k=placeKey(s);if(!k)return '';return TN_DIST[k]||tcase(String(s).replace(/\(.*?\)/g,'').replace(/\b(district|dt|dist)\b\.?/ig,''))};
+NX.districtOf=c=>distOfPlace(c?.district)||distOfPlace(c?.city)||'Unknown';
+NX.districtsInText=t=>[...new Set(String(t||'').split(/[,;/&\n]|\band\b|\s-\s|\.\s/i).map(x=>x.trim()).filter(Boolean).map(x=>{const k=placeKey(x);if(TN_DIST[k])return TN_DIST[k];
+ const w=x.split(/\s+/).map(placeKey).find(w=>TN_DIST[w]);return w?TN_DIST[w]:''}).filter(Boolean))];
+
+/* monthly district/shop targets and claim-by-claim (week-wise) cumulative progress, as of this claim's trip end date */
 NX.claimTravelTarget=function(c){
  const p=personById(c.personId),M=String(c.startDate||'').slice(0,7),asOf=c.endDate||c.startDate;
- let shops=(data.customers||[]).filter(x=>!x.archived&&!/^test\b/i.test(x.name||'')&&x.salespersonId===c.personId);
- if(!shops.length&&p?.zone)shops=(data.customers||[]).filter(x=>!x.archived&&!/^test\b/i.test(x.name||'')&&x.zone===p.zone);
- const vs=(data.visits||[]).filter(v=>v.personId===c.personId&&String(v.date||'').startsWith(M)&&v.date<=asOf);
- const seen=new Set(vs.map(v=>v.customerId));
- const by={};shops.forEach(s=>{const d=tcase(s.district||s.city)||'Unknown',o=by[d]=by[d]||{district:d,shops:0,visited:0};o.shops++;if(seen.has(s.id))o.visited++});
- const dist=Object.values(by).map(o=>({...o,pending:o.shops-o.visited})).sort((a,b)=>b.pending-a.pending||a.district.localeCompare(b.district));
- const t=cfg().targets?.[M]?.[c.personId]?.visits;const target=Number(t)>0?Number(t):shops.length;
- return {month:M,asOf,person:p,shops:shops.length,districts:dist.length,target,targetSet:Number(t)>0,completed:vs.length,shopsVisited:shops.filter(s=>seen.has(s.id)).length,remaining:Math.max(0,target-vs.length),pending:dist.filter(d=>d.pending>0),untouched:dist.filter(d=>d.visited===0).length};
+ const live=x=>!x.archived&&!/^test\b/i.test(x.name||'');
+ const zoneOf=x=>String(x||'').trim().toLowerCase();
+ let shops=(data.customers||[]).filter(x=>live(x)&&x.salespersonId===c.personId);
+ if(p?.zone)shops=shops.concat((data.customers||[]).filter(x=>live(x)&&!x.salespersonId&&zoneOf(x.zone)===zoneOf(p.zone)));
+ if(!shops.length&&p?.zone)shops=(data.customers||[]).filter(x=>live(x)&&zoneOf(x.zone)===zoneOf(p.zone));
+ const shopIds=new Set(shops.map(s=>s.id));
+ const by={};shops.forEach(s=>{const d=NX.districtOf(s);(by[d]=by[d]||{district:d,shops:0}).shops++});
+ const allDist=Object.keys(by);
+ const t=cfg().targets?.[M]?.[c.personId]?.visits;
+ // this person's claims in the month up to and including this one (any number of claims)
+ const claims=(data.expenseClaims||[]).filter(x=>x.personId===c.personId&&String(x.startDate||'').startsWith(M)&&(x.endDate||x.startDate)<=asOf&&x.id!==c.id);
+ claims.push(c);claims.sort((a,b)=>String(a.startDate).localeCompare(String(b.startDate)));
+ const pv=(data.visits||[]).filter(v=>v.personId===c.personId&&String(v.date||'').startsWith(M));
+ const seenShops=new Set(),seenDist=new Set();let prevEnd='';
+ const rows=claims.map((cl,i)=>{const e=cl.endDate||cl.startDate;
+  const vs=pv.filter(v=>v.date>prevEnd&&v.date<=e);prevEnd=e>prevEnd?e:prevEnd;
+  vs.forEach(v=>{const cu=customerById(v.customerId);if(cu&&shopIds.has(cu.id))seenShops.add(cu.id);if(cu)seenDist.add(NX.districtOf(cu))});
+  NX.districtsInText(cl.areas).forEach(d=>seenDist.add(d));
+  const tripDist=[...new Set(vs.map(v=>customerById(v.customerId)).filter(Boolean).map(NX.districtOf).concat(NX.districtsInText(cl.areas)))];
+  return {no:i+1,start:cl.startDate,end:e,current:cl===c,visits:vs.length,tripDistricts:tripDist,shopsDone:seenShops.size,shopsLeft:Math.max(0,shops.length-seenShops.size),
+   distDone:allDist.filter(d=>seenDist.has(d)).length,distLeft:allDist.filter(d=>!seenDist.has(d)).length}});
+ const pending=allDist.filter(d=>!seenDist.has(d)).map(d=>({district:d,pending:by[d].shops})).sort((a,b)=>b.pending-a.pending||a.district.localeCompare(b.district));
+ const completed=pv.filter(v=>v.date<=asOf).length;
+ return {month:M,asOf,person:p,shops:shops.length,districts:allDist.length,target:Number(t)>0?Number(t):0,targetSet:Number(t)>0,completed,
+  shopsVisited:seenShops.size,remaining:Math.max(0,shops.length-seenShops.size),rows,pending,visitedDistricts:[...seenDist]};
 };
+NX.claimNotVisited=function(c){const T=NX.claimTravelTarget(c);return T.pending.length?T.pending.map(d=>`${d.district} (${d.pending} shop${d.pending===1?'':'s'})`).join(', ')+'.':(T.shops?'None - all allocated districts covered.':'No shops allocated.')};
 const TERMS=['Advances must be used only for travel-related expenses and not for personal use.','Previous pending amounts cannot be carried forward to the next claim.','If any executive submits fake details or bills, the company has the right to take action.',"If a driver travels with the sales executive, the room rent for the driver must not be deducted from the executive's allowance."];
-/* "Madurai (5), Chennai (3)": districts with shops not yet visited this month (up to the trip end date) */
-NX.claimNotVisited=function(c){const T=NX.claimTravelTarget(c);return T.pending.length?T.pending.map(d=>`${d.district} (${d.pending})`).join(', '):(T.shops?'None - all allocated shops visited':'—')};
 NX.claimPdfExtra=function(doc,claim){
  const L=12,W=186,R=L+W,BOT=284,fs=10,lh=4.7;doc.addPage();
  const T=NX.claimTravelTarget(claim),p=T.person,mon=T.month?new Date(T.month+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'';
@@ -5090,10 +5138,24 @@ NX.claimPdfExtra=function(doc,claim){
  const head=t=>{need(12);doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.text(t,L,y);y+=6.5};
  const para=(items,numbered,indent=0)=>{doc.setFontSize(fs);items.forEach((t,i)=>{const pre=numbered?`${i+1}. `:'- ',x=L+2+indent,lines=doc.splitTextToSize(t,W-8-indent);need(lines.length*lh+1.5);
   doc.setFont('helvetica','normal');doc.text(pre,x,y);lines.forEach((ln,j)=>doc.text(ln,x+6,y+j*lh));y+=lines.length*lh+1.6})};
- // districts not visited this month (boxed like General Details), then Terms and Conditions
- {doc.setFontSize(fs+0.5);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(`Districts not visited: ${NX.claimNotVisited(claim)}`,W-8),bh=10+t.length*lh+5;
-  doc.setDrawColor(60);doc.setLineWidth(.3);doc.rect(L,y,W,bh);doc.setFont('helvetica','bold');doc.text(`Districts Not Visited - ${mon}`,105,y+6.5,{align:'center'});
-  doc.setFont('helvetica','normal');t.forEach((ln,i)=>doc.text(ln,L+4,y+13+i*lh));y+=bh+8}
+ // Districts Not Visited section (monthly targets, claim-wise cumulative progress, pending districts), then Terms and Conditions
+ {const rows=T.rows,cols=[['Claim',13],['Trip dates',40],['Districts covered (this trip)',55],['Visits',15],['Shops done',19],['Shops left',18],['Districts left',18]];
+  const top=y,tx=L+4;
+  doc.setFont('helvetica','bold');doc.setFontSize(fs+0.5);doc.text(`Districts Not Visited - ${mon}`,105,y+6.5,{align:'center'});y+=12.5;
+  doc.setFontSize(fs);{const lb='Monthly target:';doc.text(lb,tx,y);var lw=doc.getTextWidth(lb)+2}doc.setFont('helvetica','normal');
+  doc.text(`${T.districts} district${T.districts===1?'':'s'}, ${T.shops} shop${T.shops===1?'':'s'} allocated${T.targetSet?`, ${T.target} visits target`:''}`,tx+lw,y);y+=lh+0.6;
+  doc.setFont('helvetica','bold');{const lb=`Progress as of ${fmtDate(T.asOf)}:`;doc.text(lb,tx,y);lw=doc.getTextWidth(lb)+2}doc.setFont('helvetica','normal');
+  doc.text(`${T.shopsVisited} shops visited (${T.completed} visits), ${T.remaining} shops and ${T.pending.length} district${T.pending.length===1?'':'s'} remaining`,tx+lw,y);y+=lh+3;
+  let x=tx;doc.setFillColor(232,232,232);doc.rect(tx,y-3.8,W-8,5.8,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.3);
+  cols.forEach(([h,w])=>{doc.text(h,x+1,y);x+=w});y+=5.4;doc.setFont('helvetica','normal');
+  rows.forEach(r=>{doc.setFontSize(8.3);const dl=doc.splitTextToSize(r.tripDistricts.join(', ')||'-',cols[2][1]-2),rh=dl.length*3.8+1.8;
+   doc.setFont('helvetica',r.current?'bold':'normal');x=tx;
+   [`#${r.no}${r.current?' *':''}`,`${fmtDate(r.start)} - ${fmtDate(r.end)}`,dl,String(r.visits),String(r.shopsDone),String(r.shopsLeft),`${r.distLeft} / ${T.districts}`].forEach((v,i)=>{doc.text(v,x+1,y);x+=cols[i][1]});
+   doc.setDrawColor(200);doc.setLineWidth(.2);doc.line(tx,y+rh-3.6,tx+W-8,y+rh-3.6);y+=rh});
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(90);doc.text('* this claim. Shops done, shops left and districts left are cumulative for the month up to the end of each trip.',tx,y+0.6);doc.setTextColor(0);y+=6.5;
+  doc.setFontSize(fs+0.5);doc.setFont('helvetica','bold');const t=doc.splitTextToSize(`Districts Not Visited: ${NX.claimNotVisited(claim)}`,W-8);
+  t.forEach((ln,i)=>doc.text(ln,tx,y+i*lh));doc.setFont('helvetica','normal');y+=t.length*lh;
+  doc.setDrawColor(60);doc.setLineWidth(.3);doc.rect(L,top,W,y-top+1.5);y+=9}
  head('Terms and Conditions');para(TERMS,true);
 
 };
