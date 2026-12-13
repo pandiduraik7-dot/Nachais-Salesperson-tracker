@@ -1449,7 +1449,7 @@ function showExpenseClaimModal(existing=null){
  <div class="field"><label>Sales Executive Name</label><input readonly value="${esc(p.name)}"></div><div class="field"><label>Zone</label><input readonly value="${esc(p.zone)}"></div>
  <div class="field span2"><label>Areas visited (comma-separated) *</label><textarea id="ecAreas" rows="2" required placeholder="e.g. Madurai, Dindigul, Coimbatore">${esc(c.areas||'')}</textarea></div>
  ${f('ecReportDate','Report date','reportDate','date')}${f('ecStart','Trip start date *','startDate','date')}${f('ecEnd','Trip end date *','endDate','date')}
- <div class="field"><label>No. of days</label><input id="ecDays" readonly value="${claimDays(c)}"></div>
+ <div class="field"><label>No. of days</label><input id="ecDays" readonly value="${claimDays(c)}"></div><div class="field"><label>Number of days stayed</label><input id="ecStayDays" type="number" min="0" step="1" value="${esc(c.stayDays??'')}" placeholder="Nights in a room, e.g. 3"></div>
  <div class="field"><label>Travel person 1</label><select id="ecCompanion1"><option value="">Select salesperson</option>${data.salespeople.filter(x=>x.active).map(x=>`<option value="${esc(x.id)}" ${(c.companion1||((c.companions||'').split(',')[0]||''))===x.id||((c.companion1||'')===x.name)?'selected':''}>${esc(x.name)} (${esc(x.cadre||'Junior')})</option>`).join('')}</select></div><div class="field"><label>Travel person 2</label><select id="ecCompanion2"><option value="">Select salesperson</option>${data.salespeople.filter(x=>x.active).map(x=>`<option value="${esc(x.id)}" ${(c.companion2||((c.companions||'').split(',')[1]||''))===x.id||((c.companion2||'')===x.name)?'selected':''}>${esc(x.name)} (${esc(x.cadre||'Junior')})</option>`).join('')}</select></div>
  <div class="field span2"><label>Permissible allowances (from Expense Allocation)</label><div class="notice" id="allowanceReference">Stay allowance and other limits are based on selected travel persons, their cadre, trip duration and whether one or two people are travelling. Calculated room rent remains editable.</div></div>
  <div class="field"><label>Stay allowance per day (₹)</label><input id="ecStayRate" type="number" min="0" step="0.01" value="${esc(c.stayRate??(claimDays(c)?expenseAmount(c.roomRent)/claimDays(c):650))}"></div><div class="field"><label>Outstation allowance permitted (₹)</label><input id="ecOutAllowance" type="number" min="0" step="0.01" value="${esc(c.outstationAllowancePermitted||0)}"></div><div class="field"><label>Transportation allowance (₹)</label><input id="ecTransportAllowance" type="number" min="0" step="0.01" value="${esc(c.transportAllowance||0)}"></div><div class="field"><label>Other permissible allowance (₹)</label><input id="ecAllowanceOthers" type="number" min="0" step="0.01" value="${esc(c.allowanceOthers||0)}"></div>
@@ -1463,7 +1463,7 @@ function showExpenseClaimModal(existing=null){
  ${f('ecClosed','Expenses closed on','closedOn','date')}
  </div><div class="footer-note">Submitted by (Sales Executive), Approved by (Sales Coordinator), and Verified by (Accounts) will appear blank on the printable PDF for manual signature.</div>`,()=>{
   const start=$('ecStart').value,end=$('ecEnd').value,areas=$('ecAreas').value.trim();if(!start||!end||end<start||!areas){toast('Enter areas visited and a valid start/end date.');return false}
-  const claim={...(existing||{}),id:existing?.id||id('EXP'),personId:p.id,zone:p.zone,reportDate:$('ecReportDate').value||todayISO(),startDate:start,endDate:end,areas,companion1:(personById($('ecCompanion1').value)?.name||$('ecCompanion1').value.trim()),companion2:(personById($('ecCompanion2').value)?.name||$('ecCompanion2').value.trim()),companion1Id:$('ecCompanion1').value.trim(),companion2Id:$('ecCompanion2').value.trim(),companions:[$('ecCompanion1').value?personName($('ecCompanion1').value):'', $('ecCompanion2').value?personName($('ecCompanion2').value):''].filter(Boolean).join(', '),stayRate:expenseAmount($('ecStayRate').value),stayExpense:expenseAmount($('ecRoom').value),outstationAllowancePermitted:expenseAmount($('ecOutAllowance').value),outstationAllowance:expenseAmount($('ecOut').value),transportAllowance:expenseAmount($('ecTransportAllowance').value),allowanceOthers:expenseAmount($('ecAllowanceOthers').value),busFare:expenseAmount($('ecBus').value),localTransport:expenseAmount($('ecLocal').value),roomRent:expenseAmount($('ecRoom').value),carDriver:expenseAmount($('ecCar').value),otherExpenses:expenseAmount($('ecOther').value),busNotes:$('ecBusNotes').value.trim(),localNotes:$('ecLocalNotes').value.trim(),roomNotes:$('ecRoomNotes').value.trim(),outNotes:$('ecOutNotes').value.trim(),carNotes:$('ecCarNotes').value.trim(),otherNotes:$('ecOtherNotes').value.trim(),advance:expenseAmount($('ecAdvance').value),closedOn:$('ecClosed').value||''};
+  const claim={...(existing||{}),id:existing?.id||id('EXP'),personId:p.id,zone:p.zone,reportDate:$('ecReportDate').value||todayISO(),startDate:start,endDate:end,areas,companion1:(personById($('ecCompanion1').value)?.name||$('ecCompanion1').value.trim()),companion2:(personById($('ecCompanion2').value)?.name||$('ecCompanion2').value.trim()),companion1Id:$('ecCompanion1').value.trim(),companion2Id:$('ecCompanion2').value.trim(),companions:[$('ecCompanion1').value?personName($('ecCompanion1').value):'', $('ecCompanion2').value?personName($('ecCompanion2').value):''].filter(Boolean).join(', '),stayRate:expenseAmount($('ecStayRate').value),stayExpense:expenseAmount($('ecRoom').value),outstationAllowancePermitted:expenseAmount($('ecOutAllowance').value),outstationAllowance:expenseAmount($('ecOut').value),transportAllowance:expenseAmount($('ecTransportAllowance').value),allowanceOthers:expenseAmount($('ecAllowanceOthers').value),busFare:expenseAmount($('ecBus').value),localTransport:expenseAmount($('ecLocal').value),roomRent:expenseAmount($('ecRoom').value),carDriver:expenseAmount($('ecCar').value),otherExpenses:expenseAmount($('ecOther').value),busNotes:$('ecBusNotes').value.trim(),localNotes:$('ecLocalNotes').value.trim(),roomNotes:$('ecRoomNotes').value.trim(),outNotes:$('ecOutNotes').value.trim(),carNotes:$('ecCarNotes').value.trim(),otherNotes:$('ecOtherNotes').value.trim(),advance:expenseAmount($('ecAdvance').value),closedOn:$('ecClosed').value||'',stayDays:($('ecStayDays')?.value??'')===''?'':Math.max(0,Math.round(Number($('ecStayDays').value)||0))};
   data.expenseClaims=data.expenseClaims||[];if(existing){Object.assign(existing,claim)}else data.expenseClaims.push(claim);save();toast(existing?'Expense claim updated.':'Expense claim saved.');renderPage();return true
  },existing?'Save changes':'Save claim');
  let roomManuallyEdited=false;const update=(source='')=>{const start=$('ecStart')?.value,end=$('ecEnd')?.value;let days=0;if(start&&end&&end>=start)days=Math.floor((new Date(end+'T12:00:00')-new Date(start+'T12:00:00'))/86400000)+1;if($('ecDays'))$('ecDays').value=days;const stayCalc=(expenseAmount($('ecStayRate')?.value)*days).toFixed(2);if($('ecRoom')&&!roomManuallyEdited&&(['ecStart','ecEnd','ecStayRate'].includes(source)||source==='initial'))$('ecRoom').value=stayCalc;let total=['ecBus','ecLocal','ecRoom','ecOut','ecCar','ecOther'].reduce((n,k)=>n+expenseAmount($(k)?.value),0),advance=expenseAmount($('ecAdvance')?.value);if($('ecTotal'))$('ecTotal').value=total.toFixed(2);if($('ecBalance'))$('ecBalance').value=(advance-total).toFixed(2);if($('ecOrders'))$('ecOrders').value=claimVisits({personId:p.id,startDate:start,endDate:end}).reduce((n,v)=>n+expenseAmount(v.orderCount),0);if($('ecPayments'))$('ecPayments').value=claimVisits({personId:p.id,startDate:start,endDate:end}).reduce((n,v)=>n+expenseAmount(v.amount),0).toFixed(2)};
@@ -1494,8 +1494,8 @@ function createExpenseClaimPdf(claim){
   doc.text(`Sales Executive: ${p?.name||''}`,L+4,y+8+lh+1);doc.text(`Zone: ${claim.zone||p?.zone||''}`,L+128,y+8+lh+1);
   areas.forEach((t,i)=>doc.text(t,L+4,y+8+lh+1+lh+2+i*lh));y+=gH+4;
   // Trip details
-  const tH=10+lh+4;doc.rect(L,y,W,tH);doc.setFont('helvetica','bold');doc.text('Trip Details',105,y+6.5,{align:'center'});doc.setFont('helvetica','normal');
-  doc.text(`Start Date: ${fmtDate(claim.startDate)}`,L+4,y+8+lh+1);doc.text(`End Date: ${fmtDate(claim.endDate)}`,L+68,y+8+lh+1);doc.text(`No. of Days: ${claimDays(claim)}`,L+128,y+8+lh+1);y+=tH+5;
+  const tH=10+2*lh+7;doc.rect(L,y,W,tH);doc.setFont('helvetica','bold');doc.text('Trip Details',105,y+6.5,{align:'center'});doc.setFont('helvetica','normal');
+  doc.text(`Start Date: ${fmtDate(claim.startDate)}`,L+4,y+8+lh+1);doc.text(`End Date: ${fmtDate(claim.endDate)}`,L+68,y+8+lh+1);doc.text(`No. of Days: ${claimDays(claim)}`,L+128,y+8+lh+1);doc.text(`Number of Days Stayed: ${window.NX&&NX.claimStayDays?NX.claimStayDays(claim):''}`,L+128,y+8+2*lh+4);y+=tH+5;
   doc.autoTable({...tbl,startY:y,head:[['Sl No.','Travel Associates / Companions','Permissible Allowances']],
    body:[['1',companions,`Stay: ${pdfMoney(claim.stayExpense)}\nOutstation: ${pdfMoney(claim.outstationAllowancePermitted)}\nTransport: ${pdfMoney(claim.transportAllowance)}\nOthers: ${pdfMoney(claim.allowanceOthers)}`]],
    columnStyles:{0:{cellWidth:16,halign:'center'},1:{cellWidth:80},2:{cellWidth:W-96}}});
@@ -1522,7 +1522,7 @@ function createExpenseClaimPdf(claim){
  for(const [fs,pad] of [[11.5,5.2],[11.5,4.5],[11,4.2],[11,3.6],[11,3],[10.5,2.6],[10,2.2],[9.5,2],[9,1.7],[8.5,1.5]]){
   const r=build(fs,pad);best=r;if(r.pages===1&&r.end<=SIG_Y-14)break;
  }
- const doc=best.doc;
+ const doc=best.doc;try{window.NX&&NX.claimPdfExtra&&NX.claimPdfExtra(doc,claim)}catch(e){console.error('Claim PDF page 2',e)}
  return {doc,blob:doc.output('blob'),filename:`NACHIAS_Expense_Claim_${claim.startDate}_${claim.personId}.pdf`};
 }
 function triggerPdfDownload(out){if(!out)return;const url=URL.createObjectURL(out.blob),a=document.createElement('a');a.href=url;a.download=out.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
@@ -2142,7 +2142,7 @@ window.renderPage=function(){
 const CL_ROW=()=>window.__CL_ROW_ID||2;
 const CL_DEF={brands:['FORMAL','DEAL','BRAVO','WHITE','DHOTI'],
  faultTypes:['MRP mistake','Timely delivery','Damaged Product','Defective Packaging','Wrong delivery address','Missing Product'],
- faultStages:['Production','Purchase','Final Finishing','Dispatch - Head Office','Dispatch - Kappalur'],closeTargetDays:2};
+ faultStages:['Purchase','Stitching','Final Finishing','Packing','Bill Checking','Picking','Dispatch / Delivery','Other'],closeTargetDays:2};
 const CL_LISTS=[['brands','Brands','e.g. FORMAL'],['faultTypes','Fault types','e.g. MRP mistake'],['faultStages','Fault stages','e.g. Packing']];
 const CL_PAL=['#292d91','#d8363c','#2f9e8f','#e8963a','#7a5af8','#3d8fd1','#b8164f','#8a6a00','#3d6e59','#9aa1bd'];
 const CL_SC={Open:'#d8363c','In Progress':'#e8963a',Closed:'#3d6e59'};
@@ -2217,7 +2217,7 @@ clCss.textContent=`.cl-grid{display:grid;grid-template-columns:repeat(3,minmax(0
 .cl-ac-item{padding:8px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #f1f2f8}.cl-ac-item:hover,.cl-ac-item.act{background:#eeeffa}.cl-ac-item small{display:block;color:var(--muted);font-size:11px}.cl-ac-none{padding:9px 11px;color:var(--muted);font-size:12px}
 .cl-zone{display:inline-flex;align-items:center;gap:6px;min-height:38px;font-weight:800;color:var(--navy)}.cl-form textarea{min-height:64px;resize:vertical}
 .cl-tbl td{vertical-align:top}.cl-tbl td.wrap{white-space:normal;min-width:190px;max-width:320px}.cl-opt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.cl-opt .cl-chip{background:#f3f4fa;color:var(--ink)}
-.cl-muted{color:var(--muted);font-size:12px}.cl-msg{font-size:11.5px;color:#4f5876;line-height:1.4;white-space:normal;min-width:230px;max-width:290px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;background:#f7f8fc;border:1px solid var(--line);border-radius:8px;padding:6px 8px}.cl-msg-act{display:flex;gap:6px;align-items:center;margin:6px 0 2px;flex-wrap:wrap}#clImpBox .cl-ac-list{position:static;max-height:190px;margin-top:3px}.cl-wa{background:#1fa855!important;border-color:#1fa855!important;color:#fff!important}.cl-warn{color:#9d4e58;font-weight:700}`;
+.cl-muted{color:var(--muted);font-size:12px}.cl-msg{font-size:11.5px;color:#4f5876;line-height:1.4;white-space:normal;min-width:230px;max-width:290px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;background:#f7f8fc;border:1px solid var(--line);border-radius:8px;padding:6px 8px}.cl-msg-act{display:flex;gap:6px;align-items:center;margin:6px 0 2px;flex-wrap:wrap}.cl-wa{background:#1fa855!important;border-color:#1fa855!important;color:#fff!important}.cl-warn{color:#9d4e58;font-weight:700}`;
 document.head.appendChild(clCss);
 
 /* ---------- charts ---------- */
@@ -2258,7 +2258,6 @@ function clAcPick(inp,cid){
  if(k==='form'){clDraft=cid;const z=$('clFormZone'),ct=$('clFormCity');if(z)z.innerHTML=c?`${esc(c.zone||'No zone')} <span class="cl-muted">· ${esc(zonePeople(c.zone))}</span>`:'—';if(ct)ct.textContent=c?.city||'—'}
  else if(k==='filter'){clF.store=cid||'';clRefresh()}
  else if(k==='sfilter'){clSF.store=cid||'';clRefresh()}
- else if(/^imp\d+$/.test(k)&&cid&&clImp){const r=clImp.rows[+k.slice(3)];if(r){r.cust=c;clImpRedraw()}}
 }
 const zonePeople=z=>data.salespeople.filter(p=>p.zone===z).map(p=>p.name).join(', ')||'no salesperson';
 
@@ -2333,7 +2332,7 @@ function clForm(){
   <div class="field span2"><label>Action taken</label><textarea id="clAction" placeholder="Leave empty until action is taken">${v('actionTaken')}</textarea></div>
  </div>
  <div class="notice" style="margin:4px 0 12px">Status is automatic: <b>Open</b> until Action taken is filled · <b>In progress</b> when action is taken · <b>Closed</b> once Resolved date is also filled. Target: close within ${o.closeTargetDays} day${o.closeTargetDays===1?'':'s'}.</div>
- <div class="toolbar"><button class="btn primary" data-cl="save">${c?'Update complaint':'＋ Save complaint'}</button>${c?'<button class="btn outline" data-cl="cancel">Cancel edit</button>':''}</div></div>`,c?'':`<div class="actions"><button class="btn outline sm" data-cl="imp-tpl">⇩ Download import template</button><button class="btn outline sm" data-cl="imp-file">⇧ Import from Excel</button><input type="file" id="clImpFile" accept=".xlsx,.xls" class="hidden"></div>`);
+ <div class="toolbar"><button class="btn primary" data-cl="save">${c?'Update complaint':'＋ Save complaint'}</button>${c?'<button class="btn outline" data-cl="cancel">Cancel edit</button>':''}</div></div>`);
 }
 function clTable(){
  if(!clStore)return '';const list=clSort(clFilter(clAll(),clF));
@@ -2376,6 +2375,7 @@ function clSalesPage(){clLoad();return `${heading('Complaints Log',`Customer com
 
 /* ---------- Sales Team: complaint options ---------- */
 window.__clOptionsPanel=()=>clOptionsPanel();window.__clLoad=f=>clLoad(f);
+window.__cl={get F(){return clF},get SF(){return clSF},all:()=>clAll(),loaded:()=>!!clStore,load:f=>clLoad(f),filter:clFilter,status:clStatus,days:clDays,zone:clZone,group:clGroup,stats:clStats,opts:clOpts,no:clNo,place:clPlace,sort:clSort,period:clPeriodLabel,shift:clShift,mon:clMon,zones:clZones,statuses:CL_STATUSES};
 function clOptionsPanel(){
  if(!clStore)return panel('Complaints — dropdown options',`<div class="notice">${clErr?esc(clErr):'Loading complaint options…'}</div>`);
  const o=clOpts();
@@ -2435,132 +2435,6 @@ async function clExport(){
  }
 }
 
-/* ---------- import from Excel: template, reading, review, save ---------- */
-let clImp=null; // rows under review: {file,rows:[{line,date,cust,typed,city,zoneTyped,type,...,errs,notes}]}
-const clKey=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
-const CL_COLS=[['date',['complaintdate','dateofcomplaint','date']],['raisedBy',['raisedby']],['brand',['brand']],['store',['customernameplace','customerstore','customername','clientstore','storename','customer','store']],
- ['city',['cityplace','citytown','place','city','town']],['zone',['zone']],['type',['faulttype','complainttype','typeoffault']],['stage',['faultstage']],['desc',['faultdescription','description','complaintdescription']],
- ['action',['actiontaken','action']],['resolved',['resolveddate','dateresolved','closeddate']]];
-async function clTemplate(){
- const o=clOpts(),L=n=>Math.max(2,n+1),LAST=504;
- const stores=data.customers.filter(c=>c.name&&!/^test\b/i.test(c.name)).slice().sort((a,b)=>a.name.localeCompare(b.name));
- try{
-  if(!window.ExcelJS)await clLoadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
-  const wb=new ExcelJS.Workbook(),NAVY='FF292D91',line={style:'thin',color:{argb:'FFD9DCE8'}},border={top:line,left:line,bottom:line,right:line},solid=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});wb.creator='Nachias Sales CRM';
-  const ws=wb.addWorksheet('Complaints Log',{views:[{state:'frozen',ySplit:4}]});
-  ws.getCell('A1').value='Nachias Sales Operations  |  Complaints Import Template';ws.getCell('A1').font={bold:true,size:15,color:{argb:NAVY}};
-  ws.getCell('A2').value='One complaint per row. Yellow = pick from the dropdown. White = type. Grey = fills by itself. * = must be filled. Dates as dd-mm-yyyy.';ws.getCell('A2').font={italic:true,color:{argb:'FF6F7896'}};
-  const cols=[['Complaint Date *',17,'w'],['Raised By',18,'w'],['Brand',13,'y'],['Customer / Store *',46,'y'],['Zone (auto)',12,'g'],['Fault Type *',24,'y'],['Fault Stage',21,'y'],['Fault Description',42,'w'],['Action Taken',42,'w'],['Resolved Date',16,'w']];
-  cols.forEach(([h,w,k],i)=>{const n=i+1;ws.getColumn(n).width=w;const c=ws.getCell(4,n);c.value=h;c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill=solid(NAVY);c.alignment={vertical:'middle',horizontal:'center',wrapText:true};c.border=border;
-   for(let r=5;r<=LAST;r++){const x=ws.getCell(r,n);x.border=border;x.alignment={vertical:'top',wrapText:n===8||n===9};if(k!=='w')x.fill=solid(k==='y'?'FFFFF8DC':'FFF0F1F6');if(n===1||n===10)x.numFmt='dd-mm-yyyy';
-    if(n===5)x.value={formula:`IF(D${r}="","",IFERROR(INDEX(Stores!$C$2:$C$${L(stores.length)},MATCH(D${r},Stores!$A$2:$A$${L(stores.length)},0)),"Check store"))`,result:''}}});
-  ws.getRow(4).height=28;
-  const dv=(col,f,strict)=>ws.dataValidations.add(`${col}5:${col}${LAST}`,{type:'list',allowBlank:true,formulae:[f],showErrorMessage:strict,errorTitle:'Pick from the list',error:'Please choose a value from the dropdown.'});
-  dv('C',`Lists!$A$2:$A$${L(o.brands.length)}`,true);dv('D',`Stores!$A$2:$A$${L(stores.length)}`,false);dv('F',`Lists!$B$2:$B$${L(o.faultTypes.length)}`,true);dv('G',`Lists!$C$2:$C$${L(o.faultStages.length)}`,true);
-  const bold=s=>{s.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};s.getRow(1).eachCell(c=>{c.fill=solid(NAVY)})};
-  const ss=wb.addWorksheet('Stores',{views:[{state:'frozen',ySplit:1}]});ss.addRow(['Store','City','Zone']);stores.forEach(c=>ss.addRow([c.name,c.city||'',c.zone||'']));[52,24,12].forEach((w,i)=>ss.getColumn(i+1).width=w);bold(ss);
-  const ls=wb.addWorksheet('Lists');ls.addRow(['Brand','Fault Type','Fault Stage']);for(let i=0;i<Math.max(o.brands.length,o.faultTypes.length,o.faultStages.length);i++)ls.addRow([o.brands[i]||'',o.faultTypes[i]||'',o.faultStages[i]||'']);[18,28,24].forEach((w,i)=>ls.getColumn(i+1).width=w);bold(ls);
-  const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='Nachias_Complaints_Import_Template.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Import template downloaded.');
- }catch(e){console.error('Template failed',e);toast('Could not prepare the template. Check your internet connection and try again.')}
-}
-/* Excel serial number, or text in day-month-year / year-month-day / 14-Oct-2026 form -> yyyy-mm-dd */
-function clXDate(v){
- const mk=(y,m,d)=>{if(y<100)y+=2000;const t=new Date(Date.UTC(y,m-1,d));return y>=2000&&y<2100&&t.getUTCMonth()===m-1&&t.getUTCDate()===d?t.toISOString().slice(0,10):null};
- if(typeof v==='number'){if(v<36526||v>73050)return null;return new Date(Math.round((Math.floor(v)-25569)*864e5)).toISOString().slice(0,10)}
- const s=String(v??'').trim();let m;if(/^\d{5}(\.\d+)?$/.test(s))return clXDate(Number(s));
- if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))return mk(+m[1],+m[2],+m[3]);
- if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})$/))return mk(+m[3],+m[2],+m[1]);
- if(m=s.match(/^(\d{1,2})[-\/.\s]+([A-Za-z]{3,9})[-\/.,\s]+(\d{4}|\d{2})$/)){const i=CL_MN.findIndex(x=>x.toLowerCase()===m[2].slice(0,3).toLowerCase());return i<0?null:mk(+m[3],i+1,+m[1])}
- return null;
-}
-/* a store is matched only when exactly one customer fits the typed name; anything else goes to the review list */
-function clMatchStore(typed,city){
- const t=clKey(typed),list=data.customers.filter(c=>c.name&&!/^test\b/i.test(c.name)),one=a=>a.length===1?a[0]:null;if(!t)return{cust:null,sug:[]};
- const base=c=>{const i=c.name.lastIndexOf('-');return i>0?c.name.slice(0,i):c.name},tc=clKey(typed+(city||''));
- let hit=one(list.filter(c=>clKey(c.name)===t))||one(list.filter(c=>{const full=clKey(c.name+(c.city||'')),b=clKey(base(c)+(c.city||''));return[full,b].includes(t)||clKey(c.name)===tc||[full,b].includes(tc)}));
- if(hit)return{cust:hit,sug:[]};
- const grams=s=>{const g=new Set();for(let i=0;i<s.length-1;i++)g.add(s.slice(i,i+2));return g},G=grams(tc);
- const score=c=>{const H=grams(clKey(base(c)+(c.city||'')));let n=0;G.forEach(x=>{if(H.has(x))n++});return 2*n/Math.max(1,G.size+H.size)};
- return{cust:null,sug:list.map(c=>[c,score(c)]).filter(x=>x[1]>=.45).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])};
-}
-async function clImportFile(file){
- if(!clStore){toast('Complaints are still loading. Please try again in a moment.');return}
- try{
-  if(!window.XLSX){toast('Excel reader did not load. Check your internet connection and refresh.');return}
-  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});let found=null;
-  for(const n of wb.SheetNames){const ws=wb.Sheets[n];if(!ws['!ref'])continue;
-   const R0=XLSX.utils.decode_range(ws['!ref']).s.r,aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',blankrows:true});
-   const hi=aoa.slice(0,30).findIndex(r=>{const k=r.map(clKey);return['date','store','type'].every(f=>CL_COLS.find(x=>x[0]===f)[1].some(a=>k.includes(a)))});
-   if(hi>=0){found={aoa,hi,R0};break}}
-  if(!found){toast('Could not find the headings Complaint Date, Customer / Store and Fault Type. Please use the import template.');return}
-  const keys=found.aoa[found.hi].map(clKey),at={};CL_COLS.forEach(([f,names])=>{at[f]=-1;for(const a of names){const i=keys.findIndex(k=>k===a||k===a+'auto');if(i>=0){at[f]=i;break}}});
-  const o=clOpts(),rows=[];
-  found.aoa.slice(found.hi+1).forEach((r,i)=>{
-   const raw=f=>at[f]<0?'':r[at[f]],txt=f=>String(raw(f)??'').replace(/[ \t]+/g,' ').trim();
-   if(!['date','store','type','desc','action'].some(f=>txt(f)))return;
-   const pick=(f,list)=>{const v=txt(f);return list.find(x=>clKey(x)===clKey(v))||v};
-   const zt=txt('zone').match(/^z(?:one)?\s*-?\s*(\d)$/i),m=clMatchStore(txt('store'),txt('city'));
-   rows.push({line:found.R0+found.hi+2+i,dateRaw:txt('date'),date:clXDate(raw('date')),raisedBy:txt('raisedBy'),brand:pick('brand',o.brands),typed:txt('store'),city:txt('city'),zoneTyped:zt?'Zone '+zt[1]:'',cust:m.cust,auto:!!m.cust,sug:m.sug,
-    type:pick('type',o.faultTypes),stage:pick('stage',o.faultStages),desc:txt('desc'),action:txt('action'),resRaw:txt('resolved'),resolved:clXDate(raw('resolved'))});
-  });
-  if(!rows.length){toast('No complaints found in this file. Fill at least one row and try again.');return}
-  clImp={file:file.name,rows};clImpShow();
- }catch(e){console.error('Import failed',e);toast('Could not read this file. Please save it as .xlsx and try again.')}
-}
-/* decide what happens to every row, against the given list of complaints */
-function clImpCheck(existing){
- const sig=x=>[x.date,x.store,clKey(x.type),clKey(x.desc)].join('|'),have=new Map(),seen=new Set(),today=todayISO();
- existing.forEach(c=>have.set(sig({date:c.date,store:c.customerId||clKey(c.customerName),type:c.faultType,desc:c.description}),c));
- clImp.rows.forEach(r=>{
-  const e=[],n=[];r.old=null;
-  if(!r.date)e.push(r.dateRaw?`Complaint date "${r.dateRaw}" is not valid`:'Complaint date is missing');else if(r.date>today)e.push('Complaint date is in the future');
-  if(!r.type)e.push('Fault type is missing');
-  if(r.resRaw&&!r.resolved)e.push(`Resolved date "${r.resRaw}" is not valid`);else if(r.resolved&&r.date&&r.resolved<r.date)e.push('Resolved date is before the complaint date');else if(r.resolved&&r.resolved>today)e.push('Resolved date is in the future');
-  if(!r.typed&&!r.cust)e.push('Customer / store is missing');
-  r.zone=r.cust?(r.cust.zone||''):r.zoneTyped;
-  if(r.cust&&r.zoneTyped&&r.zoneTyped!==r.zone)n.push(`Excel says ${r.zoneTyped}; Customer Master zone used`);
-  if(r.resolved&&!r.action)n.push('Action taken is empty, so it stays Open');
-  if(e.length)r.state='err';
-  else if(!r.cust)r.state='pick';
-  else{const k=sig({date:r.date,store:r.cust.id,type:r.type,desc:r.desc}),c=have.get(k);
-   if(seen.has(k)){r.state='dup';n.push('Same complaint appears twice in this file')}
-   else if(c){r.old=c;const fill=(r.action&&!clHasAct(c))||(r.resolved&&!c.resolvedDate);r.state=fill?'upd':'dup';n.push(fill?`Adds the action / resolved date to ${clNo(c)}`:`Already in the log as ${clNo(c)}`)}
-   else r.state='new';seen.add(k)}
-  r.errs=e;r.notes=n});
-}
-function clImpBody(){
- clImpCheck(clAll());const R=clImp.rows,by=s=>R.filter(r=>r.state===s),nw=by('new'),cnt=(a,k)=>{const m={};a.forEach(r=>{const x=k(r)||'No zone';m[x]=(m[x]||0)+1});return m};
- const mons=cnt(nw,r=>r.date.slice(0,7)),zs=cnt(nw,r=>r.zone),chips=(m,f)=>Object.keys(m).sort().map(k=>`<span class="cl-chip" style="padding-right:10px">${esc(f?f(k):k)}: ${m[k]}</span>`).join('');
- const P={new:['green','New'],upd:['blue','Update'],pick:['orange','Pick store'],dup:['','Skip'],err:['red','Fix in Excel']},ord={pick:0,err:1,new:2,upd:3,dup:4};
- const store=(r,i)=>r.cust?`<b>${esc(r.cust.name)}</b><br><span class="cl-muted">${esc(r.cust.city||'—')}${clKey(r.cust.name)!==clKey(r.typed)?` · Excel: ${esc(r.typed)}`:''}</span>${r.auto?'':` <button class="btn outline sm" data-cl="imp-undo" data-i="${i}">Change</button>`}`
-  :r.state==='err'&&!r.typed?'—':`<b>${esc(r.typed)}</b>${r.city?`, ${esc(r.city)}`:''}<div class="cl-chips" style="margin:6px 0">${r.sug.map(c=>`<button class="btn outline sm" data-cl="imp-pick" data-i="${i}" data-id="${esc(c.id)}">${esc(c.name)} · ${esc(c.zone||'No zone')}</button>`).join('')}</div><div class="field" style="margin:0;max-width:340px">${clAcBox('imp'+i,'','Search the correct store…','')}</div>`;
- const tile=(l,v,n)=>`<div class="cl-kpi" style="cursor:default"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
- return `<div class="cl-muted" style="margin:6px 0 10px">${esc(clImp.file)} · ${R.length} row${R.length===1?'':'s'}</div>
- <div class="cl-kpis" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:0 0 12px">${tile('New',nw.length,'Will be added')}${tile('Update',by('upd').length,'Action added to existing')}${tile('Pick store',by('pick').length,'Not imported until picked')}${tile('Already in log',by('dup').length,'Skipped')}${tile('Fix in Excel',by('err').length,'Not imported')}</div>
- ${nw.length?`<div class="cl-chips" style="margin:0 0 12px"><span class="cl-muted">By month</span>${chips(mons,clMon)}<span class="cl-muted" style="margin-left:8px">By zone</span>${chips(zs)}</div>`:''}
- <div class="table-wrap" style="overflow:auto"><table class="cl-tbl"><thead><tr><th>Excel row</th><th>Result</th><th>Complaint date</th><th>Customer / store</th><th>Zone</th><th>Fault type</th><th>Status</th><th>Note</th></tr></thead><tbody>${R.map((r,i)=>[r,i]).sort((a,b)=>ord[a[0].state]-ord[b[0].state]||a[1]-b[1]).map(([r,i])=>`<tr><td>${r.line}</td><td><span class="pill ${P[r.state][0]}">${P[r.state][1]}</span></td><td style="white-space:nowrap">${r.date?fmtDate(r.date):esc(r.dateRaw||'—')}</td><td class="wrap" style="min-width:250px">${store(r,i)}</td><td style="white-space:nowrap">${esc(r.zone||'—')}</td><td>${esc(r.type||'—')}</td><td>${clPill(clStatus({actionTaken:r.action,resolvedDate:r.resolved}))}</td><td class="wrap">${r.errs.length?`<span class="cl-warn">${esc(r.errs.join('. '))}</span>`:esc(r.notes.join('. ')||'')}</td></tr>`).join('')}</tbody></table></div>`;
-}
-function clImpShow(){
- showModal('Import complaints — review',`<div id="clImpBox">${clImpBody()}</div>`,()=>{clImpSave();return false},'Import');
- const m=$('modalHost').querySelector('.modal');if(m){m.classList.add('wide');m.style.maxWidth='calc(100vw - 24px)'}clImpLabel();
-}
-function clImpLabel(){const b=$('saveModal');if(!b||!clImp)return;const n=clImp.rows.filter(r=>['new','upd'].includes(r.state)).length;b.textContent=n?`Import ${n} complaint${n===1?'':'s'}`:'Nothing to import';b.disabled=!n}
-function clImpRedraw(){const b=$('clImpBox');if(!b||!clImp)return;const m=b.closest('.modal-body'),y=m?m.scrollTop:0;b.innerHTML=clImpBody();if(m)m.scrollTop=y;clImpLabel()}
-async function clImpSave(){
- const btn=$('saveModal');if(!clImp||!btn||btn.disabled)return;btn.disabled=true;btn.textContent='Importing…';
- const at=new Date().toISOString(),by=currentUser?.email||'',prev={...clF};let add=[],upd=0;
- const ok=await clMutate(st=>{
-  clImpCheck(st.complaints);add=clImp.rows.filter(r=>r.state==='new').sort((a,b)=>a.date.localeCompare(b.date)||a.line-b.line);upd=0;if(!add.length&&!clImp.rows.some(r=>r.state==='upd'))return false;
-  let no=st.complaints.reduce((n,x)=>Math.max(n,x.no||0),0);
-  clImp.rows.forEach(r=>{if(r.state!=='upd')return;const c=r.old;if(r.action&&!clHasAct(c))c.actionTaken=r.action;if(r.resolved&&!c.resolvedDate)c.resolvedDate=r.resolved;c.updatedAt=at;c.updatedBy=by;upd++});
-  add.forEach((r,i)=>st.complaints.push({id:'cmp_'+Date.now().toString(36)+'_'+i+Math.random().toString(36).slice(2,6),no:++no,createdAt:at,createdBy:by,imported:true,date:r.date,raisedBy:r.raisedBy,brand:r.brand,customerId:r.cust.id,customerName:r.cust.name,city:r.cust.city||'',zone:r.cust.zone||'',
-   faultType:r.type,faultStage:r.stage,description:r.desc,actionTaken:r.action,resolvedDate:r.resolved||'',updatedAt:at,updatedBy:by}));
-  const ms=[...new Set(add.map(r=>r.date.slice(0,7)))];if(ms.length){clF=clF0();if(ms.length===1)clF.month=ms[0];else clF.period='all'}clTab='list';
- });
- if(ok){const left=clImp.rows.filter(r=>r.state==='pick'||r.state==='err').length;clImp=null;closeModal();toast(`${add.length} complaint${add.length===1?'':'s'} imported${upd?`, ${upd} updated`:''}${left?`. ${left} row${left===1?' was':'s were'} not imported`:''}.`)}
- else{clF=prev;clImpRedraw()}
-}
-
 /* ---------- actions ---------- */
 function clRefresh(){
  if(currentPage==='complaints'){const d=$('clDash'),lt=$('clListTop'),t=$('clTable');if(d)d.innerHTML=clDash();if(lt)lt.innerHTML=clMsgSummary();if(t)t.innerHTML=clTable()}
@@ -2602,16 +2476,11 @@ document.addEventListener('click',e=>{
  else if(a==='del'){const c=clAll().find(x=>x.id===t.dataset.id);if(!c||!confirm(`Delete complaint ${clNo(c)} (${clPlace(c)})? This cannot be undone.`))return;
   clMutate(st=>{st.complaints=st.complaints.filter(x=>x.id!==c.id)},'Complaint deleted.');if(clEdit===c.id){clEdit=null;clDraft=null}}
  else if(a==='export')clExport();
- else if(a==='imp-tpl')clTemplate();
- else if(a==='imp-file')$('clImpFile')?.click();
- else if(a==='imp-pick'){const r=clImp?.rows[+t.dataset.i];if(r){r.cust=customerById(t.dataset.id);clImpRedraw()}}
- else if(a==='imp-undo'){const r=clImp?.rows[+t.dataset.i];if(r){r.cust=null;clImpRedraw()}}
  else if(a==='opt-add'){const k=t.dataset.k,inp=$('clOpt_'+k),v=(inp?.value||'').trim();if(!v){toast('Type the option first.');return}
   if(clOpts()[k].some(x=>x.toLowerCase()===v.toLowerCase())){toast('That option already exists.');return}clMutate(st=>{st.options[k].push(v)},'Option added.')}
  else if(a==='opt-del'){const k=t.dataset.k,i=Number(t.dataset.i),v=clOpts()[k][i];if(v==null||!confirm(`Remove "${v}" from the list? Existing complaints keep this value.`))return;clMutate(st=>{st.options[k]=st.options[k].filter(x=>x!==v)},'Option removed.')}
  else if(a==='opt-target'){const n=Math.round(Number($('clTarget')?.value));if(!(n>=1&&n<=30)){toast('Enter a target between 1 and 30 days.');return}clMutate(st=>{st.options.closeTargetDays=n},'Closing target saved.')}
 });
-document.addEventListener('change',e=>{const el=e.target;if(el?.id==='clImpFile'&&el.files?.[0]){const f=el.files[0];el.value='';clImportFile(f)}});
 document.addEventListener('change',e=>{const el=e.target;if(!el?.dataset?.clf)return;const f=clCur(),k=el.dataset.clf;f[k]=el.value;
  if(k==='period'&&el.value==='custom'&&!f.from){f.from=todayISO().slice(0,8)+'01';f.to=todayISO()}if(k==='month'&&!el.value)f.month=todayISO().slice(0,7);clRefresh()});
 document.addEventListener('input',e=>{const el=e.target;if(el?.classList?.contains('cl-ac-in')){clAcShow(el);if(!el.value.trim()&&el.dataset.ack!=='form'){clAcPick(el,'')}else if(el.dataset.ack==='form'){clDraft=null;const z=$('clFormZone'),c=$('clFormCity');if(z)z.textContent='—';if(c)c.textContent='—'}}});
@@ -3114,10 +2983,10 @@ window.addEventListener('online',()=>{syncNow();flushAudit()});
 const ALLB=['ops','management','salesperson'];
 function fuBadge(){const p=myPerson();if(!p)return 0;const t=todayISO(),a=isoAdd(t,-2),b=isoAdd(t,2);return (data.visits||[]).filter(v=>v.personId===p.id&&v.followUpDate&&v.followUpDate>=a&&v.followUpDate<=b&&!v.completedFollowUp).length}
 /* main menu per role: each item opens a page; items with several pages show them as tabs */
-const REPS=['nx:rep/visit','nx:rep/expense','nx:rep/perf','nx:rep/coverage','nx:rep/sku','nx:rep/prod'];
+const REPS=['nx:rep/visit','nx:rep/expense','nx:rep/coverage'];
 const HUBDEF={
- ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['salescalendar','nx:reportcal']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:[...REPS,'nx:claims']},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
- management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:[...REPS,'nx:claims']},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
+ ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['salescalendar','nx:reportcal']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
+ management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
  salesperson:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash','mydashboard']},{id:'cust',l:'My customers',i:'store',keys:['mycustomers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['mycomplaints']},{id:'trip',l:'Daily trip sheet',i:'route',keys:['dailytrip']},{id:'visits',l:'Visit register',i:'history',keys:['mytrips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['salescalendar','nx:reportcal']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['reminders']},{id:'tp',l:'Travel plan',i:'pin',keys:['travelplan']},{id:'att',l:'Attendance',i:'usercheck',keys:['mark']},{id:'exp',l:'Expense claims',i:'receipt',keys:['expenses']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}]
 };
 function roleHubs(r){return HUBDEF[r||baseRole()]||HUBDEF.ops}
@@ -3160,18 +3029,23 @@ NAV.forEach(it=>{Object.defineProperty(it,'s',{get(){const h=roleHubs().find(h=>
 NX.NAV=NAV;NX.ADMIN_TABS=ADMIN_TABS;Object.defineProperty(NX,'HUBS',{get:()=>roleHubs(),configurable:true});NX.HUBDEF=HUBDEF;NX.roleHubs=roleHubs;
 /* legacy page -> module, for access control and breadcrumbs */
 const LEGACY_MOD={dashboard:'dashboard',accounts:'admin.users',attrequests:'hr.attreq',reports:'reports',salesreports:'reports',visitreport:'reports',myaccount:null};
-function navCanSee(it){if(!it.b.includes(baseRole()))return false;if(!it.m)return true;if(it.m==='admin.*')return ADMIN_TABS.some(t=>can(t[2]));return can(it.m,'view')}
+function navCanSee(it){if(!it.b.includes(baseRole()))return false;if(!it.m)return true;if(baseRole()==='salesperson'&&SP_ALWAYS.includes(it.k))return true;if(it.m==='admin.*')return ADMIN_TABS.some(t=>can(t[2]));return can(it.m,'view')}
 const hubLabel=h=>cfg().nav.labels?.['hub:'+baseRole()+':'+h.id]||h.l;
 /* tabs (sub-pages) of a hub that the current user can see */
 function hubTabs(hid){
  const c=cfg(),hid2=new Set((c.nav.hidden||{})[roleId()]||[]),hub=roleHubs().find(h=>h.id===hid);const out=[];if(!hub)return out;
  hub.keys.map(k=>NAV.find(it=>it.k===k)).filter(it=>it&&navCanSee(it)&&!hid2.has(it.k)).forEach(it=>{
   if(it.k==='nx:admin'){ADMIN_TABS.filter(t=>can(t[2])).forEach(t=>out.push({k:'nx:admin/'+t[0],l:t[1],i:t[3]}));return}
-  out.push({k:it.k,l:c.nav.labels?.[it.k]||(it.k==='management'?'Zone 0 · All zones':it.l),i:it.i,badge:it.badge});
-  if(it.k==='management')managementZones().forEach(z=>out.push({k:'mgmtzone:'+z,l:z,i:'bar'}));
+  if(it.k==='management'){zoneList().forEach(z=>out.push({k:'mgmtzone:'+z,l:z,i:'bar'}));return}
+  out.push({k:it.k,l:c.nav.labels?.[it.k]||it.l,i:it.i,badge:it.badge});
  });
  return out;
 }
+/* zones shown under Zones (no 'Zone 0' consolidated or cash zone) */
+function zoneList(){return managementZones().filter(z=>!/^zone\s*0\b/i.test(String(z)))}
+NX.zoneList=zoneList;
+/* a salesperson can always open their own dashboard pages */
+const SP_ALWAYS=['nx:dash','mydashboard','myaccount','nx:help'];
 function hubOf(page){if(!page)return null;const H=roleHubs();if(page.startsWith('mgmtzone:'))page='management';if(page.startsWith('nx:admin'))page='nx:admin';return H.find(h=>h.keys.includes(page))?.id||null}
 function navItems(){return roleHubs().map(h=>({h,tabs:hubTabs(h.id)})).filter(x=>x.tabs.length)}
 NX.hubTabs=hubTabs;NX.hubOf=hubOf;
@@ -3214,16 +3088,17 @@ function pageMeta(){
  const T={myaccount:['My account',null],accounts:['Users & access','Administration'],attrequests:['Attendance requests','People & HR'],dashboard:['Operations dashboard','Overview'],reports:['Monthly reports','Insights & data'],salesreports:['Monthly reports','Insights & data'],visitreport:['Monthly visit report','Insights & data']};
  const t=T[currentPage];return t?{title:t[0],sec:t[1],m:LEGACY_MOD[currentPage]}:{title:$('topTitle')?.textContent||'',sec:null};
 }
-function homeKey(){return can('dashboard')?'nx:dash':baseRole()==='salesperson'?'mydashboard':(navItems()[0]?.tabs[0]?.k||'myaccount')}
+function homeKey(){return (can('dashboard')||baseRole()==='salesperson')?'nx:dash':(navItems()[0]?.tabs[0]?.k||'myaccount')}
 NX.homeKey=homeKey;
-const REDIRECT={dashboard:'nx:dash','nx:home':'nx:dash',accounts:'nx:admin/users',reports:'nx:rep/visit',salesreports:'nx:rep/visit',visitreport:'nx:rep/visit','nx:reports':'nx:rep/visit','nx:rep':'nx:rep/visit','nx:approvals':'nx:dash','nx:data':'nx:dash','nx:notifications':'nx:dash','nx:docs':'nx:dash','nx:support':'nx:help'};
+const REDIRECT={dashboard:'nx:dash','nx:home':'nx:dash',accounts:'nx:admin/users',reports:'nx:rep/visit',salesreports:'nx:rep/visit',visitreport:'nx:rep/visit','nx:reports':'nx:rep/visit','nx:rep':'nx:rep/visit','nx:rep/perf':'nx:rep/visit','nx:rep/sku':'nx:rep/visit','nx:rep/prod':'nx:rep/visit','nx:claims':'nx:rep/expense','nx:approvals':'nx:dash','nx:data':'nx:dash','nx:notifications':'nx:dash','nx:docs':'nx:dash','nx:support':'nx:help'};
 window.renderPage=function(){
  if(!currentUser)return;cfg();
  if(REDIRECT[currentPage])currentPage=REDIRECT[currentPage];
  if(currentPage==='nx:home'&&baseRole()==='salesperson')currentPage='mydashboard';
+ if((currentPage==='management'||currentPage==='mgmtzone:Zone 0'||/^mgmtzone:zone\s*0\b/i.test(currentPage))&&zoneList().length)currentPage='mgmtzone:'+zoneList()[0];
  if(currentPage==='nx:admin')currentPage='nx:admin/'+(ADMIN_TABS.find(t=>can(t[2]))?.[0]||'users');
  const meta=pageMeta();const changed=lastRendered!==currentPage;
- const allowed=!meta.m?true:meta.m==='admin.*'?ADMIN_TABS.some(t=>can(t[2])):can(meta.m,'view');
+ const allowed=!meta.m||(baseRole()==='salesperson'&&SP_ALWAYS.includes(currentPage))?true:meta.m==='admin.*'?ADMIN_TABS.some(t=>can(t[2])):can(meta.m,'view');
  const nf=navFind(currentPage),navOk=!nf||nf.b.includes(baseRole());
  if(!allowed||!navOk){$('page').innerHTML=deny()}
  else if(currentPage.startsWith('nx:')){const [name,sub]=currentPage.slice(3).split('/');const fn=NX.pages[name];try{$('page').innerHTML=fn?fn(sub):deny()}catch(e){console.error(e);$('page').innerHTML=errPage()}try{wirePage()}catch(e){}NX.afterRender&&NX.afterRender(name,sub)}
@@ -3263,7 +3138,7 @@ const ACTION_PERM={'add-person':['hr.team','add'],'edit-person':['hr.team','edit
  'new-expense-claim':['fin.expenses','add'],'expense-edit':['fin.expenses','edit'],'expense-pdf':['fin.expenses','download'],
  'ops-report-pdf':['reports','download'],'ops-report-excel':['reports','export'],'visit-report-pdf':['reports','download'],'visit-report-excel':['reports','export'],'sales-expense-pdf':['reports','download'],'sales-expense-excel':['reports','export'],
  'complete-followup':['sales.followups','edit'],'reschedule-followup':['sales.followups','edit']};
-const CL_PERM={new:['crm.complaints','add'],save:['crm.complaints','edit'],edit:['crm.complaints','edit'],del:['crm.complaints','delete'],export:['crm.complaints','export'],'imp-tpl':['crm.complaints','import'],'imp-file':['crm.complaints','import'],'opt-add':['admin.categories','edit'],'opt-del':['admin.categories','edit']};
+const CL_PERM={new:['crm.complaints','add'],save:['crm.complaints','edit'],edit:['crm.complaints','edit'],del:['crm.complaints','delete'],export:['crm.complaints','export'],'opt-add':['admin.categories','edit'],'opt-del':['admin.categories','edit']};
 const SC_PERM={template:['sales.calendar','download'],import:['sales.calendar','import'],export:['sales.calendar','export']};
 function permFor(el){if(el.dataset.action)return ACTION_PERM[el.dataset.action];if(el.dataset.cl)return CL_PERM[el.dataset.cl];if(el.dataset.sc)return SC_PERM[el.dataset.sc];return null}
 NX.applyPerms=function(root){root.querySelectorAll('[data-action],[data-cl],[data-sc]').forEach(el=>{const p=permFor(el);if(p&&!can(p[0],p[1]))el.classList.add('hidden')})};
@@ -3889,7 +3764,7 @@ NX.gridDef=function(kind,rows,suffix=''){
   kanban:{lanes:()=>managementZones(),get:r=>r.zone,move:(r,l)=>{if(!can('hr.team','edit')){toast('You do not have permission to edit the team.','err');return false}r.zone=l;r.supportingZones=(r.supportingZones||[]).filter(z=>z!==l);save();toast(`${r.name} is now the primary owner for ${l}.`,'ok')}},
   onRow:r=>NX.openRecord('person',r.id),
   actions:r=>`${btnI('eye','View',`onclick="NX.openRecord('person','${E(r.id)}')"`)}${btnI('edit','Edit',`data-action="edit-person" data-id="${E(r.id)}" onclick="handleAction('edit-person','${E(r.id)}')"`)}${btnI(r.active?'lock':'key',r.active?'Deactivate':'Activate',`data-action="toggle-person" data-id="${E(r.id)}" onclick="handleAction('toggle-person','${E(r.id)}')"`)}${btnI('trash','Delete',`data-action="delete-person" data-id="${E(r.id)}" onclick="handleAction('delete-person','${E(r.id)}')"`)}`,
-  bulk:[{l:'Assign organisation',icon:'sitemap',perm:['hr.team','edit'],fn:(rs,clear)=>{const o=cfg().org;NX.form({title:`Assign ${rs.length} employee(s)`,intro:'Only the fields you choose are updated.',sections:[{fields:[{k:'department',l:'Department',type:'select',opts:o.departments.map(x=>[x.id,x.name])},{k:'team',l:'Team',type:'select',dep:'department',opts:v=>o.teams.filter(t=>!v.department||t.parent===v.department).map(x=>[x.id,x.name])},{k:'designation',l:'Designation',type:'select',opts:o.designations.map(x=>[x.id,x.name])},{k:'branch',l:'Branch',type:'select',opts:o.branches.map(x=>[x.id,x.name])},{k:'location',l:'Location',type:'select',opts:o.locations.map(x=>[x.id,x.name])}]}],saveLabel:'Apply',onSubmit:v=>{rs.forEach(p=>['department','team','designation','branch','location'].forEach(k=>{if(v[k])p[k]=v[k]}));save();clear();toast('Organisation details updated.','ok');renderPage()}})}},
+  bulk:[
    {l:'Activate',icon:'key',perm:['hr.team','edit'],fn:(rs,clear)=>{rs.forEach(p=>p.active=true);save();clear();toast('Selected employees activated.','ok');renderPage()}},
    {l:'Deactivate',icon:'lock',perm:['hr.team','edit'],fn:(rs,clear)=>{rs.forEach(p=>p.active=false);save();clear();toast('Selected employees deactivated.','ok');renderPage()}}]};
  if(kind==='attendance')return {id,title:'Attendance records',icon:'usercheck',rows,key:r=>r.id||(r.personId+r.date),perm:'hr.attendance',exportName:'Attendance',views:['table','group','calendar'],groupBy:'person',
@@ -4040,7 +3915,7 @@ NX.override.team=function(){
  NX.kpiFns={tPend:()=>NX.drill('Registration pending','person',all.filter(p=>p.active&&!p.account)),tIn:()=>NX.drill('Inactive employees','person',all.filter(p=>!p.active))};
  return `${pageHead('Sales team','Employee records, zone ownership, organisation structure and account status.',`${NX.importBtn('salespeople')}${can('admin.users')?`<button class="btn outline" data-nav="nx:admin/users">${I('key')} Users &amp; access</button>`:''}`)}
  ${NX.importPanel('salespeople')}
- ${NX.filterBar({fields:['zone','status','department','team','branch'],inline:3,statuses:['Active','Inactive']})}
+ ${NX.filterBar({fields:['zone','status'],inline:2,statuses:['Active','Inactive']})}
  <div class="kpis">${NX.kpi({label:'Total salespersons',value:all.length,note:'all records',icon:'users'})}${NX.kpi({label:'Active',value:all.filter(p=>p.active).length,note:'currently active',icon:'checkcircle',tone:'greenline'})}${NX.kpi({label:'Inactive',value:all.filter(p=>!p.active).length,note:'history retained',icon:'lock',click:'tIn',tone:'redline'})}${NX.kpi({label:'Registration pending',value:all.filter(p=>p.active&&!p.account).length,note:'record exists, no login',icon:'key',click:'tPend',tone:'orangeline'})}${NX.kpi({label:'Zones covered',value:new Set(all.filter(p=>p.active).map(p=>p.zone)).size,note:`of ${managementZones().length} zones`,icon:'pin'})}</div>
  ${NX.grid(g)}<div style="margin-top:16px">${NX.state.teamExtra}</div>`;
 };
@@ -4591,11 +4466,11 @@ NX.HELP=[
  {id:'h1',cat:'Getting started',roles:ALL3,t:'Signing in and your account',body:'<p>Sign in with your official email and password. Salespeople register once from the sign-in page using their official email and employee ID — the employee record must already exist in <b>Sales team</b>.</p><p>Change your password any time from <b>My account</b> (click your name at the top right). If you forget it, use <b>Forgot password</b> on the sign-in page with your email and employee ID.</p>'},
  {id:'h2',cat:'Getting started',roles:ALL3,t:'Finding your way around',body:'<p>The left menu lists the main areas for your role. Where an area has more than one page (for example Zones or Reports &amp; analytics), its pages appear as tabs at the top of the page. <b>Dashboard</b> shows the Monthly Visit Report for the selected month, with a <b>Download PDF</b> button. Collapse it with the arrow at the bottom to get more space. Use the search box at the top (<b>Ctrl + K</b>) to jump to any page, customer, salesperson, claim or help article.</p><p>Switch between light and dark themes with the moon / sun icon.</p>'},
  {id:'h3',cat:'Getting started',roles:['ops','management'],t:'Using filters, KPIs and drill-down',body:'<p>Every dashboard and register has the same filter bar: period (today through annual, financial-year aware, or a custom range), zone, salesperson, department, team and more. Active filters appear as chips — remove one with ×, or <b>Clear all</b>.</p><p>KPI cards, chart bars, points and slices are clickable: they open the exact records behind the number.</p>'},
- {id:'h4',cat:'Sales & visits',roles:['salesperson'],t:'Recording customer visits',body:'<p>Open <b>Daily trip sheet</b>, choose the customer (or add a new one), purpose, orders and collection amount, and set a follow-up date if needed. You can record several visits a day.</p><p>Your follow-ups appear in <b>Follow-up reminders</b> and on the <b>Sales calendar</b>. Add product lines (product, quantity, value) to an order visit so it counts in the <b>Product / SKU performance</b> report.</p>'},
+ {id:'h4',cat:'Sales & visits',roles:['salesperson'],t:'Recording customer visits',body:'<p>Open <b>Daily trip sheet</b>, choose the customer (or add a new one), purpose, orders and collection amount, and set a follow-up date if needed. You can record several visits a day.</p><p>Your follow-ups appear in <b>Follow-up reminders</b> and on the <b>Sales calendar</b>. </p>'},
  {id:'h5',cat:'Sales & visits',roles:['ops','management'],t:'Working with registers (tables)',body:'<p>Registers support search, column filters, multi-column sorting (Shift + click), pagination and page size. Use <b>Columns</b> to show, hide, reorder, resize or freeze columns — your layout is remembered.</p><p>Switch views between <b>Table</b>, <b>Grid</b>, <b>Grouped</b>, <b>Kanban</b> and <b>Calendar</b>. Select rows to run bulk actions such as assign, archive or export.</p>'},
  {id:'h6',cat:'Attendance',roles:['salesperson'],t:'Clocking in, leave and regularization',body:'<p>Use <b>My attendance</b> to clock in and out, or mark OD, leave, holiday or comp off. If a day was recorded incorrectly, request a regularization with a reason — it goes to Sales Operations for review, and the outcome appears in your requests list.</p>'},
  {id:'h7',cat:'Expenses',roles:['salesperson'],t:'Submitting an expense claim',body:'<p>Open <b>My expense claims</b> and create a claim for your outstation trip. Allowances are pre-filled from the permissible allowance table. You can edit a claim and download it as a PDF to print and submit to Accounts. A claim stays open until the date the expenses were closed is entered.</p>'},
- {id:'h9',cat:'Reports',roles:ALL3,t:'Reports and exports',body:'<p><b>Reports &amp; analytics</b> has six reports: Monthly visit report, Monthly expenses report, Sales performance (target vs achievement by employee and zone), Customer coverage, Product / SKU performance and Sales productivity. Use the filter bar for period, zone and salesperson.</p><p>Sales Operations sets monthly targets with <b>Set targets</b> on the Sales performance report. Every table can be exported to Excel, CSV or PDF.</p>'},
+ {id:'h9',cat:'Reports',roles:ALL3,t:'Reports and exports',body:'<p><b>Reports &amp; analytics</b> has the Monthly visit report and the Monthly expenses report (with five summary cards), and for Sales Operations and Management the Customer coverage report. Use the filters for month, zone and salesperson.</p><p>The <b>Dashboard</b> and the <b>Complaints log</b> each have a <b>Download PDF</b> button. Every table can be exported to Excel, CSV or PDF.</p>'},
  {id:'h10',cat:'Reports',roles:['ops','salesperson'],t:'Reporting calendar',body:'<p>Scheduled reports appear in the <b>Reporting calendar</b> with due dates and status (pending, due today, overdue, completed). Submit your report with a file and remarks; the reviewer accepts it or sends it back with remarks.</p>'},
  {id:'h11',cat:'Data',roles:['ops','management'],t:'Importing data safely',body:'<p>Click <b>Import</b> on <b>Customer master</b> or <b>Sales team</b>: download the template, fill it in, then upload. The preview checks every row for missing fields, invalid values and duplicates. Correct cells directly in the preview — rows with problems are never imported silently and are listed in the downloadable error report.</p>'},
  {id:'h12',cat:'Administration',roles:['ops'],t:'Roles, permissions and menus',body:'<p><b>Roles &amp; permissions</b> controls View / Add / Edit / Delete / Approve / Export / Import / Download per module. <b>Menu configuration</b> controls which pages each role sees in its main menu and their labels. <b>Users &amp; access</b> creates portal users with a role and zone scope.</p>'},
@@ -4718,7 +4593,21 @@ function legacyReport(sub){
  if(baseRole()==='salesperson'){window.salesReportTab=sub==='visit'?'visits':'expenses';html=salesReportsPage()}
  else{window.opsReportTab=sub==='visit'?'visits':'expenses';html=reportsPage()}
  /* the two monthly reports are now separate tabs, so the old in-page switch is removed */
- return html.replace(/<div class="tabs"[^>]*>\s*<button class="tab[^"]*" data-action="(ops|sales)-report-tab"[\s\S]*?<\/div>/,'');
+ html=html.replace(/<div class="tabs"[^>]*>\s*<button class="tab[^"]*" data-action="(ops|sales)-report-tab"[\s\S]*?<\/div>/,'');
+ if(sub==='expense'){const k=expenseKpis();const m=html.match(/<div id="(opsReportPrintable|salesExpensePrintable)"/);if(m)html=html.slice(0,m.index)+k+html.slice(m.index);else html+=k}
+ return html;
+}
+/* five KPI cards for the Monthly Expenses Report (same claims as the table) */
+function expenseKpis(){
+ const R=(baseRole()==='salesperson'?window.currentSalesExpenseReport:window.currentOpsExpenseReport)?.rows||[];
+ const n=R.length,tot=R.reduce((t,x)=>t+(Number(x.total)||0),0),days=R.reduce((t,x)=>t+(Number(x.days)||0),0),pay=R.reduce((t,x)=>t+(Number(x.payments)||0),0),shops=R.reduce((t,x)=>t+(Number(x.visits)||0),0),ord=R.reduce((t,x)=>t+(Number(x.orders)||0),0);
+ const people=new Set(R.map(x=>x.c?.personId)).size;
+ return `<div class="grid metrics exp-kpis">${[
+  NX.kpi({label:'Expense claims',value:fmtN(n),note:n?`${people} salesperson${people===1?'':'s'}`:'No claims this month'}),
+  NX.kpi({label:'Total expenses',value:fmtINR(tot),note:n?`Avg ${fmtINR(tot/n)} per claim`:'—'}),
+  NX.kpi({label:'Field days',value:fmtN(days),note:days?`Avg ${fmtINR(tot/days)} per day`:'—'}),
+  NX.kpi({label:'Shops visited',value:fmtN(shops),note:`${fmtN(ord)} pcs ordered`}),
+  NX.kpi({label:'Payment collected',value:fmtINR(pay),note:pay?`Expenses = ${(100*tot/pay).toFixed(1)}% of collections`:'No collections on these trips'})].join('')}</div>`;
 }
 /* ---------- 3. Sales performance ---------- */
 function repPerf(){
@@ -4805,6 +4694,7 @@ function repProd(){
 }
 /* ---------- product lines on the daily trip sheet ---------- */
 window.__nxProductField=function(){
+ return ''; /* product lines are no longer collected (Product / SKU report removed); saved lines stay on old visits */
  const prods=cfg()?.categories?.products?.values||[];if(!prods.length)return '';
  return `<div class="prod-lines" id="prodLines"><div class="prod-head"><span>Products ordered <span class="muted" style="font-weight:400">(optional)</span></span><button type="button" class="btn outline xs" data-pl="add">${I('plus')} Add product</button></div><div id="prodRows"></div><div class="field-hint">Add one line per product. The order quantity is filled from the lines when it is left blank.</div></div>`;
 };
@@ -5024,6 +4914,160 @@ document.addEventListener('click',e=>{if(currentPage!=='nx:dash')return;
  if(e.target.closest?.('[data-vdpdf]')){const {r,e:ex}=reportInput();window.currentOpsVisitReport=r;window.currentOpsExpenseReport=ex;
   try{const out=buildVisitMgmtPdf(r);if(out){triggerPdfDownload(out);toast('Report PDF downloaded.')}}catch(err){console.error(err);toast('The PDF could not be created.')}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&currentPage==='nx:dash'){const z=e.target.closest?.('.vd-bar-row[data-vdz]');if(z)pickZone(z.dataset.vdz)}});
+})();
+
+/* ---- mod_docs.js ---- */
+/* =====================================================================
+   PDF additions: expense claim page 2 (terms, travel target) and the
+   Complaints Log report
+   ===================================================================== */
+(function(){
+const tcase=s=>String(s||'').trim().replace(/,+$/,'').toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
+const inr=n=>Math.round(Number(n)||0).toLocaleString('en-IN');
+
+/* ---------- expense claim ---------- */
+NX.claimStayDays=function(c){
+ if(c.stayDays!==''&&c.stayDays!=null&&isFinite(Number(c.stayDays)))return Number(c.stayDays);
+ const rate=Number(c.stayRate)||0,room=Number(c.roomRent)||0;
+ if(rate>0&&room>0)return Math.round(room/rate);
+ return room>0?claimDays(c):0;
+};
+/* districts and shops still to visit for the claim's month, as of the trip end date */
+NX.claimTravelTarget=function(c){
+ const p=personById(c.personId),M=String(c.startDate||'').slice(0,7),asOf=c.endDate||c.startDate;
+ let shops=(data.customers||[]).filter(x=>!x.archived&&!/^test\b/i.test(x.name||'')&&x.salespersonId===c.personId);
+ if(!shops.length&&p?.zone)shops=(data.customers||[]).filter(x=>!x.archived&&!/^test\b/i.test(x.name||'')&&x.zone===p.zone);
+ const vs=(data.visits||[]).filter(v=>v.personId===c.personId&&String(v.date||'').startsWith(M)&&v.date<=asOf);
+ const seen=new Set(vs.map(v=>v.customerId));
+ const by={};shops.forEach(s=>{const d=tcase(s.district||s.city)||'Unknown',o=by[d]=by[d]||{district:d,shops:0,visited:0};o.shops++;if(seen.has(s.id))o.visited++});
+ const dist=Object.values(by).map(o=>({...o,pending:o.shops-o.visited})).sort((a,b)=>b.pending-a.pending||a.district.localeCompare(b.district));
+ const t=cfg().targets?.[M]?.[c.personId]?.visits;const target=Number(t)>0?Number(t):shops.length;
+ return {month:M,asOf,person:p,shops:shops.length,districts:dist.length,target,targetSet:Number(t)>0,completed:vs.length,shopsVisited:shops.filter(s=>seen.has(s.id)).length,remaining:Math.max(0,target-vs.length),pending:dist.filter(d=>d.pending>0),untouched:dist.filter(d=>d.visited===0).length};
+};
+const TERMS=['Advances must be used only for travel-related expenses and not for personal use.','Previous pending amounts cannot be carried forward to the next claim.','If any executive submits fake details or bills, the company has the right to take action.',"If a driver travels with the sales executive, the room rent for the driver must not be deducted from the executive's allowance."];
+const TRAVEL=['Sales executives must visit all the districts and shops assigned to them as per their monthly target.','Mention the total number of districts to be visited and the total number of shops allocated across those districts.','Sales executives may travel more than three times a month based on their assigned sales zone and visit targets.','Weekly Target Tracking: Executives must update the pending district names and shop counts in each travel claim based on the remaining monthly target.'];
+const EXAMPLE=['Monthly Target: 100 visits.','Week 1: Completed 40 visits. For the remaining 60 visits, mention the district names and the number of shops to be visited in each district.','Week 2: Completed 80 visits in total (including Week 1). For the remaining 20 visits, mention the district names and the number of shops to be visited in each district.'];
+NX.claimPdfExtra=function(doc,claim){
+ const L=12,W=186,R=L+W,BOT=284,fs=10,lh=4.7;doc.addPage();
+ const T=NX.claimTravelTarget(claim),p=T.person,mon=T.month?new Date(T.month+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'';
+ let y=14;doc.setTextColor(0);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Nachias Fashion Private Limited',105,y,{align:'center'});
+ doc.setFontSize(10.5);doc.text('Marketing Expense Report (ODW Trip) - continued',105,y+6,{align:'center'});
+ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(`Sales Executive: ${p?.name||''}   |   Trip: ${fmtDate(claim.startDate)} - ${fmtDate(claim.endDate)}`,105,y+11.5,{align:'center'});
+ doc.setDrawColor(60);doc.setLineWidth(.4);doc.line(L,y+14.5,R,y+14.5);y+=22;
+ const need=h=>{if(y+h>BOT){doc.addPage();y=16}};
+ const head=t=>{need(12);doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.text(t,L,y);y+=6.5};
+ const para=(items,numbered,indent=0)=>{doc.setFontSize(fs);items.forEach((t,i)=>{const pre=numbered?`${i+1}. `:'- ',x=L+2+indent,lines=doc.splitTextToSize(t,W-8-indent);need(lines.length*lh+1.5);
+  doc.setFont('helvetica','normal');doc.text(pre,x,y);lines.forEach((ln,j)=>doc.text(ln,x+6,y+j*lh));y+=lines.length*lh+1.6})};
+ // B. Terms and Conditions
+ head('Terms and Conditions');para(TERMS,true);y+=3;
+ // C. Travel Target & Visit Details
+ head('Travel Target & Visit Details');para(TRAVEL,true);
+ need(10);doc.setFont('helvetica','bold');doc.setFontSize(fs);doc.text('Example:',L+2,y);y+=lh+0.6;para(EXAMPLE,false,4);
+ need(10);doc.setFont('helvetica','bold');const nt=doc.splitTextToSize('Note: Each travel claim must clearly show completed visits and the remaining district-wise shop targets.',W-4);nt.forEach((t,i)=>doc.text(t,L+2,y+i*lh));y+=nt.length*lh+4;
+ // this claim's figures
+ need(40);doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(`Visit status for ${mon} (as of ${fmtDate(T.asOf)})`,L,y);y+=3;
+ const tbl={theme:'grid',styles:{font:'helvetica',fontSize:9,cellPadding:2,lineColor:[170,170,170],lineWidth:.2,textColor:[25,25,25],valign:'middle'},headStyles:{fillColor:[220,220,220],textColor:[0,0,0],fontStyle:'bold'},margin:{left:L,right:210-R,top:16,bottom:14}};
+ doc.autoTable({...tbl,startY:y,head:[['Districts allocated','Shops allocated',T.targetSet?'Monthly visit target':'Monthly target (all shops)','Visits completed','Remaining visits','Districts not visited']],
+  body:[[String(T.districts),String(T.shops),String(T.target),String(T.completed),String(T.remaining),String(T.untouched)]],styles:{...tbl.styles,halign:'center'},headStyles:{...tbl.headStyles,halign:'center'}});
+ y=doc.lastAutoTable.finalY+6;need(20);
+ doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('Pending districts and shops to be visited',L,y);y+=3;
+ if(T.pending.length){doc.autoTable({...tbl,startY:y,head:[['S.No','District','Shops allocated','Shops visited','Shops pending','Status']],
+  body:T.pending.map((d,i)=>[String(i+1),d.district,String(d.shops),String(d.visited),String(d.pending),d.visited?'Partly visited':'Not visited']),
+  foot:[['','Total',String(T.pending.reduce((n,d)=>n+d.shops,0)),String(T.pending.reduce((n,d)=>n+d.visited,0)),String(T.pending.reduce((n,d)=>n+d.pending,0)),'']],footStyles:{fillColor:[240,240,240],textColor:[0,0,0],fontStyle:'bold'},
+  columnStyles:{0:{cellWidth:14,halign:'center'},2:{halign:'right',cellWidth:30},3:{halign:'right',cellWidth:28},4:{halign:'right',cellWidth:28},5:{cellWidth:32}},
+  didParseCell:d=>{if((d.section==='head'||d.section==='foot')&&[2,3,4].includes(d.column.index))d.cell.styles.halign='right';if(d.section==='body'&&d.column.index===5&&d.cell.raw==='Not visited')d.cell.styles.textColor=[190,30,30]}});y=doc.lastAutoTable.finalY+4}
+ else{doc.setFont('helvetica','normal');doc.setFontSize(fs);doc.text(T.shops?'All allocated shops have been visited this month.':'No shops are allocated to this sales executive.',L+2,y+5);y+=9}
+ doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(90);need(8);
+ doc.text('District = the district recorded on the customer (city when no district is recorded). Visits are counted from the trip sheets up to the trip end date.',L,Math.min(y+3,BOT+6));doc.setTextColor(0);
+};
+
+/* ---------- Complaints Log PDF (report format of the Monthly Visit Report) ---------- */
+NX.complaintsPdf=function(){
+ const C=window.__cl;if(!C||!C.loaded()){toast('Complaints are still loading.');return}
+ if(!window.jspdf?.jsPDF){toast('PDF library did not load. Check your internet connection and refresh the portal.');return}
+ const sp=baseRole()==='salesperson',f=sp?C.SF:C.F,o=C.opts(),zone=sp?myPerson()?.zone:null;
+ const base=C.all().filter(c=>!zone||C.zone(c)===zone),list=C.sort(C.filter(base,f)),S=C.stats(list),tgt=o.closeTargetDays;
+ const per=C.period(f),scope=[zone||(f.zone&&f.zone!=='all'?f.zone:'All zones'),f.brand&&f.brand!=='all'?f.brand:'',f.status&&f.status!=='all'?f.status:''].filter(Boolean).join(' · ');
+ const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+ const NAVY=[38,51,138],SOFT=[201,205,234],RED=[216,54,60],AMB=[180,110,20],GRN=[29,107,58],INK=[29,35,51],MUTED=[107,113,134],LINE=[227,230,239],BG=[243,244,250];
+ const PW=210,ML=11,MR=11,CW=PW-ML-MR,PH=297,BOTTOM=282,half=(CW-6)/2;
+ const font=(w,s)=>{doc.setFont('helvetica',w||'normal');doc.setFontSize(s||9);doc.setCharSpace(0)},color=c=>doc.setTextColor(...c),fill=c=>doc.setFillColor(...c),draw=c=>doc.setDrawColor(...c);
+ const generated=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+ let logo=null;try{const l=$('loginLogo');if(l?.src?.startsWith('data:image/')){logo=l.src;if(l.naturalWidth){const cv=document.createElement('canvas');cv.width=cv.height=160;cv.getContext('2d').drawImage(l,0,0,160,160);logo=cv.toDataURL('image/png')}}}catch(e){}
+ const header=()=>{if(logo){try{doc.addImage(logo,'PNG',ML,8,13,13,'nxLogo','FAST')}catch(e){}}
+  font('bold',14);color(NAVY);doc.text('NACHIAS',ML+16,14.2,{charSpace:0.9});font('normal',7.5);color(MUTED);doc.text('Sales Operations',ML+16,18.6);
+  font('bold',8.5);color(INK);doc.text('Customer Complaints Report · '+per,PW-MR,11.5,{align:'right'});font('normal',7.5);color(MUTED);doc.text(scope,PW-MR,15.5,{align:'right'});doc.text('Generated '+generated,PW-MR,19.3,{align:'right'});
+  draw(NAVY);doc.setLineWidth(0.7);doc.line(ML,24,PW-MR,24);return 30};
+ const footer=t=>{draw(LINE);doc.setLineWidth(0.2);doc.line(ML,PH-11,PW-MR,PH-11);font('normal',7);color(MUTED);doc.text('Nachias Sales CRM · Customer Complaints Report · '+per,ML,PH-7);doc.text(t,PW-MR,PH-7,{align:'right'})};
+ const h2=(t,y)=>{font('bold',11.5);color(NAVY);doc.text(t,ML,y);return y+5};
+ const h3=(t,x,y)=>{font('bold',8);color(INK);doc.text(t.toUpperCase(),x,y,{charSpace:0.25});return y+3};
+ const box=(x,y,w,h)=>{draw(LINE);doc.setLineWidth(0.25);doc.roundedRect(x,y,w,h,2,2,'S')};
+ const kpi=(x,y,w,h,l,v,n,tone)=>{box(x,y,w,h);fill(tone||NAVY);doc.rect(x+0.6,y,w-1.2,0.9,'F');font('bold',6.6);color(MUTED);doc.text(l.toUpperCase(),x+3,y+5.2,{charSpace:0.2});
+  font('bold',15);color(INK);doc.text(String(v),x+3,y+12.6);font('normal',6.8);color(MUTED);doc.text(doc.splitTextToSize(String(n||''),w-5)[0]||'',x+3,y+h-2.6)};
+ const rich=(text,x,y,w,size,lh)=>{const words=[],parts=String(text).split('**');parts.forEach((pp,i)=>pp.split(/\s+/).forEach((t,j)=>{if(t)words.push({t,b:i%2===1,sp:j>0||/^\s/.test(pp)||(i>0&&/\s$/.test(parts[i-1]))})}));
+  const wid=(t,b)=>{font(b?'bold':'normal',size);return doc.getTextWidth(t)};let line=[],lw=0;
+  const flush=()=>{let cx=x;line.forEach(r=>{font(r.b?'bold':'normal',size);color(INK);doc.text(r.t,cx,y);cx+=doc.getTextWidth(r.t)});line=[];lw=0};
+  words.forEach(wd=>{const lead=line.length&&wd.sp?' ':'',add=wid(lead+wd.t,wd.b);if(lw+add>w&&line.length){flush();y+=lh}const pre=line.length?lead:'',last=line[line.length-1];
+   if(last&&last.b===wd.b)last.t+=pre+wd.t;else line.push({t:pre+wd.t,b:wd.b});lw+=wid(pre+wd.t,wd.b)});if(line.length)flush();return y+lh};
+ const bullets=(items,x,y,w)=>{items.forEach(t=>{fill(INK);doc.circle(x+1,y-1.1,0.55,'F');y=rich(t,x+4,y,w-4,8.6,4.1)+1.1});return y};
+ const tblStyle={theme:'plain',styles:{font:'helvetica',fontSize:7.6,cellPadding:{top:1.6,bottom:1.6,left:1.8,right:1.8},textColor:INK,lineColor:LINE,lineWidth:{bottom:0.2},valign:'middle'},
+  headStyles:{fillColor:BG,textColor:NAVY,fontStyle:'bold',fontSize:6.8,lineWidth:{bottom:0.4},lineColor:SOFT},margin:{left:ML,right:MR,top:30,bottom:16}};
+ const pct=(a,b)=>b?Math.round(100*a/b):0;
+ // findings
+ const top=(key,order)=>{const g=C.group(list,key,order).map(([k,l])=>[k,l.length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);return g[0]||null};
+ const F=[];
+ if(!list.length)F.push('**No complaints** were logged for these filters.');
+ else{
+  F.push(`**${S.total} complaint${S.total===1?'':'s'}** logged; **${S.closed} closed (${pct(S.closed,S.total)}%)**, ${S.prog} in progress and **${S.open} open** with no action yet.`);
+  if(f.period==='month'){const prev=C.filter(base,{...f,month:C.shift(f.month,-1)}).length;F.push(`Compared with ${C.mon(C.shift(f.month,-1))}: **${prev}** complaint${prev===1?'':'s'} (${S.total>prev?'up '+(S.total-prev):S.total<prev?'down '+(prev-S.total):'no change'}).`)}
+  F.push(S.avg==null?`No complaint was closed in this period (target: close within **${tgt} days**).`:`Average time to close: **${S.avg.toFixed(1)} days** against a target of ${tgt} days.`);
+  if(S.overdue)F.push(`**${S.overdue} complaint${S.overdue===1?' is':'s are'} overdue**: not closed after ${tgt} days.`);
+  const ft=top(c=>c.faultType,o.faultTypes);if(ft)F.push(`Most common fault type: **${ft[0]}** (${ft[1]}, ${pct(ft[1],S.total)}% of complaints).`);
+  const fs=top(c=>c.faultStage,o.faultStages);if(fs)F.push(`Most faults arise at the **${fs[0]}** stage (${fs[1]}).`);
+  const br=top(c=>c.brand,o.brands);if(br)F.push(`Brand with the most complaints: **${br[0]}** (${br[1]}).`);
+  if(!zone){const zz=top(C.zone,C.zones());if(zz)F.push(`Zone with the most complaints: **${zz[0]}** (${zz[1]}).`)}
+  const op=list.filter(c=>C.status(c)!=='Closed').sort((a,b)=>C.days(b)-C.days(a))[0];if(op)F.push(`Oldest open complaint in this report: **${C.no(op)}** · ${C.place(op)||'—'} · **${C.days(op)} days** open.`);
+ }
+ // page 1
+ let y=header();font('bold',19);color(NAVY);doc.text('Customer Complaints Report',ML,y+5);font('normal',9);color(MUTED);doc.text(`Complaints, actions and time to close · ${scope} · ${per}`,ML,y+10.5);y+=15;
+ const kw=(CW-6)/3,kh=20;
+ [['Total complaints',S.total,per],['Open',S.open,'No action yet',S.open?RED:null],['In progress',S.prog,'Action taken, not resolved',S.prog?AMB:null],
+  ['Closed',S.closed,S.total?pct(S.closed,S.total)+'% of complaints':'—',GRN],['Avg days to close',S.avg==null?'—':S.avg.toFixed(1),`Target: within ${tgt} days`],['Overdue',S.overdue,`Not closed after ${tgt} days`,S.overdue?RED:null]]
+  .forEach((k,i)=>kpi(ML+(i%3)*(kw+3),y+Math.floor(i/3)*(kh+3),kw,kh,k[0],k[1],k[2],k[3]));
+ y+=2*(kh+3)+6;y=h2('Key findings',y);let by=y;y=bullets(F,ML+4,y+4.5,CW-8);box(ML,by,CW,y-by+1);y+=8;
+ const grp=(key,order)=>C.group(list,key,order).map(([k,l])=>{const s=C.stats(l);return [k,s.total,s.open,s.prog,s.closed,s.avg==null?'-':s.avg.toFixed(1),s.overdue]}).filter(r=>r[1]>0);
+ const sumTable=(title,rows,x,w,yy)=>{h3(title,x,yy);doc.autoTable({...tblStyle,startY:yy+2,margin:{...tblStyle.margin,left:x,right:PW-x-w},tableWidth:w,head:[['',...['Total','Open','In prog.','Closed','Avg days','Overdue']]],
+  body:rows.length?rows:[['None',0,0,0,0,'-',0]],columnStyles:{0:{fontStyle:'bold'},1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'}},
+  didParseCell:d=>{if(d.section==='head'&&d.column.index>0)d.cell.styles.halign='right';if(d.section==='body'&&d.column.index===6&&Number(d.cell.raw)>0)d.cell.styles.textColor=RED}});return doc.lastAutoTable.finalY};
+ if(y>BOTTOM-50){footer('Summary');doc.addPage();y=header()}
+ if(!zone){y=sumTable('By zone',grp(C.zone,C.zones()),ML,CW,y)+7}
+ if(y>BOTTOM-45){footer('Summary');doc.addPage();y=header()}
+ let a=sumTable('By fault type',grp(c=>c.faultType,o.faultTypes),ML,half,y),b=sumTable('By fault stage',grp(c=>c.faultStage,o.faultStages),ML+half+6,half,y);y=Math.max(a,b)+7;
+ if(y>BOTTOM-45){footer('Summary');doc.addPage();y=header()}
+ const endM=f.period==='month'?f.month:todayISO().slice(0,7),trend=[];for(let i=5;i>=0;i--){const m=C.shift(endM,-i),l=C.filter(base,f,true).filter(c=>(c.date||'').startsWith(m)),s=C.stats(l);trend.push([C.mon(m),s.total,s.open,s.prog,s.closed,s.avg==null?'-':s.avg.toFixed(1),s.overdue])}
+ a=sumTable('By brand',grp(c=>c.brand,o.brands),ML,half,y);b=sumTable('Monthly trend (last 6 months)',trend,ML+half+6,half,y);y=Math.max(a,b);
+ footer('Summary');
+ // register
+ doc.addPage();y=header();y=h2(`Complaint register · ${list.length} complaint${list.length===1?'':'s'}`,y+1);
+ doc.autoTable({...tblStyle,startY:y,styles:{...tblStyle.styles,fontSize:6.8,cellPadding:{top:1.3,bottom:1.3,left:1.3,right:1.3},overflow:'linebreak',valign:'top'},
+  head:[['No.','Date','Customer & place','Zone','Brand','Fault type / stage','Description','Action taken','Status','Days']],
+  body:list.map(c=>[C.no(c),c.date?fmtDate(c.date):'',C.place(c)||'—',C.zone(c)||'—',c.brand||'—',[c.faultType,c.faultStage].filter(Boolean).join(' / ')||'—',c.description||'—',c.actionTaken||'—',C.status(c)+(c.resolvedDate?'\n'+fmtDate(c.resolvedDate):''),String(C.days(c))]),
+  columnStyles:{0:{cellWidth:14,fontStyle:'bold'},1:{cellWidth:15},2:{cellWidth:27},3:{cellWidth:12},4:{cellWidth:14},5:{cellWidth:22},6:{cellWidth:'auto'},7:{cellWidth:'auto'},8:{cellWidth:17},9:{cellWidth:9,halign:'right'}},
+  didParseCell:d=>{if(d.section==='head'&&d.column.index===9)d.cell.styles.halign='right';if(d.section==='body'&&d.column.index===8){const s=String(d.cell.raw).split('\n')[0];d.cell.styles.textColor=s==='Closed'?GRN:s==='Open'?RED:AMB;d.cell.styles.fontStyle='bold'}},
+  didDrawPage:()=>{header();footer('Complaint register')}});
+ if(!list.length){font('normal',9);color(MUTED);doc.text('No complaints for these filters.',ML,y+8);footer('Complaint register')}
+ const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);font('normal',7);color(MUTED);doc.text(`Page ${i} of ${n}`,PW/2,PH-7,{align:'center'})}
+ const tag=f.period==='month'?f.month:f.period==='custom'?(f.from||'start')+'_to_'+(f.to||'today'):'All';
+ const out={doc,blob:doc.output('blob'),filename:`NACHIAS_Complaints_Report_${tag}_${(zone||f.zone&&f.zone!=='all'&&f.zone||'All_Zones').replace(/\s+/g,'_')}.pdf`};
+ if(typeof triggerPdfDownload==='function')triggerPdfDownload(out);else doc.save(out.filename);toast('Complaints report PDF downloaded.');return out;
+};
+/* Download PDF button on the Complaints log pages */
+function addPdfBtn(){const pg=$('page');if(!pg||pg.querySelector('[data-clpdf]'))return;
+ const btn=`<button class="btn outline" type="button" data-clpdf>${I('download')} Download PDF report</button>`;
+ const ex=pg.querySelector('[data-cl="export"]');if(ex){ex.insertAdjacentHTML('beforebegin',btn);return}
+ const h=pg.querySelector('.heading');if(!h)return;let a=h.querySelector('.actions');if(!a){h.insertAdjacentHTML('beforeend','<div class="actions"></div>');a=h.querySelector('.actions')}a.insertAdjacentHTML('beforeend',btn)}
+NX.afterLegacy.complaints=addPdfBtn;NX.afterLegacy.mycomplaints=addPdfBtn;
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-clpdf]')){try{NX.complaintsPdf()}catch(err){console.error(err);toast('The PDF could not be created.')}}});
 })();
 
 })();
