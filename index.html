@@ -3121,7 +3121,10 @@ const HUBDEF={
  management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
  salesperson:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash','mydashboard']},{id:'cust',l:'My customers',i:'store',keys:['mycustomers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['mycomplaints']},{id:'trip',l:'Daily trip sheet',i:'route',keys:['dailytrip']},{id:'visits',l:'Visit register',i:'history',keys:['mytrips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['salescalendar','nx:reportcal']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['reminders']},{id:'tp',l:'Travel plan',i:'pin',keys:['travelplan']},{id:'att',l:'Attendance',i:'usercheck',keys:['mark']},{id:'exp',l:'Expense claims',i:'receipt',keys:['expenses']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}]
 };
-function roleHubs(r){return HUBDEF[r||baseRole()]||HUBDEF.ops}
+/* no dashboard for sales executives and zone managers */
+function noDash(){try{if(baseRole()==='salesperson')return true;const id=NX.roleId&&NX.roleId();if(id==='manager')return true;const ro=(cfg().roles||[]).find(x=>x.id===id);return !!(ro&&/zone\s*manager/i.test(ro.name||''))}catch(e){return false}}
+NX.noDash=noDash;
+function roleHubs(r){const h=HUBDEF[r||baseRole()]||HUBDEF.ops;return !r&&noDash()?h.filter(x=>x.id!=='dash'):h}
 const ADMIN_TABS=[['users','Users & access','admin.users','users'],['roles','Roles & permissions','admin.roles','shield'],['org','Organisation masters','admin.org','sitemap'],['categories','Categories & dropdowns','admin.categories','tag'],['fields','Custom fields','admin.fields','sliders'],['nav','Menu configuration','admin.nav','list'],['settings','System settings','admin.settings','settings'],['audit','Audit logs','admin.audit','history']];
 const NAV=[
  {k:'nx:dash',l:'Monthly visit dashboard',i:'grid',b:ALLB,m:'dashboard'},
@@ -3220,13 +3223,14 @@ function pageMeta(){
  const T={myaccount:['My account',null],accounts:['Users & access','Administration'],attrequests:['Attendance requests','People & HR'],dashboard:['Operations dashboard','Overview'],reports:['Monthly reports','Insights & data'],salesreports:['Monthly reports','Insights & data'],visitreport:['Monthly visit report','Insights & data']};
  const t=T[currentPage];return t?{title:t[0],sec:t[1],m:LEGACY_MOD[currentPage]}:{title:$('topTitle')?.textContent||'',sec:null};
 }
-function homeKey(){return (can('dashboard')||baseRole()==='salesperson')?'nx:dash':(navItems()[0]?.tabs[0]?.k||'myaccount')}
+function homeKey(){return (!noDash()&&can('dashboard'))?'nx:dash':(navItems()[0]?.tabs[0]?.k||'myaccount')}
 NX.homeKey=homeKey;
 const REDIRECT={dashboard:'nx:dash','nx:home':'nx:dash',accounts:'nx:admin/users',reports:'nx:rep/visit',salesreports:'nx:rep/visit',visitreport:'nx:rep/visit','nx:reports':'nx:rep/visit','nx:rep':'nx:rep/visit','nx:rep/perf':'nx:rep/visit','nx:rep/sku':'nx:rep/visit','nx:rep/prod':'nx:rep/visit','nx:claims':'nx:rep/expense','nx:approvals':'nx:dash','nx:data':'nx:dash','nx:notifications':'nx:dash','nx:docs':'nx:dash','nx:support':'nx:help'};
 window.renderPage=function(){
  if(!currentUser)return;cfg();
  if(REDIRECT[currentPage])currentPage=REDIRECT[currentPage];
  if(currentPage==='nx:home'&&baseRole()==='salesperson')currentPage='mydashboard';
+ if(noDash()&&['nx:dash','mydashboard','dashboard','nx:home'].includes(currentPage))currentPage=homeKey();
  if((currentPage==='management'||currentPage==='mgmtzone:Zone 0'||/^mgmtzone:zone\s*0\b/i.test(currentPage))&&zoneList().length)currentPage='mgmtzone:'+zoneList()[0];
  if(currentPage==='nx:admin')currentPage='nx:admin/'+(ADMIN_TABS.find(t=>can(t[2]))?.[0]||'users');
  const meta=pageMeta();const changed=lastRendered!==currentPage;
