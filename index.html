@@ -890,6 +890,35 @@ tr.imp-bad td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .scx-when{font-size:11px;font-weight:700;color:var(--muted);margin-top:1px}
 .scx-table tr.scx-soon .scx-when{color:#b91c1c}
 .scx-table td:nth-child(4){white-space:normal;min-width:160px}
+/* in-row editing */
+.scx-in{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:var(--card,#fff);color:inherit;max-width:100%}
+.scx-in:focus{outline:2px solid #93b4ff;outline-offset:0;border-color:#3b6cf6}
+select.scx-yn{font-weight:700;padding:3px 4px;min-width:66px}
+select.scx-yn.y-visit{color:#1d4ed8;background-color:#e8efff;border-color:#bcd0ff}
+select.scx-yn.y-expo{color:#c2410c;background-color:#fff1e6;border-color:#fdd0ae}
+select.scx-yn.y-poster{color:#15803d;background-color:#e7f7ec;border-color:#b5e3c3}
+select.scx-yn.n{color:var(--muted)}
+select.scx-yn.rev{color:#92400e;background-color:#fef3c7;border-color:#fcd98a}
+.scx-editrow td{background:#f4f7ff!important;vertical-align:middle}
+.scx-editrow input[data-scxf="event"]{min-width:150px;width:100%}
+.scx-editrow input[type=date]{width:132px}
+[data-theme="dark"] .scx-editrow td{background:rgba(59,108,246,.12)!important}
+[data-theme="dark"] select.scx-yn.y-visit,[data-theme="dark"] select.scx-yn.y-expo,[data-theme="dark"] select.scx-yn.y-poster,[data-theme="dark"] select.scx-yn.rev{background:transparent}
+select.scx-in{-webkit-appearance:none;appearance:none;padding:4px 20px 4px 7px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;background-size:9px 6px;width:auto;min-width:0}
+select.scx-yn{min-width:0;padding-left:8px}
+select.scx-yn.y-visit{background-color:#e8efff}select.scx-yn.y-expo{background-color:#fff1e6}select.scx-yn.y-poster{background-color:#e7f7ec}select.scx-yn.rev{background-color:#fef3c7}
+.scx-editrow input[type=date]{width:128px;padding:3px 4px}
+.scx-editrow input[data-scxf="event"]{min-width:130px}
+[data-theme="dark"] select.scx-in{background-color:transparent}
+.scx-table th,.scx-table td{padding-left:8px;padding-right:8px}
+.scx-acts{display:flex;gap:4px;align-items:center}
+.scx-editrow .scx-acts{flex-direction:column;align-items:stretch}
+.scx-editrow input[type=date]{width:118px}
+.scx-editrow input[data-scxf="event"]{min-width:110px}
+.scx-editrow td:nth-child(3){font-size:11px}
+.scx-table th{white-space:normal;line-height:1.3;vertical-align:bottom}
+.scx-editrow td{padding-left:5px!important;padding-right:5px!important}.scx-editrow input[data-scxf="event"]{min-width:96px}
+.scx-editrow select[data-scxf="type"],.scx-editrow select[data-scxf="zone"]{max-width:104px}
 
 </style>
 </head>
@@ -5301,15 +5330,36 @@ const yn=(k,e)=>{const on=e[k];if(isRem(e)&&!e.reviewed&&on==null)return '<span 
  return on?`<span class="scx-yes" style="color:${ACT[k][1]};background:${ACT[k][2]}">Yes</span>`:'<span class="muted">No</span>'};
 const prio=p=>p?`<span class="pill ${p==='High'?'red':p==='Medium'?'orange':'blue'}">${E(p)}</span>`:'<span class="muted">—</span>';
 const nameCell=e=>isRem(e)?`<b>${E(e.event)}</b><div class="scx-tag ${e.reviewed?'done':''}">${e.reviewed?'45-day reminder · reviewed':'45-day reminder · review needed'}</div>`:`<b>${E(e.event)}</b>`;
+const opt=(v,l,cur)=>`<option value="${E(v)}" ${String(cur)===String(v)?'selected':''}>${E(l)}</option>`;
+const ynv=v=>v==null?'':v?'Yes':'No';
+/* in-row Yes/No select: saves on change */
+const ynSel=(k,e)=>{const v=ynv(e[k]);return `<select class="scx-in scx-yn ${v==='Yes'?'y-'+k:v==='No'?'n':'rev'}" data-scxset="${E(e.id)}|${k}" aria-label="${ACT[k][0]}">${v===''?opt('','Review',''):''}${opt('Yes','Yes',v)}${opt('No','No',v)}</select>`};
+const prSel=e=>`<select class="scx-in" data-scxset="${E(e.id)}|priority" aria-label="Priority">${opt('','—',e.priority||'')}${PRIOS.map(p=>opt(p,p,e.priority||'')).join('')}</select>`;
+const edState=()=>NX.state.scEdit||null;   // {id} or {id:'new',date}
+/* full edit row (event fields) used for Edit and Add */
+function editRowHtml(e,n){
+ const v=e||{date:edState()?.date||todayISO(),event:'',type:'Festival',zone:ALLZ,visit:false,expo:false,poster:false,priority:'Medium'},id=e?e.id:'new';
+ const s=(k,opts,cur)=>`<select class="scx-in" data-scxf="${k}">${opts.map(o=>opt(o,o,cur)).join('')}</select>`;
+ const y=k=>`<select class="scx-in" data-scxf="${k}">${opt('Yes','Yes',ynv(v[k]))}${opt('No','No',ynv(v[k]))}</select>`;
+ return `<tr class="scx-editrow" data-scxrow="${E(id)}"><td>${n}</td><td><input type="date" class="scx-in" data-scxf="date" value="${E(v.date)}"></td><td class="muted small">${v.date?dayN(v.date):''}</td>
+  <td><input class="scx-in" data-scxf="event" value="${E(v.event)}" placeholder="Event name"></td><td>${s('type',TYPES,v.type||'Festival')}</td><td>${s('zone',zones(),zoneOf(v))}</td>
+  <td>${y('visit')}</td><td>${y('expo')}</td><td>${y('poster')}</td><td>${s('priority',PRIOS,v.priority||'Medium')}</td>
+  <td><div class="scx-acts"><button class="btn primary sm" data-scxsave="${E(id)}">Save</button><button class="btn ghost sm" data-scxcancel>Cancel</button></div></td></tr>`;
+}
 
 /* shared table (layout of the reference sheet) */
 function evTable(rows,o={}){
- if(!rows.length)return `<div class="empty">${o.empty||'No events.'}</div>`;
- const act=canDo('edit')||canDo('delete');
+ const ed=canDo('edit'),del=canDo('delete'),act=ed||del,es=edState();
+ const adding=es&&es.id==='new'&&canDo('add');
+ if(!rows.length&&!adding)return `<div class="empty">${o.empty||'No events.'}</div>`;
  return `<div class="table-wrap"><table class="scx-table"><thead><tr><th>S.No</th><th>Date</th><th>Day</th><th>Event</th><th>Event Type</th><th>Zone</th><th>Visit</th><th>Expo</th><th>Poster - External</th><th>Priority</th>${act?'<th></th>':''}</tr></thead><tbody>
- ${rows.map((e,i)=>{const d=daysTo(e.date),soon=o.when&&d>=0&&d<=15&&!isRem(e),due=o.when&&isRem(e)&&!e.reviewed&&d<=0;
-    const btn=act?`<td style="white-space:nowrap">${canDo('edit')?`<button class="btn ${isRem(e)&&!e.reviewed?'primary':'outline'} sm" data-scxedit="${E(e.id)}">${isRem(e)&&!e.reviewed?'Review':'Edit'}</button> `:''}${canDo('delete')?`<button class="btn danger sm icon-btn" data-scxdel="${E(e.id)}" title="Delete" aria-label="Delete">${I('trash')}</button>`:''}</td>`:'';
-  return `<tr class="${soon?'scx-soon':''} ${due?'scx-due':''} ${isRem(e)?'scx-remrow':''}"><td>${i+1}</td><td style="white-space:nowrap">${dfmt(e.date)}${o.when?`<div class="scx-when">${d===0?'Today':d===1?'Tomorrow':d<0?`${-d} days ago`:`in ${d} days`}</div>`:''}</td><td>${dayN(e.date)}</td><td>${nameCell(e)}</td><td>${E(e.type||'Other')}</td><td>${E(zoneOf(e))}</td><td>${yn('visit',e)}</td><td>${yn('expo',e)}</td><td>${yn('poster',e)}</td><td>${prio(e.priority)}</td>${btn}</tr>`}).join('')}</tbody></table></div>`;
+ ${adding?editRowHtml(null,'New'):''}
+ ${rows.map((e,i)=>{
+  if(es&&es.id===e.id&&!isRem(e)&&ed)return editRowHtml(e,i+1);
+  const d=daysTo(e.date),soon=o.when&&d>=0&&d<=15&&!isRem(e),due=o.when&&isRem(e)&&!e.reviewed&&d<=0;
+  const btn=act?`<td><div class="scx-acts">${ed&&!isRem(e)?`<button class="btn outline sm icon-btn" data-scxedit="${E(e.id)}" title="Edit" aria-label="Edit">${I('edit')}</button> `:''}${del?`<button class="btn danger sm icon-btn" data-scxdel="${E(e.id)}" title="Delete" aria-label="Delete">${I('trash')}</button>`:''}</div></td>`:'';
+  return `<tr class="${soon?'scx-soon':''} ${due?'scx-due':''} ${isRem(e)?'scx-remrow':''}"><td>${i+1}</td><td style="white-space:nowrap">${dfmt(e.date)}${o.when?`<div class="scx-when">${d===0?'Today':d===1?'Tomorrow':d<0?`${-d} days ago`:`in ${d} days`}</div>`:''}</td><td>${dayN(e.date)}</td><td>${nameCell(e)}</td><td>${E(e.type||'Other')}</td><td>${E(zoneOf(e))}</td>
+   ${ed?`<td>${ynSel('visit',e)}</td><td>${ynSel('expo',e)}</td><td>${ynSel('poster',e)}</td><td>${prSel(e)}</td>`:`<td>${yn('visit',e)}</td><td>${yn('expo',e)}</td><td>${yn('poster',e)}</td><td>${prio(e.priority)}</td>`}${btn}</tr>`}).join('')}</tbody></table></div>`;
 }
 
 /* ---------- Page 1: Sales reminders (with filters) ---------- */
@@ -5372,38 +5422,35 @@ NX.override.salescalendar=function(){
  return `${NX.pageHead('Sales calendar','Festivals, muhurtham and special days with the preparation needed: Visit, Expo and Poster. A 45-day reminder row is added for every event.',btns)}${bar}${grid}${tbl}`;
 };
 
-/* ---------- add / edit / review / delete (shared by both pages) ---------- */
-const YN=['Yes','No'];
-const ynv=v=>v==null?'':v?'Yes':'No';
-function refresh(date){if(currentPage==='salescalendar'&&date){const s=st();s.month=date.slice(0,7);s.sel=date}renderPage()}
-function eventForm(e,date){
- const isNew=!e;const v=e?{...e,zone:zoneOf(e),visit:ynv(e.visit),expo:ynv(e.expo),poster:ynv(e.poster)}:{date:date||todayISO(),type:'Festival',zone:ALLZ,visit:'No',expo:'No',poster:'No',priority:'Medium'};
- NX.form({title:isNew?'Add event':'Edit event',values:v,
-  sections:[{title:'Event',fields:[{k:'date',l:'Event date',type:'date',req:true,help:`A reminder row is created ${REM_DAYS} days before this date.`},{k:'event',l:'Event',req:true,ph:'e.g. Pongal'},{k:'type',l:'Event type',type:'select',req:true,opts:TYPES},{k:'zone',l:'Zone',type:'select',req:true,opts:zones()}]},
-   {title:'Preparation',cols:3,fields:[{k:'visit',l:'Visit',type:'select',req:true,opts:YN},{k:'expo',l:'Expo',type:'select',req:true,opts:YN,help:'Expo = Yes also needs a poster.'},{k:'poster',l:'Poster - External',type:'select',req:true,opts:YN},{k:'priority',l:'Priority',type:'select',opts:PRIOS}]}],
-  saveLabel:isNew?'Add event':'Save changes',
-  onSubmit:x=>{const expo=x.expo==='Yes';const rec={date:x.date,event:String(x.event).trim(),type:x.type,zone:x.zone,visit:x.visit==='Yes',expo,poster:x.poster==='Yes'||expo,priority:x.priority||''};
-   if(isNew){rec.id='SC'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);list().push(rec)}
-   else{if(e.date!==rec.date)delete e.remDismissed;Object.assign(e,rec);const r=remOf(e);if(r&&r.reviewed){r.visit=rec.visit;r.expo=rec.expo;r.poster=rec.poster;r.priority=rec.priority}}
-   syncRem();save();toast(isNew?`Event added. Reminder row created for ${dfmt(isoAdd(rec.date,-REM_DAYS))}.`:'Event updated.','ok');refresh(rec.date)}});
+/* ---------- add / edit / review / delete in the row itself (shared by both pages) ---------- */
+function refresh(date){if(currentPage==='salescalendar'&&date){const s=st();s.month=date.slice(0,7);s.sel=null}renderPage()}
+/* one field changed in the row: Visit / Expo / Poster / Priority */
+function setField(id,k,val){
+ const e=list().find(x=>x.id===id);if(!e||!canDo('edit'))return;
+ if(k==='priority')e.priority=val;else{e[k]=val===''?null:val==='Yes';if(k==='expo'&&e.expo)e.poster=true}   // Expo needs a poster
+ if(isRem(e)){if(['visit','expo','poster'].every(x=>e[x]!=null)&&!e.reviewed){e.reviewed=true;e.reviewedBy=userLabel();e.reviewedAt=nowISO()}
+  const p=parentOf(e);if(p&&e.reviewed){p.visit=e.visit;p.expo=e.expo;p.poster=e.poster;if(e.priority)p.priority=e.priority}}
+ else{const r=remOf(e);if(r&&r.reviewed){r.visit=e.visit;r.expo=e.expo;r.poster=e.poster;r.priority=e.priority}}
+ save();if(k==='expo'&&val==='Yes')toast('Expo needs a poster: Poster set to Yes.','ok');else if(isRem(e)&&e.reviewed&&k!=='priority')toast('Saved. The event is updated in the Sales calendar.','ok');renderPage();
 }
-function reviewForm(r){
- const p=parentOf(r);
- NX.form({title:`${r.reviewed?'Edit':'Review'} reminder: ${r.event}`,values:{visit:ynv(r.visit),expo:ynv(r.expo),poster:ynv(r.poster),priority:r.priority||p?.priority||'Medium'},
-  sections:[{title:`Event on ${p?dfmt(p.date)+' ('+dayN(p.date)+')':'—'} · ${zoneOf(r)}`,cols:3,fields:[{k:'visit',l:'Visit required?',type:'select',req:true,opts:YN},{k:'expo',l:'Expo required?',type:'select',req:true,opts:YN,help:'Expo = Yes also needs a poster.'},{k:'poster',l:'External poster required?',type:'select',req:true,opts:YN},{k:'priority',l:'Priority',type:'select',opts:PRIOS}]}],
-  saveLabel:'Save review',
-  onSubmit:x=>{const expo=x.expo==='Yes',val={visit:x.visit==='Yes',expo,poster:x.poster==='Yes'||expo,priority:x.priority||''};
-   Object.assign(r,val,{reviewed:true,reviewedBy:userLabel(),reviewedAt:nowISO()});if(p)Object.assign(p,val);  // decision applies to the event too
-   save();toast(expo&&x.poster!=='Yes'?'Review saved. Poster set to Yes because Expo is Yes.':'Review saved. The event is updated in the Sales calendar.','ok');refresh(r.date)}});
+function saveRow(id){
+ const tr=document.querySelector(`[data-scxrow="${CSS.escape(id)}"]`);if(!tr)return;const g=k=>tr.querySelector(`[data-scxf="${k}"]`)?.value||'';
+ const x={date:g('date'),event:g('event').trim(),type:g('type'),zone:g('zone'),visit:g('visit')==='Yes',expo:g('expo')==='Yes',poster:g('poster')==='Yes'||g('expo')==='Yes',priority:g('priority')};
+ if(!x.date||!x.event){toast('Enter the event date and name.','warn');(tr.querySelector(x.date?'[data-scxf="event"]':'[data-scxf="date"]'))?.focus();return}
+ if(id==='new'){if(!canDo('add'))return;x.id='SC'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);list().push(x)}
+ else{const e=list().find(z=>z.id===id);if(!e||!canDo('edit'))return;if(e.date!==x.date)delete e.remDismissed;Object.assign(e,x);const r=remOf(e);if(r&&r.reviewed){r.visit=x.visit;r.expo=x.expo;r.poster=x.poster;r.priority=x.priority}}
+ NX.state.scEdit=null;syncRem();save();toast(id==='new'?`Event added. Reminder row created for ${dfmt(isoAdd(x.date,-REM_DAYS))}.`:'Event updated.','ok');refresh(x.date);
 }
-function editRow(id){const e=list().find(x=>x.id===id);if(!e||!canDo('edit'))return;isRem(e)?reviewForm(e):eventForm(e)}
 function delRow(id){const e=list().find(x=>x.id===id);if(!e||!canDo('delete'))return;
  if(isRem(e)){NX.confirm('Delete reminder?',`The 45-day reminder “${e.event}” will be removed. The event itself stays and the reminder is not created again unless the event date changes.`,()=>{const p=parentOf(e);if(p)p.remDismissed=p.date;list().splice(list().indexOf(e),1);save();toast('Reminder deleted.','ok');renderPage()},'Delete');return}
  const r=remOf(e);NX.confirm('Delete event?',`“${e.event}” on ${dfmt(e.date)}${r?' and its 45-day reminder':''} will be removed. Other events are not affected.`,()=>{list().splice(list().indexOf(e),1);if(r)list().splice(list().indexOf(r),1);save();toast('Event deleted.','ok');renderPage()},'Delete')}
-NX.salesEventForm=eventForm;
 const onCal=()=>currentPage==='salescalendar'||currentPage==='nx:screm';
-document.addEventListener('change',ev=>{const el=ev.target;if(!onCal()||!el?.closest?.('form, .modal, [role=dialog]'))return;
- if(el.id==='ff_expo'&&el.value==='Yes'){const p=document.getElementById('ff_poster');if(p)p.value='Yes'}});
+document.addEventListener('change',ev=>{const el=ev.target;if(!onCal())return;
+ const s=el.closest?.('[data-scxset]');if(s){const[id,k]=s.dataset.scxset.split('|');setField(id,k,s.value);return}
+ if(el.matches?.('[data-scxf="expo"]')&&el.value==='Yes'){const p=el.closest('tr')?.querySelector('[data-scxf="poster"]');if(p)p.value='Yes'}
+ if(el.matches?.('[data-scxf="date"]')){const c=el.closest('tr')?.children[2];if(c)c.textContent=el.value?dayN(el.value):''}});
+document.addEventListener('keydown',ev=>{if(!onCal())return;const row=ev.target.closest?.('[data-scxrow]');if(!row)return;
+ if(ev.key==='Enter'){ev.preventDefault();saveRow(row.dataset.scxrow)}else if(ev.key==='Escape'){NX.state.scEdit=null;renderPage()}});
 
 /* ---------- import (adds new events, updates same date + event; never deletes) ---------- */
 const HEAD=['S.No','Date','Day','Event','Event Type','Zone','Visit','Expo','Poster - External','Priority'];
@@ -5455,11 +5502,13 @@ const SAMPLE=[{date:'2027-01-14',event:'Pongal',type:'Festival',zone:ALLZ,visit:
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{
- const b=ev.target.closest?.('[data-scxday],[data-scxm],[data-scxadd],[data-scxedit],[data-scxdel],[data-scximp],[data-scxtpl],[data-scxexp]');if(!b||!onCal())return;
+ const b=ev.target.closest?.('[data-scxday],[data-scxm],[data-scxadd],[data-scxedit],[data-scxdel],[data-scxsave],[data-scxcancel],[data-scximp],[data-scxtpl],[data-scxexp]');if(!b||!onCal())return;
  const s=st(),d=b.dataset;
- if(d.scxedit){editRow(d.scxedit);return}
+ if(d.scxedit){NX.state.scEdit={id:d.scxedit};renderPage();setTimeout(()=>document.querySelector('[data-scxrow] [data-scxf="event"]')?.focus(),30);return}
  if(d.scxdel){delRow(d.scxdel);return}
- if(d.scxadd!==undefined){if(canDo('add'))eventForm(null,d.scxadd);return}
+ if(d.scxsave){saveRow(d.scxsave);return}
+ if(d.scxcancel!==undefined){NX.state.scEdit=null;renderPage();return}
+ if(d.scxadd!==undefined){if(!canDo('add'))return;NX.state.scEdit={id:'new',date:d.scxadd||todayISO()};if(currentPage==='salescalendar'&&d.scxadd){const s2=st();s2.sel=d.scxadd}renderPage();setTimeout(()=>{const r=document.querySelector('[data-scxrow="new"]');r?.scrollIntoView({block:'center'});r?.querySelector('[data-scxf="event"]')?.focus()},30);return}
  if(currentPage!=='salescalendar')return;
  if(d.scxday!==undefined){s.sel=d.scxday&&d.scxday!==s.sel?d.scxday:null;renderPage()}
  else if(d.scxm!==undefined){const n=Number(d.scxm);if(!n){s.month=todayISO().slice(0,7);s.sel=todayISO()}else{const[y,m]=s.month.split('-').map(Number);const x=new Date(y,m-1+n,1);s.month=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`;s.sel=null}renderPage()}
