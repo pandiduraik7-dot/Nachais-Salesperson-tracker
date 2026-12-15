@@ -3119,11 +3119,11 @@ const REPS=['nx:rep/visit','nx:rep/expense','nx:rep/coverage'];
 const HUBDEF={
  ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['salescalendar','nx:reportcal']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
  management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
- salesperson:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash','mydashboard']},{id:'cust',l:'My customers',i:'store',keys:['mycustomers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['mycomplaints']},{id:'trip',l:'Daily trip sheet',i:'route',keys:['dailytrip']},{id:'visits',l:'Visit register',i:'history',keys:['mytrips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['salescalendar','nx:reportcal']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['reminders']},{id:'tp',l:'Travel plan',i:'pin',keys:['travelplan']},{id:'att',l:'Attendance',i:'usercheck',keys:['mark']},{id:'exp',l:'Expense claims',i:'receipt',keys:['expenses']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}]
+ salesperson:[{id:'cust',l:'My customers',i:'store',keys:['mycustomers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['mycomplaints']},{id:'trip',l:'Daily trip sheet',i:'route',keys:['dailytrip']},{id:'visits',l:'Visit register',i:'history',keys:['mytrips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['salescalendar','nx:reportcal']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['reminders']},{id:'tp',l:'Travel plan',i:'pin',keys:['travelplan']},{id:'att',l:'Attendance',i:'usercheck',keys:['mark']},{id:'exp',l:'Expense claims',i:'receipt',keys:['expenses']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}]
 };
 /* no dashboard for sales executives and zone managers */
 function noDash(){try{if(baseRole()==='salesperson')return true;const id=NX.roleId&&NX.roleId();if(id==='manager')return true;const ro=(cfg().roles||[]).find(x=>x.id===id);return !!(ro&&/zone\s*manager/i.test(ro.name||''))}catch(e){return false}}
-NX.noDash=noDash;
+NX.noDash=noDash;const DASH_KEYS=['nx:dash','mydashboard','dashboard','nx:home'];NX.DASH_KEYS=DASH_KEYS;
 function roleHubs(r){const h=HUBDEF[r||baseRole()]||HUBDEF.ops;return !r&&noDash()?h.filter(x=>x.id!=='dash'):h}
 const ADMIN_TABS=[['users','Users & access','admin.users','users'],['roles','Roles & permissions','admin.roles','shield'],['org','Organisation masters','admin.org','sitemap'],['categories','Categories & dropdowns','admin.categories','tag'],['fields','Custom fields','admin.fields','sliders'],['nav','Menu configuration','admin.nav','list'],['settings','System settings','admin.settings','settings'],['audit','Audit logs','admin.audit','history']];
 const NAV=[
@@ -3164,7 +3164,7 @@ NAV.forEach(it=>{Object.defineProperty(it,'s',{get(){const h=roleHubs().find(h=>
 NX.NAV=NAV;NX.ADMIN_TABS=ADMIN_TABS;Object.defineProperty(NX,'HUBS',{get:()=>roleHubs(),configurable:true});NX.HUBDEF=HUBDEF;NX.roleHubs=roleHubs;
 /* legacy page -> module, for access control and breadcrumbs */
 const LEGACY_MOD={dashboard:'dashboard',accounts:'admin.users',attrequests:'hr.attreq',reports:'reports',salesreports:'reports',visitreport:'reports',myaccount:null};
-function navCanSee(it){if(!it.b.includes(baseRole()))return false;if(!it.m)return true;if(baseRole()==='salesperson'&&SP_ALWAYS.includes(it.k))return true;if(it.m==='admin.*')return ADMIN_TABS.some(t=>can(t[2]));return can(it.m,'view')}
+function navCanSee(it){if(noDash()&&DASH_KEYS.includes(it.k))return false;if(!it.b.includes(baseRole()))return false;if(!it.m)return true;if(baseRole()==='salesperson'&&SP_ALWAYS.includes(it.k))return true;if(it.m==='admin.*')return ADMIN_TABS.some(t=>can(t[2]));return can(it.m,'view')}
 const hubLabel=h=>cfg().nav.labels?.['hub:'+baseRole()+':'+h.id]||h.l;
 /* tabs (sub-pages) of a hub that the current user can see */
 function hubTabs(hid){
@@ -3180,7 +3180,7 @@ function hubTabs(hid){
 function zoneList(){return managementZones().filter(z=>!/^zone\s*0\b/i.test(String(z)))}
 NX.zoneList=zoneList;
 /* a salesperson can always open their own dashboard pages */
-const SP_ALWAYS=['nx:dash','mydashboard','myaccount','nx:help'];
+const SP_ALWAYS=['myaccount','nx:help'];
 function hubOf(page){if(!page)return null;const H=roleHubs();if(page.startsWith('mgmtzone:'))page='management';if(page.startsWith('nx:admin'))page='nx:admin';return H.find(h=>h.keys.includes(page))?.id||null}
 function navItems(){return roleHubs().map(h=>({h,tabs:hubTabs(h.id)})).filter(x=>x.tabs.length)}
 NX.hubTabs=hubTabs;NX.hubOf=hubOf;
@@ -3230,7 +3230,7 @@ window.renderPage=function(){
  if(!currentUser)return;cfg();
  if(REDIRECT[currentPage])currentPage=REDIRECT[currentPage];
  if(currentPage==='nx:home'&&baseRole()==='salesperson')currentPage='mydashboard';
- if(noDash()&&['nx:dash','mydashboard','dashboard','nx:home'].includes(currentPage))currentPage=homeKey();
+ if(noDash()&&DASH_KEYS.includes(currentPage))currentPage=homeKey();
  if((currentPage==='management'||currentPage==='mgmtzone:Zone 0'||/^mgmtzone:zone\s*0\b/i.test(currentPage))&&zoneList().length)currentPage='mgmtzone:'+zoneList()[0];
  if(currentPage==='nx:admin')currentPage='nx:admin/'+(ADMIN_TABS.find(t=>can(t[2]))?.[0]||'users');
  const meta=pageMeta();const changed=lastRendered!==currentPage;
@@ -5013,7 +5013,7 @@ function zoneDetail(z,T){
  ${nv.length?`<details class="vd-nv" ${open?'open':''} data-vdnv><summary><b>Stores not visited · ${st(nv.length)}</b> <span class="muted small">grouped by town — use it as the next visit list</span></summary><div class="table-wrap vd-scroll"><table class="vd-table"><thead><tr><th style="width:56px">S.No</th><th>Town / city</th><th class="num" style="width:80px">Stores</th><th>Stores not visited</th></tr></thead><tbody>${nvT.map(([c,l],i)=>`<tr><td>${i+1}</td><td><b>${E(c)}</b></td><td class="num"><b>${l.length}</b></td><td class="vd-names">${l.map(E).join('<br>')}</td></tr>`).join('')}</tbody></table></div></details>`:''}`;
 }
 
-NX.pages.dash=function(){
+NX.pages.dash=function(){if(NX.noDash&&NX.noDash()){currentPage=NX.homeKey();setTimeout(()=>renderPage(),0);return ''}
  const s=VD(),D=compute(),{Z,T,TE,F,A}=D;
  const label=new Date(s.month+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
  const sp=isSP(),me=sp?myPerson():null;
