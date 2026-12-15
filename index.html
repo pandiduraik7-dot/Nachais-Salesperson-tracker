@@ -849,6 +849,27 @@ tr.imp-bad td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 .vd-table.score th,.vd-table.score td{padding-left:7px;padding-right:7px}
 .vd-table.score th{font-size:10.5px;letter-spacing:.2px}
 @media(max-width:520px){.vd-kl,.vd-kn{white-space:normal}.vd-kpi{padding:10px 12px}}
+/* ---- Sales calendar / reminders ---- */
+.scx-table th,.scx-table td{white-space:nowrap;padding-left:10px;padding-right:10px}
+.scx-table td:nth-child(4),.scx-table td:last-child{white-space:normal}
+.scx-table tr.scx-soon td{background:#fff4f4}
+.scx-table tr.scx-soon td:first-child{box-shadow:inset 3px 0 0 #dc2626}
+.scx-yes{display:inline-block;font-weight:700;font-size:12px;border-radius:6px;padding:2px 8px}
+.scx-prep{font-size:12px;border-left:3px solid;padding:1px 0 1px 7px;margin:2px 0;white-space:nowrap;min-width:110px}
+.scx-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.scx-k{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.scx-k span{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}
+.scx-k b{font-size:24px;line-height:1.1}
+.scx-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.scx-legend{display:flex;gap:16px;font-size:13px;font-weight:600}
+.scx-legend span{display:flex;align-items:center;gap:6px}
+.scx-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.scx-day{min-height:96px;cursor:pointer;overflow:hidden}
+.scx-chips{display:flex;flex-direction:column;gap:3px;margin-top:4px;max-height:92px;overflow:hidden}
+.scx-chip{font-size:11px;font-weight:650;line-height:1.3;color:var(--c);background:var(--b);border-left:3px solid var(--c);border-radius:4px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-theme="dark"] .scx-chip{background:transparent}
+[data-theme="dark"] .scx-table tr.scx-soon td{background:rgba(220,38,38,.12)}
+@media (max-width:760px){.scx-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.scx-day{min-height:64px}.scx-chip{font-size:9px;padding:1px 3px}}
 
 </style>
 </head>
@@ -2824,7 +2845,7 @@ window.toast=function(msg,type){
 const MODULES=[
  ['Overview',[['dashboard','Dashboards']]],
  ['Sales & CRM',[['sales.customers','Customer master'],['sales.visits','Visits & trip sheets'],['sales.followups','Follow-ups'],['sales.calendar','Sales calendar'],['crm.complaints','Complaints log']]],
- ['Field operations',[['ops.travel','Travel plans'],['ops.reportcal','Reporting calendar']]],
+ ['Field operations',[['ops.travel','Travel plans']]],
  ['People & HR',[['hr.team','Sales team'],['hr.attendance','Attendance'],['hr.attreq','Attendance regularization']]],
  ['Finance',[['fin.expenses','Expense claims']]],
  ['Updates',[['wf.notifications','Notifications']]],
@@ -3117,9 +3138,9 @@ function fuBadge(){const p=myPerson();if(!p)return 0;const t=todayISO(),a=isoAdd
 /* main menu per role: each item opens a page; items with several pages show them as tabs */
 const REPS=['nx:rep/visit','nx:rep/expense','nx:rep/coverage'];
 const HUBDEF={
- ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['salescalendar','nx:reportcal']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
+ ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['nx:screm','salescalendar']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
  management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
- salesperson:[{id:'cust',l:'My customers',i:'store',keys:['mycustomers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['mycomplaints']},{id:'trip',l:'Daily trip sheet',i:'route',keys:['dailytrip']},{id:'visits',l:'Visit register',i:'history',keys:['mytrips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['salescalendar','nx:reportcal']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['reminders']},{id:'tp',l:'Travel plan',i:'pin',keys:['travelplan']},{id:'att',l:'Attendance',i:'usercheck',keys:['mark']},{id:'exp',l:'Expense claims',i:'receipt',keys:['expenses']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}]
+ salesperson:[{id:'cust',l:'My customers',i:'store',keys:['mycustomers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['mycomplaints']},{id:'trip',l:'Daily trip sheet',i:'route',keys:['dailytrip']},{id:'visits',l:'Visit register',i:'history',keys:['mytrips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['nx:screm','salescalendar']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['reminders']},{id:'tp',l:'Travel plan',i:'pin',keys:['travelplan']},{id:'att',l:'Attendance',i:'usercheck',keys:['mark']},{id:'exp',l:'Expense claims',i:'receipt',keys:['expenses']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}]
 };
 /* no dashboard for sales executives and zone managers */
 function noDash(){try{if(baseRole()==='salesperson')return true;const id=NX.roleId&&NX.roleId();if(id==='manager')return true;const ro=(cfg().roles||[]).find(x=>x.id===id);return !!(ro&&/zone\s*manager/i.test(ro.name||''))}catch(e){return false}}
@@ -3143,7 +3164,7 @@ const NAV=[
  {k:'reminders',l:'Follow-up reminders',i:'clock',h:'sales',b:['salesperson'],m:'sales.followups',badge:()=>({n:fuBadge(),c:'warn'})},
  {k:'travelplans',l:'Travel plans',i:'pin',h:'sales',b:['ops','management'],m:'ops.travel'},
  {k:'travelplan',l:'Travel plan',i:'pin',h:'sales',b:['salesperson'],m:'ops.travel'},
- {k:'nx:reportcal',l:'Reporting calendar',i:'flag',h:'sales',b:['ops','salesperson'],m:'ops.reportcal',badge:()=>({n:NX.reportDueCount?NX.reportDueCount():0,c:'warn'})},
+ {k:'nx:screm',l:'Sales reminders',i:'flag',h:'sales',b:['ops','salesperson'],m:'sales.calendar'},
  {k:'team',l:'Sales team',i:'users',h:'team',b:['ops','management'],m:'hr.team'},
  {k:'attendance',l:'Attendance',i:'usercheck',h:'team',b:['ops','management'],m:'hr.attendance'},
  {k:'attrequests',l:'Attendance requests',i:'checkcircle',h:'team',b:['ops'],m:'hr.attreq',badge:()=>({n:(data?.attendanceRequests||[]).filter(r=>(r.status||'Pending')==='Pending').length,c:'warn'})},
@@ -3225,7 +3246,7 @@ function pageMeta(){
 }
 function homeKey(){return (!noDash()&&can('dashboard'))?'nx:dash':(navItems()[0]?.tabs[0]?.k||'myaccount')}
 NX.homeKey=homeKey;
-const REDIRECT={dashboard:'nx:dash','nx:home':'nx:dash',accounts:'nx:admin/users',reports:'nx:rep/visit',salesreports:'nx:rep/visit',visitreport:'nx:rep/visit','nx:reports':'nx:rep/visit','nx:rep':'nx:rep/visit','nx:rep/perf':'nx:rep/visit','nx:rep/sku':'nx:rep/visit','nx:rep/prod':'nx:rep/visit','nx:claims':'nx:rep/expense','nx:approvals':'nx:dash','nx:data':'nx:dash','nx:notifications':'nx:dash','nx:docs':'nx:dash','nx:support':'nx:help'};
+const REDIRECT={'nx:reportcal':'nx:screm',dashboard:'nx:dash','nx:home':'nx:dash',accounts:'nx:admin/users',reports:'nx:rep/visit',salesreports:'nx:rep/visit',visitreport:'nx:rep/visit','nx:reports':'nx:rep/visit','nx:rep':'nx:rep/visit','nx:rep/perf':'nx:rep/visit','nx:rep/sku':'nx:rep/visit','nx:rep/prod':'nx:rep/visit','nx:claims':'nx:rep/expense','nx:approvals':'nx:dash','nx:data':'nx:dash','nx:notifications':'nx:dash','nx:docs':'nx:dash','nx:support':'nx:help'};
 window.renderPage=function(){
  if(!currentUser)return;cfg();
  if(REDIRECT[currentPage])currentPage=REDIRECT[currentPage];
@@ -3974,7 +3995,7 @@ NX.pages.home=function(){
  NX.state.perfRows={dim,vs};
  /* pending activity list */
  const myAppr=can('hr.attreq')?pend.slice(0,5):[];
- const dueRep=NX.reportInstances?NX.reportInstances(isoAdd(t,-30),isoAdd(t,7)).filter(x=>x.status!=='Completed').slice(0,5):[];
+ const dueRep=[];
  const pendingList=`<div class="panel"><div class="panel-head"><h2>${I('inbox')} Pending activities</h2>${can('hr.attreq')?`<button class="btn ghost sm" data-nav="attrequests">Attendance requests ${I('chevr')}</button>`:''}</div><div class="panel-body">
   ${myAppr.length?myAppr.map(q=>`<div class="list-row" style="cursor:pointer" onclick="NX.openRecord('attreq','${E(q.id)}')"><span class="ni" style="color:var(--primary)">${I('usercheck')}</span><div class="grow"><b style="font-size:13px">Attendance regularization · ${E(personName(q.personId))}</b><div class="sub">${fmtDate(q.date)} · ${E(q.statusType||'')} · requested ${fmtDate(q.requestedAt)}</div></div>${statusPill('Pending')}</div>`).join(''):(can('hr.attreq')?`<div class="muted small" style="margin-bottom:8px">No attendance requests are waiting for review.</div>`:'')}
   ${dueRep.map(x=>`<div class="list-row" style="cursor:pointer" data-nav="nx:reportcal"><span style="color:var(--orange)">${I('flag')}</span><div class="grow"><b style="font-size:13px">${E(x.s.title)}</b><div class="sub">${E(x.label)} · due ${fmtDate(x.due)} · ${E(x.assignees.map(keyLabel).join(', '))}</div></div>${statusPill(x.status)}</div>`).join('')}
@@ -4864,62 +4885,7 @@ NX.afterLegacy.management=function(){
  <tr style="font-weight:700;background:var(--bg)"><td>Zone 0 · All zones</td>${cell(T.people)}${cell(T.cust)}<td></td>${cell(T.visits)}${cell(T.shops)}${cell(T.orders)}<td></td>${cell(T.coll,fmtINR)}<td></td>${cell(T.exp,fmtINR)}${cell(T.coll?T.exp/T.coll*100:null,v=>v.toFixed(1)+'%')}</tr></tbody></table></div></div></div>`;
  const anchor=grid||pg.querySelector('.heading');anchor?.insertAdjacentHTML('afterend',html);
 };
-/* =====================================================================
-   SALES CALENDAR — calendar (month / week) and table views of the same data:
-   calendar events, planned visits (travel plans), recorded visits and follow-ups
-   ===================================================================== */
-NX.overrideAll=NX.overrideAll||{};NX.overrideAll.salescalendar=true;
-const SCK={event:['Calendar event','violet','flag'],plan:['Planned visit','orange','pin'],visit:['Visit','green','route'],fu:['Follow-up','red','clock']};
-function scState(){const s=NX.state.sc||(NX.state.sc={view:'calendar',mode:'month',anchor:todayISO(),kinds:{event:true,plan:true,visit:true,fu:true},sel:todayISO()});return s}
-function scRange(s){
- if(s.mode==='week'){const d=new Date(s.anchor+'T12:00:00'),dow=(d.getDay()+6)%7;const a=isoAdd(s.anchor,-dow);return [a,isoAdd(a,6)]}
- const m=s.anchor.slice(0,7);return [m+'-01',monthEnd(m)];
-}
-function scItems(r){
- const me=sp(),out=[],inScope=pid=>{const p=personById(pid);if(me)return pid===me.id;return p?NX.matchPerson(p):true};
- (data.salesCalendar||[]).forEach((e,i)=>{if(e.date>=r[0]&&e.date<=r[1])out.push({key:'e'+i+e.date,kind:'event',date:e.date,title:e.event,person:'',zone:'All zones',detail:[e.type,[e.visit&&'Visit',e.expo&&'Expo',e.poster&&'Poster - External'].filter(Boolean).join(', ')].filter(Boolean).join(' · '),status:e.priority?e.priority+' priority':'—'})});
- (data.travelPlans||[]).forEach(pl=>{if(pl.date<r[0]||pl.date>r[1]||!inScope(pl.personId))return;(pl.shops||[]).forEach((sh,j)=>{const c=customerById(sh.customerId),done=(data.visits||[]).some(v=>v.personId===pl.personId&&v.date===pl.date&&String(v.customerId)===String(sh.customerId));
-  out.push({key:'p'+pl.id+j,kind:'plan',date:pl.date,title:c?.name||sh.name||'Planned shop',person:personName(pl.personId),pid:pl.personId,zone:personById(pl.personId)?.zone||'',detail:c?.city||'',status:done?'Visited':sh.status==='Not Visited'?'Not visited':pl.date<todayISO()?'Not visited':'Planned'})})});
- NX.visitsF(r,{cat:'skip'}).forEach(v=>out.push({key:'v'+v.id,kind:'visit',date:v.date,title:customerById(v.customerId)?.name||v.customerName||'Visit',person:personName(v.personId),pid:v.personId,zone:personById(v.personId)?.zone||'',detail:[v.purpose,Number(v.orderCount)?`${fmtN(v.orderCount)} qty`:'',Number(v.amount)?fmtINR(v.amount):''].filter(Boolean).join(' · '),status:'Completed',vid:v.id}));
- NX.visitsF(null,{noDate:true,cat:'skip'}).forEach(v=>{const d=v.rescheduledDate||v.followUpDate;if(!d||d<r[0]||d>r[1])return;out.push({key:'f'+v.id,kind:'fu',date:d,title:customerById(v.customerId)?.name||v.customerName||'Follow-up',person:personName(v.personId),pid:v.personId,zone:personById(v.personId)?.zone||'',detail:v.nextStep||v.nextPurpose||'Follow up',status:v.completedFollowUp?'Completed':d<todayISO()?'Overdue':d===todayISO()?'Due today':'Upcoming',vid:v.id})});
- return out.sort((a,b)=>a.date.localeCompare(b.date)||Object.keys(SCK).indexOf(a.kind)-Object.keys(SCK).indexOf(b.kind));
-}
-NX.override.salescalendar=function(){
- const s=scState(),r=scRange(s),all=scItems(r),items=all.filter(x=>s.kinds[x.kind]);const t=todayISO();
- const cnt=k=>all.filter(x=>x.kind===k).length;
- const label=s.mode==='week'?`${fmtDate(r[0])} – ${fmtDate(r[1])}`:new Date(r[0]+'T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
- const ops=baseRole()==='ops'&&can('sales.calendar','edit');const n=(data.salesCalendar||[]).length;
- const btns=ops?`<button class="btn outline" type="button" data-sc="template">${I('download')} Template</button><button class="btn outline" type="button" data-sc="import">${I('upload')} Import events</button>${n?`<button class="btn outline" type="button" data-sc="export">${I('table')} Export events</button>`:''}<input id="scImportFile" type="file" accept=".xlsx,.xls,.csv" hidden>`:'';
- const tb=`<div class="panel"><div class="panel-body" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="seg" role="tablist" aria-label="View">${[['calendar','calendar','Calendar view'],['table','table','Table view']].map(([k,i,l])=>`<button class="${s.view===k?'active':''}" data-scv="${k}" aria-pressed="${s.view===k}">${I(i)} ${l}</button>`).join('')}</div>
-  <div class="seg" aria-label="Period">${[['month','Month'],['week','Week']].map(([k,l])=>`<button class="${s.mode===k?'active':''}" data-scm="${k}">${l}</button>`).join('')}</div>
-  <button class="btn outline sm icon-btn" data-scn="-1" aria-label="Previous">${I('chevl')}</button><b style="min-width:150px;text-align:center">${E(label)}</b><button class="btn outline sm icon-btn" data-scn="1" aria-label="Next">${I('chevr')}</button><button class="btn ghost sm" data-scn="0">Today</button></div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap">${Object.entries(SCK).map(([k,[l,tone]])=>`<button class="chip-toggle ${s.kinds[k]?'on':''} t-${tone}" data-sck="${k}" aria-pressed="${!!s.kinds[k]}"><i></i>${l} <span class="muted">${cnt(k)}</span></button>`).join('')}</div></div></div>`;
- let body;
- if(s.view==='table'){
-  const g={id:'scTable',title:'Sales visits and activities',icon:'calendar',rows:items,key:x=>x.key,exportName:'Sales_calendar',views:['table'],
-   cols:[{k:'date',l:'Date',type:'date'},{k:'day',l:'Day',get:x=>new Date(x.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'})},{k:'kind',l:'Type',get:x=>SCK[x.kind][0],fmt:x=>`<span class="pill ${SCK[x.kind][1]}">${E(SCK[x.kind][0])}</span>`,opts:Object.values(SCK).map(x=>x[0])},{k:'title',l:'Activity / customer'},{k:'person',l:'Salesperson'},{k:'zone',l:'Zone'},{k:'detail',l:'Details',wrap:true},{k:'status',l:'Status',fmt:x=>NX.statusPill(x.status)}],
-   onRow:x=>x.vid?NX.openRecord('visit',x.vid):null};
-  body=NX.grid(g);
- }else{
-  const days=[];let d0=r[0];const lead=(new Date(r[0]+'T12:00:00').getDay()+6)%7;if(s.mode==='month')for(let i=0;i<lead;i++)days.push(null);for(let d=r[0];d<=r[1];d=isoAdd(d,1))days.push(d);
-  const by={};items.forEach(x=>(by[x.date]=by[x.date]||[]).push(x));const cap=s.mode==='week'?60:3;
-  const chip=x=>`<button class="ev sc-ev ${SCK[x.kind][1]}" data-scd="${x.date}" title="${E(SCK[x.kind][0]+': '+x.title+(x.person?' · '+x.person:''))}">${E(x.title)}${x.person&&s.mode==='week'?` <span class="muted">· ${E(x.person.split(' ')[0])}</span>`:''}</button>`;
-  const grid=`<div class="calendar-grid sc-grid ${s.mode}">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="cal-weekday">${d}</div>`).join('')}${days.map(d=>d?`<div class="cal-day ${d===t?'today':''} ${d===s.sel?'sc-on':''}" data-scd="${d}" tabindex="0"><strong>${Number(d.slice(8))}${s.mode==='week'?` <span class="muted small" style="font-weight:500">${new Date(d+'T12:00:00').toLocaleDateString('en-IN',{month:'short'})}</span>`:''}</strong>${(by[d]||[]).slice(0,cap).map(chip).join('')}${(by[d]||[]).length>cap?`<span class="sc-more">+${by[d].length-cap} more</span>`:''}</div>`:'<div></div>').join('')}</div>`;
-  const sel=s.sel&&s.sel>=r[0]&&s.sel<=r[1]?s.sel:null,list=sel?(by[sel]||[]):[];
-  body=`<div class="panel"><div class="panel-body">${grid}</div></div>${sel?`<div class="panel"><div class="panel-head"><h2>${I('calendar')} ${fmtDate(sel)} · ${new Date(sel+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long'})}</h2><span class="muted small">${list.length} item(s)</span></div><div class="panel-body">${list.map(x=>`<div class="list-row" ${x.vid?`style="cursor:pointer" onclick="NX.openRecord('visit','${E(x.vid)}')"`:''}><span class="pill ${SCK[x.kind][1]}">${E(SCK[x.kind][0])}</span><div class="grow"><b style="font-size:13px">${E(x.title)}</b><div class="sub">${E([x.person,x.zone,x.detail].filter(Boolean).join(' · '))}</div></div>${NX.statusPill(x.status)}</div>`).join('')||'<div class="muted small">Nothing scheduled on this day.</div>'}</div></div>`:''}`;
- }
- NX.kpiFns={};
- return `${NX.pageHead('Sales calendar','Festivals and special days, planned shop visits, completed visits and follow-ups in one place. Switch between the calendar and the table — both show the same data.',btns)}
- ${baseRole()!=='salesperson'?NX.filterBar({fields:['zone','person'],noDate:true,inline:2,note:'Showing the selected month or week'}):''}${tb}${body}`;
-};
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-scv],[data-scm],[data-scn],[data-sck],[data-scd]');if(!b||currentPage!=='salescalendar')return;const s=scState();
- if(b.dataset.scv){s.view=b.dataset.scv}
- else if(b.dataset.scm){s.mode=b.dataset.scm;if(s.sel)s.anchor=s.sel}
- else if(b.dataset.scn!==undefined){const n=Number(b.dataset.scn);if(!n){s.anchor=todayISO();s.sel=todayISO()}else s.anchor=s.mode==='week'?isoAdd(s.anchor,7*n):monthAdd(s.anchor.slice(0,7),n)+'-01'}
- else if(b.dataset.sck){s.kinds[b.dataset.sck]=!s.kinds[b.dataset.sck]}
- else if(b.dataset.scd){s.sel=b.dataset.scd}
- renderPage()});
+/* Sales calendar moved to mod_cal.js */
 
 /* ---- mod_dash.js ---- */
 /* =====================================================================
@@ -5252,6 +5218,161 @@ function addPdfBtn(){const pg=$('page');if(!pg||pg.querySelector('[data-clpdf]')
  const h=pg.querySelector('.heading');if(!h)return;let a=h.querySelector('.actions');if(!a){h.insertAdjacentHTML('beforeend','<div class="actions"></div>');a=h.querySelector('.actions')}a.insertAdjacentHTML('beforeend',btn)}
 NX.afterLegacy.complaints=addPdfBtn;NX.afterLegacy.mycomplaints=addPdfBtn;
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-clpdf]')){try{NX.complaintsPdf()}catch(err){console.error(err);toast('The PDF could not be created.')}}});
+})();
+
+/* ---- mod_cal.js ---- */
+/* =====================================================================
+   SALES CALENDAR — festivals, events and preparation (Visit / Expo / Poster)
+   Page 1  nx:screm        Sales reminders: events in the next 45 days
+   Page 2  salescalendar   Calendar view + event list with add / edit / delete / import
+   Data: data.salesCalendar [{id,date,event,type,zone,visit,expo,poster,priority}]
+   ===================================================================== */
+(function(){
+const SC_DAYS=45;
+const ACT={visit:['Visit','#1d4ed8','#e8efff'],expo:['Expo','#c2410c','#fff1e6'],poster:['Poster','#15803d','#e7f7ec']};
+const TYPES=['Festival','Muhurtham','Special Day','National Day','Other'];
+const PRIOS=['High','Medium','Low'];
+const PREP={visit:'Plan shop visits',expo:'Book expo stall',poster:'Print posters'};
+const ALLZ='All Zones';
+const list=()=>{data.salesCalendar=data.salesCalendar||[];return data.salesCalendar};
+const ensureIds=()=>{list().forEach((e,i)=>{if(!e.id)e.id='SC'+(e.date||'').replace(/-/g,'')+'_'+i})};
+const canDo=a=>can('sales.calendar',a)&&baseRole()!=='salesperson';
+const zoneOf=e=>String(e.zone||'').trim()||ALLZ;
+const isAll=z=>!z||/^all/i.test(String(z).trim());
+const myZone=()=>baseRole()==='salesperson'?(myPerson()?.zone||''):'';
+const visible=e=>{const mz=myZone();if(!mz)return true;const z=zoneOf(e);return isAll(z)||z.toLowerCase()===mz.toLowerCase()};
+const dayN=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long'});
+const dfmt=d=>{const x=new Date(d+'T12:00:00');return `${String(x.getDate()).padStart(2,'0')}-${x.toLocaleDateString('en-GB',{month:'short'})}-${x.getFullYear()}`};
+const yn=(k,on)=>on?`<span class="scx-yes" style="color:${ACT[k][1]};background:${ACT[k][2]}">Yes</span>`:'<span class="muted">No</span>';
+const prio=p=>p?`<span class="pill ${p==='High'?'red':p==='Medium'?'orange':'blue'}">${E(p)}</span>`:'<span class="muted">—</span>';
+const zones=()=>[ALLZ,...(NX.zoneList?NX.zoneList():[])];
+const st=()=>NX.state.scx||(NX.state.scx={month:todayISO().slice(0,7),sel:null,zone:'all',type:'all'});
+const sortEv=(a,b)=>a.date.localeCompare(b.date)||String(a.event).localeCompare(String(b.event));
+const daysTo=d=>Math.round((new Date(d+'T12:00:00')-new Date(todayISO()+'T12:00:00'))/864e5);
+
+/* shared table (layout of the reference sheet) */
+function evTable(rows,o={}){
+ if(!rows.length)return `<div class="empty">${o.empty||'No events.'}</div>`;
+ const act=o.actions&&(canDo('edit')||canDo('delete'));
+ return `<div class="table-wrap"><table class="scx-table"><thead><tr><th>S.No</th>${o.when?'<th>Days left</th>':''}<th>Date</th><th>Day</th><th>Event</th><th>Event Type</th><th>Zone</th><th>Visit</th><th>Expo</th><th>Poster - External</th><th>Priority</th>${o.when?'<th>Preparation</th>':''}${act?'<th></th>':''}</tr></thead><tbody>
+ ${rows.map((e,i)=>{const d=daysTo(e.date),soon=o.when&&d<=15;const prep=Object.keys(ACT).filter(k=>e[k]).map(k=>`<div class="scx-prep" style="border-color:${ACT[k][1]}">${PREP[k]}</div>`).join('')||'<span class="muted">—</span>';
+  return `<tr class="${soon?'scx-soon':''}"><td>${i+1}</td>${o.when?`<td><b>${d===0?'Today':d===1?'Tomorrow':d+' days'}</b></td>`:''}<td style="white-space:nowrap">${dfmt(e.date)}</td><td>${dayN(e.date)}</td><td><b>${E(e.event)}</b></td><td>${E(e.type||'Other')}</td><td>${E(zoneOf(e))}</td><td>${yn('visit',e.visit)}</td><td>${yn('expo',e.expo)}</td><td>${yn('poster',e.poster)}</td><td>${prio(e.priority)}</td>${o.when?`<td>${prep}</td>`:''}${act?`<td style="white-space:nowrap">${canDo('edit')?`<button class="btn outline sm" data-scxedit="${E(e.id)}">Edit</button> `:''}${canDo('delete')?`<button class="btn danger sm" data-scxdel="${E(e.id)}">Delete</button>`:''}</td>`:''}</tr>`}).join('')}</tbody></table></div>`;
+}
+
+/* ---------- Page 1: Sales reminders ---------- */
+NX.pages.screm=function(){
+ ensureIds();const t=todayISO(),end=isoAdd(t,SC_DAYS);
+ const rows=list().filter(e=>e.date>=t&&e.date<=end&&visible(e)).sort(sortEv);
+ const c=k=>rows.filter(e=>e[k]).length,soon=rows.filter(e=>daysTo(e.date)<=15).length;
+ const sum=`<div class="scx-sum">${[['Upcoming events',rows.length,'#1f2a5a'],['Within 15 days',soon,'#b91c1c'],['Visit',c('visit'),ACT.visit[1]],['Expo',c('expo'),ACT.expo[1]],['Poster',c('poster'),ACT.poster[1]]].map(([l,n,col])=>`<div class="scx-k"><span>${l}</span><b style="color:${col}">${n}</b></div>`).join('')}</div>`;
+ return `${NX.pageHead('Sales reminders',`Festivals and events in the next ${SC_DAYS} days (${dfmt(t)} to ${dfmt(end)}) and what to prepare for them.`)}
+ ${sum}<div class="panel"><div class="panel-head"><h2>${I('flag')} Upcoming events</h2><span class="muted small">Rows in red are within 15 days</span></div><div class="panel-body">${evTable(rows,{when:true,empty:`No festivals or events in the next ${SC_DAYS} days.`})}</div></div>`;
+};
+
+/* ---------- Page 2: Sales calendar ---------- */
+NX.overrideAll=NX.overrideAll||{};NX.overrideAll.salescalendar=true;NX.override=NX.override||{};
+NX.override.salescalendar=function(){
+ ensureIds();const s=st(),t=todayISO(),m=s.month,[Y,M]=m.split('-').map(Number);
+ const inM=list().filter(e=>String(e.date).startsWith(m)&&visible(e)&&(s.zone==='all'||zoneOf(e)===s.zone)).sort(sortEv);
+ const by={};inM.forEach(e=>(by[e.date]=by[e.date]||[]).push(e));
+ const lead=(new Date(Y,M-1,1).getDay()+6)%7,dim=new Date(Y,M,0).getDate();
+ const chips=e=>{const ks=Object.keys(ACT).filter(k=>e[k]);if(!ks.length)return `<div class="scx-chip" style="--c:#6b7280;--b:#f1f2f5" title="${E(e.event)}">${E(e.event)}</div>`;
+  return ks.map(k=>`<div class="scx-chip" style="--c:${ACT[k][1]};--b:${ACT[k][2]}" title="${E(ACT[k][0]+': '+e.event)}">${E(e.event)}</div>`).join('')};
+ let cells='';for(let i=0;i<lead;i++)cells+='<div></div>';
+ for(let d=1;d<=dim;d++){const iso=`${m}-${String(d).padStart(2,'0')}`,l=by[iso]||[],all=l.flatMap(e=>[e]);
+  const html=all.map(chips).join(''),n=(html.match(/scx-chip/g)||[]).length;
+  cells+=`<div class="cal-day scx-day ${iso===t?'today':''} ${iso===s.sel?'sc-on':''}" data-scxday="${iso}" tabindex="0"><strong>${d}</strong><div class="scx-chips">${html}</div>${n>4?`<span class="sc-more">${l.length} events</span>`:''}</div>`}
+ const label=new Date(Y,M-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+ const legend=`<div class="scx-legend">${Object.values(ACT).map(([l,c,b])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
+ const ops=canDo('add');
+ const btns=ops?`<button class="btn primary" type="button" data-scxadd="">${I('plus')} Add event</button><button class="btn outline" type="button" data-scximp>${I('upload')} Import</button><button class="btn outline" type="button" data-scxtpl>${I('download')} Template</button>${list().length?`<button class="btn outline" type="button" data-scxexp>${I('table')} Export</button>`:''}<input id="scxFile" type="file" accept=".xlsx,.xls,.csv" hidden>`:'';
+ const zsel=baseRole()!=='salesperson'?`<label class="muted small">Zone</label><select id="scxZone" class="nx-input" style="width:auto">${['all',...zones()].map(z=>`<option value="${E(z)}" ${s.zone===z?'selected':''}>${z==='all'?'All':E(z)}</option>`).join('')}</select>`:'';
+ const bar=`<div class="panel"><div class="panel-body scx-bar"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn outline sm icon-btn" data-scxm="-1" aria-label="Previous month">${I('chevl')}</button><b style="min-width:140px;text-align:center">${label}</b><button class="btn outline sm icon-btn" data-scxm="1" aria-label="Next month">${I('chevr')}</button><button class="btn ghost sm" data-scxm="0">Today</button>${zsel}</div>${legend}</div></div>`;
+ const grid=`<div class="panel"><div class="panel-body"><div class="calendar-grid scx-grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="cal-weekday">${d}</div>`).join('')}${cells}</div></div></div>`;
+ const sel=s.sel&&s.sel.startsWith(m)?s.sel:null,rows=sel?(by[sel]||[]):inM;
+ const tbl=`<div class="panel"><div class="panel-head"><h2>${I('calendar')} ${sel?`Events on ${dfmt(sel)} (${dayN(sel)})`:`Events in ${label}`}</h2><div style="display:flex;gap:6px">${sel?`<button class="btn ghost sm" data-scxday="">Show whole month</button>`:''}${sel&&ops?`<button class="btn outline sm" data-scxadd="${sel}">${I('plus')} Add on this date</button>`:''}</div></div><div class="panel-body">${evTable(rows,{actions:true,empty:sel?'No events on this day.':'No events this month.'})}</div></div>`;
+ NX.kpiFns={};
+ return `${NX.pageHead('Sales calendar','Festivals, muhurtham and special days with the preparation needed: Visit, Expo and Poster.',btns)}${bar}${grid}${tbl}`;
+};
+
+/* ---------- add / edit / delete ---------- */
+function eventForm(e,date){
+ const isNew=!e;const v=e?{...e,zone:zoneOf(e),visit:e.visit?'Yes':'No',expo:e.expo?'Yes':'No',poster:e.poster?'Yes':'No'}:{date:date||todayISO(),type:'Festival',zone:ALLZ,visit:'No',expo:'No',poster:'No',priority:'Medium'};
+ NX.form({title:isNew?'Add event':'Edit event',values:v,
+  sections:[{title:'Event',fields:[{k:'date',l:'Date',type:'date',req:true},{k:'event',l:'Event',req:true,ph:'e.g. Pongal'},{k:'type',l:'Event type',type:'select',req:true,opts:TYPES},{k:'zone',l:'Zone',type:'select',req:true,opts:zones()}]},
+   {title:'Preparation',cols:3,fields:[{k:'visit',l:'Visit',type:'select',opts:['Yes','No']},{k:'expo',l:'Expo',type:'select',opts:['Yes','No']},{k:'poster',l:'Poster - External',type:'select',opts:['Yes','No']},{k:'priority',l:'Priority',type:'select',opts:PRIOS}]}],
+  saveLabel:isNew?'Add event':'Save changes',
+  onSubmit:x=>{const rec={date:x.date,event:String(x.event).trim(),type:x.type,zone:x.zone,visit:x.visit==='Yes',expo:x.expo==='Yes',poster:x.poster==='Yes',priority:x.priority||''};
+   if(isNew){rec.id='SC'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);list().push(rec)}else Object.assign(e,rec);
+   const s=st();s.month=rec.date.slice(0,7);s.sel=rec.date;save();toast(isNew?'Event added.':'Event updated.','ok');renderPage()}});
+}
+NX.salesEventForm=eventForm;
+
+/* ---------- import (adds new events, updates same date + event; never deletes) ---------- */
+const HEAD=['S.No','Date','Day','Event','Event Type','Zone','Visit','Expo','Poster - External','Priority'];
+const hk=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const ok=(y,m,d)=>{const x=new Date(Date.UTC(y,m-1,d));return y>1900&&x.getUTCMonth()===m-1&&x.getUTCDate()===d};
+const iso=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+function pDate(v){
+ if(v instanceof Date&&!isNaN(v))return iso(v.getFullYear(),v.getMonth()+1,v.getDate());
+ if(typeof v==='number'&&v>20000&&v<80000){const x=new Date(Math.round((v-25569)*864e5));return iso(x.getUTCFullYear(),x.getUTCMonth()+1,x.getUTCDate())}
+ const s=String(v??'').trim();let m;
+ if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))return ok(+m[1],+m[2],+m[3])?iso(+m[1],+m[2],+m[3]):null;
+ if(m=s.match(/^(\d{1,2})[-\/. ]([a-z]{3})[a-z]*[-\/. ,]+(\d{2,4})$/i)){let y=+m[3];if(y<100)y+=2000;const mo=MON[m[2].toLowerCase()];return mo&&ok(y,mo,+m[1])?iso(y,mo,+m[1]):null}
+ if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/)){let d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=2000;if(mo>12&&d<=12)[d,mo]=[mo,d];return ok(y,mo,d)?iso(y,mo,d):null}
+ return null}
+const yes=v=>{const s=String(v??'').trim().toLowerCase();return !!s&&!['no','n','false','0','-','—','nil','na','n/a','none'].includes(s)};
+const nType=s=>{const t=String(s||'').toLowerCase();return /muh|mug|muk/.test(t)?'Muhurtham':/national/.test(t)?'National Day':/festival/.test(t)?'Festival':/special|awareness/.test(t)?'Special Day':t?'Other':'Festival'};
+const nPrio=s=>{const t=String(s||'').trim().toLowerCase();return t.startsWith('h')?'High':t.startsWith('m')?'Medium':t.startsWith('l')?'Low':''};
+const nZone=s=>{const z=String(s||'').trim();if(isAll(z))return ALLZ;return zones().find(x=>x.toLowerCase()===z.toLowerCase())||z};
+async function readRows(file){
+ if(/\.(csv|txt)$/i.test(file.name)){const txt=(await file.text()).replace(/^﻿/,'');return txt.split(/\r?\n/).map(l=>{const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch}else if(ch==='"')q=true;else if(ch===','){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out})}
+ if(!window.XLSX)throw new Error('Excel reader not loaded. Save the sheet as CSV and import that instead.');
+ const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+ const name=wb.SheetNames.find(n=>/calendar|event/i.test(n))||wb.SheetNames.find(n=>!/instruction/i.test(n))||wb.SheetNames[0];
+ return XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:''});
+}
+async function importFile(file){
+ let rows;try{rows=await readRows(file)}catch(e){toast(e.message||'Could not read this file.','err');return}
+ const hi=rows.findIndex(r=>r.some(c=>hk(c)==='event'||hk(c)==='eventname')&&r.some(c=>hk(c)==='date'));
+ if(hi<0){toast('Header row not found. The sheet needs Date and Event columns (use the Template).','err');return}
+ const h=rows[hi].map(hk),col=(...n)=>h.findIndex(x=>n.includes(x));
+ const c={date:col('date'),event:col('event','eventname'),type:col('eventtype','type'),zone:col('zone','zones'),visit:col('visit'),expo:col('expo'),poster:h.findIndex(x=>x.startsWith('poster')),prio:col('priority')};
+ const g=(r,k)=>c[k]<0?'':r[c[k]];const out=[],bad=[];
+ rows.slice(hi+1).forEach((r,i)=>{if(!r.some(x=>String(x??'').trim()))return;const ev=String(g(r,'event')).trim(),d=pDate(g(r,'date'));if(!ev||!d){bad.push(hi+i+2);return}
+  out.push({date:d,event:ev,type:nType(g(r,'type')),zone:nZone(g(r,'zone')),visit:yes(g(r,'visit')),expo:yes(g(r,'expo')),poster:yes(g(r,'poster')),priority:nPrio(g(r,'prio'))})});
+ if(!out.length){toast('No valid rows found. Each row needs a Date and an Event.','err');return}
+ const key=e=>e.date+'|'+String(e.event).trim().toLowerCase()+'|'+zoneOf(e).toLowerCase();
+ const ex=new Map(list().map(e=>[key(e),e]));const upd=out.filter(e=>ex.has(key(e))).length,add=out.length-upd;
+ NX.confirm('Import events?',`${out.length} event(s) found: ${add} new, ${upd} already in the calendar (they will be updated).${bad.length?` ${bad.length} row(s) skipped because the date or event is missing or invalid (sheet rows ${bad.slice(0,8).join(', ')}${bad.length>8?'…':''}).`:''} Existing events are not removed.`,()=>{
+  out.forEach((e,i)=>{const o=ex.get(key(e));if(o)Object.assign(o,e);else list().push({id:'SC'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5),...e})});
+  list().sort(sortEv);const s=st();s.month=out.slice().sort(sortEv)[0].date.slice(0,7);s.sel=null;save();toast(`Imported: ${add} added, ${upd} updated.`,'ok');renderPage()},'Import');
+}
+function sheet(rowsArr,name){
+ const aoa=[HEAD,...rowsArr.map((e,i)=>[i+1,dfmt(e.date),dayN(e.date),e.event,e.type||'',zoneOf(e),e.visit?'Yes':'No',e.expo?'Yes':'No',e.poster?'Yes':'No',e.priority||''])];
+ if(window.XLSX){const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[6,13,12,34,14,14,7,7,16,9].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Sales Calendar');XLSX.writeFile(wb,name+'.xlsx');return}
+ const csv=aoa.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=name+'.csv';a.click();
+}
+const SAMPLE=[{date:'2027-01-14',event:'Pongal',type:'Festival',zone:ALLZ,visit:true,expo:false,poster:true,priority:'High'},{date:'2027-02-04',event:'Muhurtham Day',type:'Muhurtham',zone:ALLZ,visit:true,expo:false,poster:false,priority:'Medium'}];
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest?.('[data-scxday],[data-scxm],[data-scxadd],[data-scxedit],[data-scxdel],[data-scximp],[data-scxtpl],[data-scxexp]');if(!b||currentPage!=='salescalendar')return;
+ const s=st(),d=b.dataset;
+ if(d.scxday!==undefined){s.sel=d.scxday&&d.scxday!==s.sel?d.scxday:null;renderPage()}
+ else if(d.scxm!==undefined){const n=Number(d.scxm);if(!n){s.month=todayISO().slice(0,7);s.sel=todayISO()}else{const[y,m]=s.month.split('-').map(Number);const x=new Date(y,m-1+n,1);s.month=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`;s.sel=null}renderPage()}
+ else if(d.scxadd!==undefined){if(canDo('add'))eventForm(null,d.scxadd)}
+ else if(d.scxedit){const e=list().find(x=>x.id===d.scxedit);if(e&&canDo('edit'))eventForm(e)}
+ else if(d.scxdel){const e=list().find(x=>x.id===d.scxdel);if(!e||!canDo('delete'))return;NX.confirm('Delete event?',`“${e.event}” on ${dfmt(e.date)} will be removed. Other events are not affected.`,()=>{const i=list().indexOf(e);if(i>=0)list().splice(i,1);save();toast('Event deleted.','ok');renderPage()},'Delete')}
+ else if(d.scximp!==undefined)$('scxFile')?.click();
+ else if(d.scxtpl!==undefined)sheet(SAMPLE,'NACHIAS_Sales_Calendar_Template');
+ else if(d.scxexp!==undefined)sheet(list().slice().sort(sortEv),'NACHIAS_Sales_Calendar');
+});
+document.addEventListener('change',ev=>{const el=ev.target;if(currentPage!=='salescalendar')return;
+ if(el?.id==='scxFile'&&el.files?.[0]){importFile(el.files[0]);el.value=''}
+ else if(el?.id==='scxZone'){st().zone=el.value;renderPage()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&currentPage==='salescalendar'){const c=ev.target.closest?.('[data-scxday]');if(c)c.click()}});
 })();
 
 })();
