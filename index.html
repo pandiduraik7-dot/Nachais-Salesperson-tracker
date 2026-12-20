@@ -919,6 +919,14 @@ select.scx-yn.y-visit{background-color:#e8efff}select.scx-yn.y-expo{background-c
 .scx-table th{white-space:normal;line-height:1.3;vertical-align:bottom}
 .scx-editrow td{padding-left:5px!important;padding-right:5px!important}.scx-editrow input[data-scxf="event"]{min-width:96px}
 .scx-editrow select[data-scxf="type"],.scx-editrow select[data-scxf="zone"]{max-width:104px}
+/* claim auto-save */
+.ec-draft{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef4ff;border:1px solid #cfdcff;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:12.5px}
+.ec-draft-dot{width:8px;height:8px;border-radius:50%;background:#16a34a;flex-shrink:0}
+.ec-draft-status{flex:1;min-width:180px;color:#334155}
+.ec-draft-status.ok{color:#15803d;font-weight:600}
+.ec-draft-status.err{color:#b91c1c;font-weight:600}
+[data-theme="dark"] .ec-draft{background:rgba(59,108,246,.12);border-color:rgba(59,108,246,.35)}
+[data-theme="dark"] .ec-draft-status{color:inherit}
 
 </style>
 </head>
@@ -1534,7 +1542,7 @@ function showExpenseClaimModal(existing=null){
  </div><div class="footer-note">Submitted by (Sales Executive), Approved by (Sales Coordinator), and Verified by (Accounts) will appear blank on the printable PDF for manual signature.</div>`,()=>{
   const start=$('ecStart').value,end=$('ecEnd').value,areas=$('ecAreas').value.trim();if(!start||!end||end<start||!areas){toast('Enter areas visited and a valid start/end date.');return false}
   const claim={...(existing||{}),id:existing?.id||id('EXP'),personId:p.id,zone:p.zone,reportDate:$('ecReportDate').value||todayISO(),startDate:start,endDate:end,areas,companion1:(personById($('ecCompanion1').value)?.name||$('ecCompanion1').value.trim()),companion2:(personById($('ecCompanion2').value)?.name||$('ecCompanion2').value.trim()),companion1Id:$('ecCompanion1').value.trim(),companion2Id:$('ecCompanion2').value.trim(),companions:[$('ecCompanion1').value?personName($('ecCompanion1').value):'', $('ecCompanion2').value?personName($('ecCompanion2').value):''].filter(Boolean).join(', '),stayRate:expenseAmount($('ecStayRate').value),stayExpense:expenseAmount($('ecRoom').value),outstationAllowancePermitted:expenseAmount($('ecOutAllowance').value),outstationAllowance:expenseAmount($('ecOut').value),transportAllowance:expenseAmount($('ecTransportAllowance').value),allowanceOthers:expenseAmount($('ecAllowanceOthers').value),busFare:expenseAmount($('ecBus').value),localTransport:expenseAmount($('ecLocal').value),roomRent:expenseAmount($('ecRoom').value),carDriver:expenseAmount($('ecCar').value),otherExpenses:expenseAmount($('ecOther').value),busNotes:$('ecBusNotes').value.trim(),localNotes:$('ecLocalNotes').value.trim(),roomNotes:$('ecRoomNotes').value.trim(),outNotes:$('ecOutNotes').value.trim(),carNotes:$('ecCarNotes').value.trim(),otherNotes:$('ecOtherNotes').value.trim(),advance:expenseAmount($('ecAdvance').value),closedOn:$('ecClosed').value||'',stayDays:($('ecStayDays')?.value??'')===''?'':Math.max(0,Math.round(Number($('ecStayDays').value)||0))};
-  data.expenseClaims=data.expenseClaims||[];if(existing){Object.assign(existing,claim)}else data.expenseClaims.push(claim);save();toast(existing?'Expense claim updated.':'Expense claim saved.');renderPage();return true
+  data.expenseClaims=data.expenseClaims||[];if(existing){Object.assign(existing,claim)}else data.expenseClaims.push(claim);save();try{NX.claimDraftClear&&NX.claimDraftClear(existing?.id)}catch(e){}toast(existing?'Expense claim updated.':'Expense claim saved.');renderPage();return true
  },existing?'Save changes':'Save claim');
  let roomManuallyEdited=false;const update=(source='')=>{const start=$('ecStart')?.value,end=$('ecEnd')?.value;let days=0;if(start&&end&&end>=start)days=Math.floor((new Date(end+'T12:00:00')-new Date(start+'T12:00:00'))/86400000)+1;if($('ecDays'))$('ecDays').value=days;const stayCalc=(expenseAmount($('ecStayRate')?.value)*days).toFixed(2);if($('ecRoom')&&!roomManuallyEdited&&(['ecStart','ecEnd','ecStayRate'].includes(source)||source==='initial'))$('ecRoom').value=stayCalc;let total=['ecBus','ecLocal','ecRoom','ecOut','ecCar','ecOther'].reduce((n,k)=>n+expenseAmount($(k)?.value),0),advance=expenseAmount($('ecAdvance')?.value);if($('ecTotal'))$('ecTotal').value=total.toFixed(2);if($('ecBalance'))$('ecBalance').value=(advance-total).toFixed(2);if($('ecOrders'))$('ecOrders').value=claimVisits({personId:p.id,startDate:start,endDate:end}).reduce((n,v)=>n+expenseAmount(v.orderCount),0);if($('ecPayments'))$('ecPayments').value=claimVisits({personId:p.id,startDate:start,endDate:end}).reduce((n,v)=>n+expenseAmount(v.amount),0).toFixed(2)};
  ['ecStart','ecEnd','ecStayRate','ecRoom','ecBus','ecLocal','ecOut','ecCar','ecOther','ecAdvance'].forEach(k=>$(k)?.addEventListener('input',()=>{if(k==='ecRoom')roomManuallyEdited=true;if(['ecStart','ecEnd','ecStayRate'].includes(k))roomManuallyEdited=false;update(k)}));
@@ -5520,6 +5528,78 @@ document.addEventListener('change',ev=>{const el=ev.target;if(currentPage!=='sal
  if(el?.id==='scxFile'&&el.files?.[0]){importFile(el.files[0]);el.value=''}
  else if(el?.id==='scxZone'){st().zone=el.value;renderPage()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&currentPage==='salescalendar'){const c=ev.target.closest?.('[data-scxday]');if(c)c.click()}});
+})();
+
+/* ---- mod_claimdraft.js ---- */
+/* =====================================================================
+   EXPENSE CLAIM (ODW) — auto-save of the claim form
+   Every change in the claim form is saved on this device (per login and per claim).
+   Reopening the form restores it; saving the claim clears it.
+   ===================================================================== */
+(function(){
+const PFX='nxClaimDraft:';
+const key=id=>PFX+(typeof userKey==='function'?userKey():'u')+':'+(id||'new');
+const read=id=>{try{return JSON.parse(localStorage.getItem(key(id))||'null')}catch(e){return null}};
+const fields=()=>[...document.querySelectorAll('#modalHost .modal [id^="ec"]')].filter(el=>/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)&&!el.readOnly&&el.type!=='file');
+const tm=iso=>new Date(iso).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+let cur=null,timer=null,baseline='';
+const snap=()=>{const v={};fields().forEach(el=>v[el.id]=el.value);return v};
+function write(){if(!cur||!document.getElementById('ecStart'))return;const v=snap(),s=JSON.stringify(v);
+ if(s===baseline){return}   // nothing changed from what was opened
+ try{localStorage.setItem(key(cur),JSON.stringify({at:new Date().toISOString(),v}));status(`Auto-saved ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`,'ok')}catch(e){status('Could not auto-save on this device (storage full)','err')}}
+const schedule=()=>{clearTimeout(timer);timer=setTimeout(write,400)};
+function status(t,c){const el=document.getElementById('ecDraftStatus');if(el){el.textContent=t;el.className='ec-draft-status '+(c||'')}}
+const fire=(el,t)=>el&&el.dispatchEvent(new Event(t,{bubbles:true}));
+function restore(v){
+ const set=id=>{const el=document.getElementById(id);if(el&&v[id]!==undefined)el.value=v[id];return el};
+ ['ecStart','ecEnd'].forEach(set);fire(document.getElementById('ecEnd'),'change');         // days + allowance rules
+ ['ecCompanion1','ecCompanion2'].forEach(id=>fire(set(id),'change'));
+ Object.keys(v).forEach(id=>{if(!/^ec(Start|End|Companion[12])$/.test(id))set(id)});      // typed values win over calculated ones
+ fire(document.getElementById('ecRoom'),'input');                                          // recalculate totals, keep room rent as typed
+}
+function attach(existing){
+ const modal=document.querySelector('#modalHost .modal');if(!modal||!document.getElementById('ecStart'))return;
+ cur=existing?.id||'new';
+ const d=read(cur);
+ const box=document.createElement('div');box.className='ec-draft';
+ box.innerHTML=`<span class="ec-draft-dot"></span><span id="ecDraftStatus" class="ec-draft-status">Auto-save is on: your entries are kept on this device until you save the claim.</span>`;
+ const body=modal.querySelector('.modal-body');body&&body.prepend(box);
+ baseline=JSON.stringify(snap());
+ if(d&&d.v&&JSON.stringify(d.v)!==baseline){
+  restore(d.v);baseline='';
+  status(`Unsaved entries from ${tm(d.at)} restored.`,'ok');
+  const b=document.createElement('button');b.type='button';b.className='btn ghost sm';b.textContent='Discard restored entries';
+  b.onclick=()=>{localStorage.removeItem(key(cur));closeModal();window.showExpenseClaimModal(existing)};box.appendChild(b);
+ }
+ modal.addEventListener('input',schedule);modal.addEventListener('change',schedule);
+}
+const orig=window.showExpenseClaimModal;
+if(typeof orig==='function'){
+ window.showExpenseClaimModal=function(existing=null){const r=orig.apply(this,arguments);try{attach(existing)}catch(e){console.error('claim auto-save',e)}return r};
+}
+/* keep the last keystrokes when the app is closed, the phone locks or the tab is switched */
+const flush=()=>{if(timer){clearTimeout(timer);timer=null;write()}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+window.addEventListener('pagehide',flush);
+/* closing the form keeps the draft */
+document.addEventListener('click',e=>{if(cur&&e.target.closest?.('#closeModal,#cancelModal,#modalBackdrop'))flush()},true);
+
+NX.claimDraftClear=function(id){clearTimeout(timer);timer=null;try{localStorage.removeItem(key(id||'new'));if(id)localStorage.removeItem(key('new'))}catch(e){}cur=null};
+NX.claimDrafts=function(){const out=[];try{const p=PFX+userKey()+':';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(p)){const d=JSON.parse(localStorage.getItem(k)||'null');if(d)out.push({id:k.slice(p.length),at:d.at,v:d.v})}}}catch(e){}return out.sort((a,b)=>String(b.at).localeCompare(String(a.at)))};
+
+/* claims page: show unsaved drafts with a Continue button */
+NX.afterLegacy=NX.afterLegacy||{};
+const prevAfter=NX.afterLegacy.expenses;
+NX.afterLegacy.expenses=function(){prevAfter&&prevAfter.apply(this,arguments);
+ const pg=document.getElementById('page');if(!pg||pg.querySelector('.ec-draft-note'))return;
+ const ds=NX.claimDrafts().filter(d=>d.id==='new'||(data.expenseClaims||[]).some(c=>c.id===d.id));if(!ds.length)return;
+ const n=document.createElement('div');n.className='notice ec-draft-note';
+ n.innerHTML=ds.map(d=>{const c=d.id==='new'?null:data.expenseClaims.find(x=>x.id===d.id);const what=c?`claim ${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}`:`new claim${d.v.ecStart?` from ${fmtDate(d.v.ecStart)}`:''}${d.v.ecAreas?` (${E(String(d.v.ecAreas).slice(0,40))})`:''}`;
+  return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0"><b>Unsaved ${what}</b><span class="muted small">auto-saved ${tm(d.at)}</span><button class="btn primary sm" data-ecdraft="${E(d.id)}">Continue</button><button class="btn ghost sm" data-ecdraftdel="${E(d.id)}">Discard</button></div>`}).join('');
+ const head=pg.querySelector('.grid.metrics')||pg.firstElementChild;head?head.parentNode.insertBefore(n,head):pg.prepend(n);
+};
+document.addEventListener('click',e=>{const c=e.target.closest?.('[data-ecdraft]');if(c){const id=c.dataset.ecdraft;window.showExpenseClaimModal(id==='new'?null:data.expenseClaims.find(x=>x.id===id)||null);return}
+ const d=e.target.closest?.('[data-ecdraftdel]');if(d){NX.confirm('Discard unsaved entries?','The auto-saved entries for this claim will be deleted from this device.',()=>{try{localStorage.removeItem(key(d.dataset.ecdraftdel))}catch(x){}renderPage()},'Discard')}});
 })();
 
 })();
