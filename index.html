@@ -1654,7 +1654,7 @@ function buildVisitMgmtPdf(r){
  // leave out test customers, and customers in zones that have no salesperson (e.g. Zone 0 'CASH')
  const staffed=new Set(data.salespeople.map(p=>p.zone)),skipped=[];
  // territory = customers that existed by the end of the period (or were visited in it)
- const PEND=/^\d{4}-\d{2}$/.test(r.month)?r.month+'-31':(String(r.month).split(/\s+to\s+/)[1]||'9999-12-31'),existed=c=>!c.created||String(c.created).slice(0,10)<=PEND;
+ const PEND=/^\d{4}-\d{2}$/.test(r.month)?r.month+'-31':(String(r.month).split(/\s+to\s+/)[1]||'9999-12-31'),existed=c=>!c.created||(window.nxIsoDate?nxIsoDate(c.created):String(c.created).slice(0,10))<=PEND;
  const rows=(r.rows||[]).filter(x=>x.visits>0||existed(x.c)).filter(x=>{const keep=!/^test\b/i.test(x.c.name||'')&&(r.person!=='all'||staffed.has(x.c.zone));if(!keep)skipped.push(x.c.name+(x.c.zone?' ('+x.c.zone+')':''));return keep});
  // one salesperson selected: the portal passes only stores they visited, so add the rest of their zone as not visited
  if(r.person!=='all'&&(r.zone==='all'||!r.zone)){const pz=personById(r.person)?.zone;if(pz){const have=new Set(rows.map(x=>x.c.id));
@@ -1662,7 +1662,7 @@ function buildVisitMgmtPdf(r){
  const rng=isMonth?null:String(r.month).split(/\s+to\s+/);
  const inPeriod=d=>!!d&&(isMonth?String(d).startsWith(r.month):(d>=rng[0]&&d<=(rng[1]||'9999-12-31')));
  const zmap={};
- rows.forEach(x=>{const z=x.c.zone||'Unassigned';(zmap[z]=zmap[z]||[]).push({name:x.c.name||'',city:tc(x.c.city),visits:x.visits||0,orders:x.orders||0,payment:x.payments||0,isNew:inPeriod(x.c.created)})});
+ rows.forEach(x=>{const z=x.c.zone||'Unassigned';(zmap[z]=zmap[z]||[]).push({name:x.c.name||'',city:tc(x.c.city),visits:x.visits||0,orders:x.orders||0,payment:x.payments||0,isNew:inPeriod(window.nxIsoDate?nxIsoDate(x.c.created):x.c.created)})});
  // expenses: same claims, period and filters as Reports > Monthly Expenses Report
  const ER=window.currentOpsExpenseReport,er=ER&&ER.month===r.month&&ER.person===r.person&&ER.zone===r.zone&&(ER.customer||'all')===(r.customer||'all')?(ER.rows||[]):[];
  const expBy={},expOf=z=>expBy[z]||{amt:0,claims:0,days:0};
@@ -4990,12 +4990,12 @@ function reportInput(){
 function compute(){
  const {r,e}=reportInput();
  const staffed=new Set((data.salespeople||[]).map(p=>p.zone));
- const PEND=r.month+'-31',existed=c=>!c.created||String(c.created).slice(0,10)<=PEND;
+ const PEND=r.month+'-31',existed=c=>!c.created||nxIsoDate(c.created)<=PEND;
  const rows=r.rows.filter(x=>(x.visits>0||existed(x.c))&&!/^test\b/i.test(x.c.name||'')&&(r.person!=='all'||staffed.has(x.c.zone)));
  if(r.person!=='all'){const pz=personById(r.person)?.zone;if(pz){const have=new Set(rows.map(x=>x.c.id));
   (data.customers||[]).filter(c=>c.zone===pz&&!have.has(c.id)&&existed(c)&&!/^test\b/i.test(c.name||'')).forEach(c=>rows.push({c,visits:0,orders:0,payments:0}))}}
  const zmap={};
- rows.forEach(x=>{const z=x.c.zone||'Unassigned';(zmap[z]=zmap[z]||[]).push({id:x.c.id,name:x.c.name||'',city:tc(x.c.city),visits:x.visits||0,orders:x.orders||0,payment:x.payments||0,isNew:String(x.c.created||'').startsWith(r.month)})});
+ rows.forEach(x=>{const z=x.c.zone||'Unassigned';(zmap[z]=zmap[z]||[]).push({id:x.c.id,name:x.c.name||'',city:tc(x.c.city),visits:x.visits||0,orders:x.orders||0,payment:x.payments||0,isNew:nxIsoDate(x.c.created).startsWith(r.month)})});
  const expBy={};e.rows.forEach(x=>{const z=x.p?.zone||x.c?.zone||'Unassigned',o=expBy[z]=expBy[z]||{amt:0,claims:0,days:0};o.amt+=Number(x.total)||0;o.claims++;o.days+=Number(x.days)||0});
  const TE=e.rows.reduce((o,x)=>({amt:o.amt+(Number(x.total)||0),claims:o.claims+1,days:o.days+(Number(x.days)||0)}),{amt:0,claims:0,days:0});
  const zonePerson=z=>r.person!=='all'?personName(r.person):([...new Set((data.salespeople||[]).filter(p=>p.zone===z).map(p=>p.name))].join(', ')||'—');
@@ -5645,6 +5645,17 @@ const inr=n=>Math.round(Number(n)||0).toLocaleString('en-IN'),rs=n=>'Rs. '+inr(n
 const pc=(a,b)=>b?100*a/b:0,st=n=>n===1?'1 store':inr(n)+' stores';
 const tc=s=>String(s||'').trim().replace(/,+$/,'').toLowerCase().replace(/\b\w/g,m=>m.toUpperCase())||'Unknown';
 const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+/* a customer's added date in any stored format -> YYYY-MM-DD ('' when unreadable) */
+const MONS={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+window.nxIsoDate=function(v){
+ if(v==null||v==='')return '';if(v instanceof Date&&!isNaN(v))return isoD(v);
+ if(typeof v==='number'||/^\d{5}(\.\d+)?$/.test(String(v).trim())){const n=Number(v);if(n>20000&&n<80000){const d=new Date(Math.round((n-25569)*864e5));return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`}}
+ const s=String(v).trim();let m;const p2=n=>String(n).padStart(2,'0');
+ if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))return `${m[1]}-${p2(m[2])}-${p2(m[3])}`;
+ if(m=s.match(/^(\d{1,2})[-\/. ]([A-Za-z]{3,4})[A-Za-z]*[-\/. ,]+(\d{2,4})/)){const mo=MONS[m[2].toLowerCase()];let y=+m[3];if(y<100)y+=2000;if(mo)return `${y}-${p2(mo)}-${p2(m[1])}`}
+ if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/)){let d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=2000;if(mo>12&&d<=12)[d,mo]=[mo,d];return `${y}-${p2(mo)}-${p2(d)}`}
+ const t=Date.parse(s);return isNaN(t)?'':isoD(new Date(t));
+};
 const monLabel=m=>new Date(m+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
 const shortMon=m=>new Date(m+'-01T12:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
 
@@ -5662,7 +5673,7 @@ function prevPeriod(month){
 function periodStats(month,range,person,zone,customer){
  person=person||'all';zone=zone||'all';customer=customer||'all';
  const inP=d=>!!d&&(range?(d>=range[0]&&d<=range[1]):String(d).startsWith(month));
- const PEND=range?range[1]:month+'-31',existed=c=>!c.created||String(c.created).slice(0,10)<=PEND;
+ const PEND=range?range[1]:month+'-31',existed=c=>!c.created||nxIsoDate(c.created)<=PEND;
  const custs=(data.customers||[]).filter(c=>(person==='all'||c.salespersonId===person||data.visits.some(v=>v.personId===person&&v.customerId===c.id))&&(zone==='all'||c.zone===zone)&&(customer==='all'||c.id===customer));
  let rows=custs.map(c=>{const vs=data.visits.filter(v=>v.customerId===c.id&&inP(v.date)&&(person==='all'||v.personId===person)&&(zone==='all'||personById(v.personId)?.zone===zone));
   return {c,visits:vs.length,orders:vs.reduce((n,v)=>n+amt(v.orderCount),0),payments:vs.reduce((n,v)=>n+amt(v.amount),0)}});
@@ -5670,7 +5681,7 @@ function periodStats(month,range,person,zone,customer){
  rows=rows.filter(x=>(x.visits>0||existed(x.c))&&!/^test\b/i.test(x.c.name||'')&&(person!=='all'||staffed.has(x.c.zone)));
  if(person!=='all'&&(zone==='all'||!zone)){const pz=personById(person)?.zone;if(pz){const have=new Set(rows.map(x=>x.c.id));
   (data.customers||[]).filter(c=>c.zone===pz&&!have.has(c.id)&&existed(c)&&(customer==='all'||c.id===customer)&&!/^test\b/i.test(c.name||'')).forEach(c=>rows.push({c,visits:0,orders:0,payments:0}))}}
- const zmap={};rows.forEach(x=>{const z=x.c.zone||'Unassigned';(zmap[z]=zmap[z]||[]).push({name:x.c.name||'',city:tc(x.c.city),visits:x.visits,orders:x.orders,payment:x.payments,isNew:inP(x.c.created)})});
+ const zmap={};rows.forEach(x=>{const z=x.c.zone||'Unassigned';(zmap[z]=zmap[z]||[]).push({name:x.c.name||'',city:tc(x.c.city),visits:x.visits,orders:x.orders,payment:x.payments,isNew:inP(nxIsoDate(x.c.created))})});
  const er=typeof expensesReportRows==='function'?expensesReportRows(range?month:month,person,zone,customer,range):[];
  const expBy={};er.forEach(x=>{const z=x.p?.zone||x.c?.zone||'Unassigned',e=expBy[z]=expBy[z]||{amt:0,claims:0,days:0};e.amt+=Number(x.total)||0;e.claims++;e.days+=Number(x.days)||0});
  const TE=er.reduce((e,x)=>({amt:e.amt+(Number(x.total)||0),claims:e.claims+1,days:e.days+(Number(x.days)||0)}),{amt:0,claims:0,days:0});
