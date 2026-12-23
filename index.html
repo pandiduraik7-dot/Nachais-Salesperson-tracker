@@ -927,6 +927,18 @@ select.scx-yn.y-visit{background-color:#e8efff}select.scx-yn.y-expo{background-c
 .ec-draft-status.err{color:#b91c1c;font-weight:600}
 [data-theme="dark"] .ec-draft{background:rgba(59,108,246,.12);border-color:rgba(59,108,246,.35)}
 [data-theme="dark"] .ec-draft-status{color:inherit}
+/* month-on-month */
+.mom-cap{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.mom-all{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.mom-zones{display:grid;gap:12px}.mom-zones.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mom-z{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.mom-zh{display:flex;gap:8px;align-items:center;margin-bottom:4px}.mom-zh .muted{margin-left:auto}
+.vd-table.mom td,.vd-table.mom th{padding:7px 10px}
+.t-good{color:#15803d}.t-bad{color:#b91c1c}.t-neutral,.t-flat{color:#6b7280}
+.mom-tri{display:inline-block;width:0;height:0;margin-right:5px;vertical-align:middle;border-left:5px solid transparent;border-right:5px solid transparent}
+.mom-tri.up{border-bottom:8px solid currentColor}.mom-tri.down{border-top:8px solid currentColor}
+.mom-tri.flat{width:10px;height:2px;border:0;background:currentColor}
+@media (max-width:760px){.mom-zones.two{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -1740,10 +1752,15 @@ function buildVisitMgmtPdf(r){
   [`Existing customers visited`,T.exist_visited,`Registered before this period`],[`New customers visited`,T.new_visited,`Registered in this period`],[`Total visits`,T.visits,`${T.revisits} repeat visits · ${T.vps.toFixed(2)} per store`],
   [`Order quantity`,inr(T.orders),`pcs from ${st(T.order_stores)}`],[`Payment collected`,lakh(T.payment),`${rs(T.payment)} from ${st(T.pay_stores)}`],[`Total expenses`,rs(TE.amt),`${TE.claims} claim${TE.claims===1?'':'s'}`+(T.payment?` · ${pct(TE.amt,T.payment).toFixed(1)}% of collections`:'')]]
   .forEach((k,i)=>kpi(ML+(i%3)*(kw+3),y+Math.floor(i/3)*(kh+3),kw,kh,k[0],k[1],k[2],k[3]));
- y+=3*(kh+3)+6;y=h2('Key findings',y);let by=y;y=bullets(F,ML+4,y+4.5,CW-8);box(ML,by,CW,y-by+1);y+=8;
+ y+=3*(kh+3)+6;let by;
+ const K={doc,header,footer,h2,h3,box,bullets,rich,kpi,font,color,fill,draw,tblStyle,ML,MR,CW,PW,PH,BOTTOM,NAVY,RED,INK,MUTED,LINE,BG,SOFT};
+ let MOM=null;try{MOM=window.NX&&NX.momData?NX.momData(r,Z,T,TE):null}catch(e){console.error('month-on-month',e)}
+ if(MOM){y=NX.momFindingsPdf(K,y,MOM)}else{
+ y=h2('Key findings',y);by=y;y=bullets(F,ML+4,y+4.5,CW-8);box(ML,by,CW,y-by+1);y+=8;
  if(A.length&&y+A.length*5.2+24>BOTTOM){footer('Executive summary');doc.addPage();y=header()}
  if(A.length){y=h2('Where to focus next period',y);by=y;y=bullets(A,ML+4,y+4.5,CW-8);font('normal',7.5);color(MUTED);
   doc.text('The portal does not record why a store was not visited, so these are coverage gaps only. Confirm the reasons with each zone.',ML+4,y+0.5);y+=3;box(ML,by,CW,y-by+1)}
+}
  footer('Executive summary');
 
  // ---------- page 2: zone scorecard (skipped when the filters leave a single zone)
@@ -1765,6 +1782,7 @@ function buildVisitMgmtPdf(r){
  e1=mini('Total expenses',Z.map(z=>[z.zone,z.exp.amt]),rs,ML,y);e2=mini('Productive visits',Z.map(z=>[z.zone,z.s.productivity]),v=>v.toFixed(0)+'%',ML+half+6,y,'Share of visited stores that gave an order or a payment.');
  footer('Zone scorecard')}
 
+ if(MOM){try{NX.momPagePdf(K,MOM)}catch(e){console.error('month-on-month page',e)}}
  // ---------- one page per zone
  Z.forEach(z=>{const s=z.s;doc.addPage();y=header(z.zone+' · '+z.person);
   fill(NAVY);font('bold',9);const tw=doc.getTextWidth(z.zone)+5;doc.roundedRect(ML,y-0.8,tw,6.4,1.2,1.2,'F');color([255,255,255]);doc.text(z.zone,ML+2.5,y+3.8);
@@ -5050,7 +5068,16 @@ NX.pages.dash=function(){if(NX.noDash&&NX.noDash()){currentPage=NX.homeKey();set
  const k9=[tile('Stores in territory',inr(T.stores),`Customers assigned to ${Z.length} ${Z.length===1?'zone':'zones'}`),tile('Stores visited',inr(T.visited),`${T.coverage.toFixed(1)}% coverage`),tile('Stores not visited',inr(T.not_visited),`${(100-T.coverage).toFixed(1)}% of territory`,1),
   tile('Existing customers visited',inr(T.exist_visited),'Registered before this period'),tile('New customers visited',inr(T.new_visited),'Registered in this period'),tile('Total visits',inr(T.visits),`${T.revisits} repeat visits · ${T.vps.toFixed(2)} per store`),
   tile('Order quantity',inr(T.orders),`pcs from ${st(T.order_stores)}`),tile('Payment collected',lakh(T.payment),`${rs(T.payment)} from ${st(T.pay_stores)}`),tile('Total expenses',rs(TE.amt),`${TE.claims} claim${TE.claims===1?'':'s'}`+(T.payment?` · ${pc(TE.amt,T.payment).toFixed(1)}% of collections`:''))].join('');
- const findings=`<div class="vd-two wide">${panel('Key findings',`<ul class="vd-list">${F.map(t=>`<li>${md(t)}</li>`).join('')}</ul>`)}${A.length?panel('Where to focus next period',`<ul class="vd-list">${A.map(t=>`<li>${md(t)}</li>`).join('')}</ul><div class="vd-note">The portal does not record why a store was not visited, so these are coverage gaps only. Confirm the reasons with each zone.</div>`):''}</div>`;
+ let M=null;try{M=NX.momData?NX.momData(D.r,Z,T,TE):null}catch(e){console.error(e)}
+ const rsx=t=>md(String(t).replace(/Rs\. /g,'₹'));
+ const tri=t=>`<i class="mom-tri ${t.tone} ${t.dir>0?'up':t.dir<0?'down':'flat'}" aria-hidden="true"></i>`;
+ const tw=t=>t.tone==='good'?'Improved':t.tone==='bad'?'Declined':t.tone==='flat'?'No change':'Changed';
+ const findings=M?panel('Key findings',`<div class="mom-all"><div class="mom-cap">All zones in this report</div><ul class="vd-list">${M.overall.map(t=>`<li>${rsx(t)}</li>`).join('')}</ul></div>
+  <div class="mom-zones ${M.zones.length>1?'two':''}">${M.zones.map(z=>`<div class="mom-z"><div class="mom-zh"><span class="vd-badge">${E(z.zone)}</span><b>${E(z.person)}</b><span class="muted small">Coverage ${z.coverage.toFixed(0)}%</span></div><ul class="vd-list">${z.items.map(t=>`<li>${rsx(t)}</li>`).join('')}</ul></div>`).join('')}</div>
+  <div class="vd-note">The portal does not record why a store was not visited, so these are coverage gaps only. Confirm the reasons with each zone.</div>`)
+  :`<div class="vd-two wide">${panel('Key findings',`<ul class="vd-list">${F.map(t=>`<li>${md(t)}</li>`).join('')}</ul>`)}${A.length?panel('Where to focus next period',`<ul class="vd-list">${A.map(t=>`<li>${md(t)}</li>`).join('')}</ul>`):''}</div>`;
+ const momP=M?panel(`Month-on-month comparison · ${E(M.P.curLabel)} vs ${E(M.P.label)}`,`<div class="table-wrap"><table class="vd-table mom"><thead><tr><th>Metric</th><th class="num">${E(M.P.short)}</th><th class="num">${E(M.P.curShort)}</th><th class="num">Change</th><th class="num">% change</th><th>Trend</th></tr></thead><tbody>${M.metrics.map(m=>`<tr><td><b>${E(m.l)}</b></td><td class="num">${E(m.prevT.replace('Rs. ','₹'))}</td><td class="num"><b>${E(m.curT.replace('Rs. ','₹'))}</b></td><td class="num t-${m.tone}">${E(m.abs.replace('Rs. ','₹'))}</td><td class="num t-${m.tone}">${E(m.pct)}</td><td class="t-${m.tone}">${tri(m)}<b>${tw(m)}</b></td></tr>`).join('')}</tbody></table></div>
+  <h4 class="vd-h4" style="margin-top:22px">By zone</h4><div class="table-wrap"><table class="vd-table mom"><thead><tr><th>Zone</th><th class="num">Shop visits</th><th class="num">Coverage</th><th class="num">Order qty (pcs)</th><th class="num">Payments</th><th class="num">Expenses</th></tr></thead><tbody>${M.zrows.map(z=>`<tr><td><b>${E(z.zone)}</b><div class="muted small">${E(z.person)}</div></td>${[z.visits,z.coverage,z.orders,z.payment,z.expenses].map(c=>`<td class="num"><b>${E(c.t.replace('Rs. ','₹'))}</b><div class="small t-${c.tone}">${c.pt==='—'?'no data last period':tri(c)+E(c.pct!=='—'?c.pct:c.abs).replace('Rs. ','₹')}</div></td>`).join('')}</tr>`).join('')}</tbody></table></div>`):'';
  let score='';
  if(Z.length>1){
   score=panel('Zone scorecard',`<div class="table-wrap"><table class="vd-table score"><thead><tr><th>Zone</th><th>Salesperson</th><th class="num">Stores</th><th class="num">Visited</th><th class="num">Existing</th><th class="num">New</th><th class="num">Not visited</th><th class="num">Coverage</th><th class="num">Visits</th><th class="num">Order qty</th><th class="num">Payment</th><th class="num">Expenses</th><th class="num">Pay share</th></tr></thead><tbody>${Z.map(z=>`<tr data-vdz="${E(z.zone)}" class="click"><td><b>${E(z.zone)}</b></td><td>${E(z.person)}</td><td class="num">${z.s.stores}</td><td class="num">${z.s.visited}</td><td class="num">${z.s.exist_visited}</td><td class="num">${z.s.new_visited}</td><td class="num">${z.s.not_visited}</td><td class="num">${z.s.coverage.toFixed(0)}%</td><td class="num">${z.s.visits}</td><td class="num">${inr(z.s.orders)}</td><td class="num ${z.s.payment===0?'bad':''}">${rs(z.s.payment)}</td><td class="num">${rs(z.exp.amt)}</td><td class="num">${pc(z.s.payment,T.payment).toFixed(0)}%</td></tr>`).join('')}<tr class="total"><td><b>All zones</b></td><td></td><td class="num">${T.stores}</td><td class="num">${T.visited}</td><td class="num">${T.exist_visited}</td><td class="num">${T.new_visited}</td><td class="num">${T.not_visited}</td><td class="num">${T.coverage.toFixed(0)}%</td><td class="num">${T.visits}</td><td class="num">${inr(T.orders)}</td><td class="num">${rs(T.payment)}</td><td class="num">${rs(TE.amt)}</td><td class="num">100%</td></tr></tbody></table></div>`,'<span class="muted small">Click a zone for its detail</span>')
@@ -5059,7 +5086,7 @@ NX.pages.dash=function(){if(NX.noDash&&NX.noDash()){currentPage=NX.homeKey();set
  }
  const sel=Z.find(z=>z.zone===s.z)||Z[0];
  const zt=Z.length>1?`<div class="vd-ztabs" role="tablist">${Z.map(z=>`<button role="tab" aria-selected="${z===sel}" class="${z===sel?'active':''}" data-vdz="${E(z.zone)}">${E(z.zone)}<span>${z.s.coverage.toFixed(0)}%</span></button>`).join('')}</div>`:'';
- return `${head}${filters}<div class="vd-kpis k3">${k9}</div>${findings}${score}<section class="panel vd-panel" id="vdZoneDetail"><div class="panel-head"><h2>Zone detail</h2></div><div class="panel-body">${zt}${zoneDetail(sel,T)}</div></section>`;
+ return `${head}${filters}<div class="vd-kpis k3">${k9}</div>${findings}${score}${momP}<section class="panel vd-panel" id="vdZoneDetail"><div class="panel-head"><h2>Zone detail</h2></div><div class="panel-body">${zt}${zoneDetail(sel,T)}</div></section>`;
 };
 
 document.addEventListener('change',e=>{const t=e.target;if(!t?.id)return;const s=VD();
@@ -5600,6 +5627,210 @@ NX.afterLegacy.expenses=function(){prevAfter&&prevAfter.apply(this,arguments);
 };
 document.addEventListener('click',e=>{const c=e.target.closest?.('[data-ecdraft]');if(c){const id=c.dataset.ecdraft;window.showExpenseClaimModal(id==='new'?null:data.expenseClaims.find(x=>x.id===id)||null);return}
  const d=e.target.closest?.('[data-ecdraftdel]');if(d){NX.confirm('Discard unsaved entries?','The auto-saved entries for this claim will be deleted from this device.',()=>{try{localStorage.removeItem(key(d.dataset.ecdraftdel))}catch(x){}renderPage()},'Discard')}});
+})();
+
+/* ---- mod_mom.js ---- */
+/* =====================================================================
+   MONTHLY VISIT REPORT — month-on-month comparison and zone-wise findings
+   Used by the PDF (page 1 findings, page 3 comparison) and the on-screen dashboard.
+   The previous period is recalculated from portal data with the same filters and
+   the same calculations as the report itself.
+   ===================================================================== */
+(function(){
+const amt=v=>typeof expenseAmount==='function'?expenseAmount(v):(Number(v)||0);
+const inr=n=>Math.round(Number(n)||0).toLocaleString('en-IN'),rs=n=>'Rs. '+inr(n),lakh=n=>'Rs. '+((Number(n)||0)/100000).toFixed(2)+' L';
+const pc=(a,b)=>b?100*a/b:0,st=n=>n===1?'1 store':inr(n)+' stores';
+const tc=s=>String(s||'').trim().replace(/,+$/,'').toLowerCase().replace(/\b\w/g,m=>m.toUpperCase())||'Unknown';
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const monLabel=m=>new Date(m+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+const shortMon=m=>new Date(m+'-01T12:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+
+/* previous period: the month before, or for a date range the same number of days just before it */
+function prevPeriod(month){
+ if(/^\d{4}-\d{2}$/.test(month)){const[y,m]=month.split('-').map(Number);const d=new Date(y,m-2,1);const p=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  return {month:p,range:null,label:monLabel(p),short:shortMon(p),curLabel:monLabel(month),curShort:shortMon(month)}}
+ const [a,b]=String(month).split(/\s+to\s+/);if(!a||!b)return null;
+ const A=new Date(a+'T12:00:00'),B=new Date(b+'T12:00:00'),n=Math.round((B-A)/864e5)+1,pe=new Date(A.getTime()-864e5),ps=new Date(pe.getTime()-(n-1)*864e5);
+ const f=x=>x.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+ return {month:`${isoD(ps)} to ${isoD(pe)}`,range:[isoD(ps),isoD(pe)],label:`${f(ps)} – ${f(pe)}`,short:`${f(ps)} – ${f(pe)}`,curLabel:`${f(A)} – ${f(B)}`,curShort:`${f(A)} – ${f(B)}`};
+}
+
+/* same rows and calculations as the report, for any period */
+function periodStats(month,range,person,zone,customer){
+ person=person||'all';zone=zone||'all';customer=customer||'all';
+ const inP=d=>!!d&&(range?(d>=range[0]&&d<=range[1]):String(d).startsWith(month));
+ const custs=(data.customers||[]).filter(c=>(person==='all'||c.salespersonId===person||data.visits.some(v=>v.personId===person&&v.customerId===c.id))&&(zone==='all'||c.zone===zone)&&(customer==='all'||c.id===customer));
+ let rows=custs.map(c=>{const vs=data.visits.filter(v=>v.customerId===c.id&&inP(v.date)&&(person==='all'||v.personId===person)&&(zone==='all'||personById(v.personId)?.zone===zone));
+  return {c,visits:vs.length,orders:vs.reduce((n,v)=>n+amt(v.orderCount),0),payments:vs.reduce((n,v)=>n+amt(v.amount),0)}});
+ const staffed=new Set((data.salespeople||[]).map(p=>p.zone));
+ rows=rows.filter(x=>!/^test\b/i.test(x.c.name||'')&&(person!=='all'||staffed.has(x.c.zone)));
+ if(person!=='all'&&(zone==='all'||!zone)){const pz=personById(person)?.zone;if(pz){const have=new Set(rows.map(x=>x.c.id));
+  (data.customers||[]).filter(c=>c.zone===pz&&!have.has(c.id)&&(customer==='all'||c.id===customer)&&!/^test\b/i.test(c.name||'')).forEach(c=>rows.push({c,visits:0,orders:0,payments:0}))}}
+ const zmap={};rows.forEach(x=>{const z=x.c.zone||'Unassigned';(zmap[z]=zmap[z]||[]).push({name:x.c.name||'',city:tc(x.c.city),visits:x.visits,orders:x.orders,payment:x.payments,isNew:inP(x.c.created)})});
+ const er=typeof expensesReportRows==='function'?expensesReportRows(range?month:month,person,zone,customer,range):[];
+ const expBy={};er.forEach(x=>{const z=x.p?.zone||x.c?.zone||'Unassigned',e=expBy[z]=expBy[z]||{amt:0,claims:0,days:0};e.amt+=Number(x.total)||0;e.claims++;e.days+=Number(x.days)||0});
+ const TE=er.reduce((e,x)=>({amt:e.amt+(Number(x.total)||0),claims:e.claims+1,days:e.days+(Number(x.days)||0)}),{amt:0,claims:0,days:0});
+ const Z=Object.keys(zmap).map(z=>({zone:z,stores:zmap[z],s:stats(zmap[z]),exp:expBy[z]||{amt:0,claims:0,days:0}}));
+ return {Z,T:stats([].concat(...Z.map(z=>z.stores))),TE};
+}
+function stats(s){const v=s.filter(x=>x.visits>0),o={stores:s.length,visited:v.length,new_visited:v.filter(x=>x.isNew).length,exist_visited:v.filter(x=>!x.isNew).length,visits:0,orders:0,payment:0,order_stores:0,pay_stores:0,productive:0};
+ s.forEach(x=>{o.visits+=x.visits;o.orders+=x.orders;o.payment+=x.payment;if(x.orders>0)o.order_stores++;if(x.payment>0)o.pay_stores++;if(x.orders>0||x.payment>0)o.productive++});
+ o.not_visited=o.stores-o.visited;o.coverage=pc(o.visited,o.stores);o.revisits=o.visits-o.visited;o.productivity=pc(o.productive,o.visited);return o}
+
+/* metric list for the comparison page. better: 'up' = higher is better, 'down' = lower is better, null = neutral */
+const METRICS=[
+ ['Shop visits (total)',(s)=>s.T.visits,'n','up'],
+ ['Stores visited',(s)=>s.T.visited,'n','up'],
+ ['Shop coverage',(s)=>s.T.coverage,'pct','up'],
+ ['Stores not visited',(s)=>s.T.not_visited,'n','down'],
+ ['Stores in territory',(s)=>s.T.stores,'n',null],
+ ['Existing customers visited',(s)=>s.T.exist_visited,'n','up'],
+ ['New customers visited',(s)=>s.T.new_visited,'n','up'],
+ ['Repeat visits',(s)=>s.T.revisits,'n',null],
+ ['Order quantity (pcs)',(s)=>s.T.orders,'n','up'],
+ ['Stores with orders',(s)=>s.T.order_stores,'n','up'],
+ ['Payments collected',(s)=>s.T.payment,'rs','up'],
+ ['Stores with payments',(s)=>s.T.pay_stores,'n','up'],
+ ['Productive visits',(s)=>s.T.productivity,'pct','up'],
+ ['Payment per visit',(s)=>s.T.visits?s.T.payment/s.T.visits:0,'rs','up'],
+ ['Total expenses',(s)=>s.TE.amt,'rs','down'],
+ ['Expense claims',(s)=>s.TE.claims,'n',null],
+ ['Field days (claims)',(s)=>s.TE.days,'n',null],
+ ['Expenses as % of collections',(s)=>s.T.payment?pc(s.TE.amt,s.T.payment):null,'pct','down']
+];
+const fmtV=(v,k)=>v==null?'—':k==='pct'?v.toFixed(1)+'%':k==='rs'?rs(v):inr(v);
+const sign=n=>n>0?'+':n<0?'-':'';
+/* change between two values: {abs text, pct text, dir:-1/0/1, tone:'good'|'bad'|'flat'|'neutral'} */
+function change(cur,prev,kind,better){
+ if(cur==null||prev==null)return {abs:'—',pct:'—',dir:0,tone:'flat',p:null};
+ const d=cur-prev,dir=Math.abs(d)<1e-9?0:d>0?1:-1;
+ const abs=kind==='pct'?`${sign(d)}${Math.abs(d).toFixed(1)} pts`:kind==='rs'?`${sign(d)}${rs(Math.abs(d))}`:`${sign(d)}${inr(Math.abs(d))}`;
+ const pv=prev?100*d/Math.abs(prev):null;
+ const pt=kind==='pct'?'—':pv==null?(cur?'new':'—'):`${sign(pv)}${Math.abs(pv).toFixed(1)}%`;
+ const tone=!dir?'flat':!better?'neutral':((better==='up')===(dir>0))?'good':'bad';
+ return {abs,pct:pt,dir,tone,pv};
+}
+/* short "+12%" style change for findings */
+const chg=(c,p,kind)=>{if(p==null)return 'n/a';if(kind==='pct'){const d=c-p;return `${sign(d)}${Math.abs(d).toFixed(0)} pts`}if(!p)return c?'new':'no change';const x=100*(c-p)/p;return Math.abs(x)<0.5?'no change':`${sign(x)}${Math.abs(x).toFixed(0)}%`};
+
+/* everything the report needs for the comparison and the findings */
+NX.momData=function(r,Z,T,TE){
+ const P=prevPeriod(r.month);if(!P)return null;
+ const prev=periodStats(P.month,P.range,r.person,r.zone,r.customer),cur={Z,T,TE};
+ const pz=z=>prev.Z.find(x=>x.zone===z.zone)||null;
+ const metrics=METRICS.map(([l,f,k,b])=>{const c=f(cur),p=f(prev);return {l,cur:c,prev:p,kind:k,better:b,curT:fmtV(c,k),prevT:fmtV(p,k),...change(c,p,k,b)}});
+ const zrows=Z.map(z=>{const p=pz(z),ps=p?.s,pe=p?.exp;
+  const cell=(c,pv,k,b)=>({c,p:pv,t:fmtV(c,k),pt:pv==null?'—':fmtV(pv,k),...change(c,pv,k,b)});
+  return {zone:z.zone,person:z.person,visits:cell(z.s.visits,ps?ps.visits:0,'n','up'),coverage:cell(z.s.coverage,ps?ps.coverage:null,'pct','up'),orders:cell(z.s.orders,ps?ps.orders:0,'n','up'),payment:cell(z.s.payment,ps?ps.payment:0,'rs','up'),expenses:cell(z.exp.amt,pe?pe.amt:0,'rs','down')}});
+ const zl=z=>`${z.zone} (${z.person})`,multi=Z.length>1;
+ const hasPrev=prev.T.visits>0||prev.TE.claims>0||prev.T.payment>0;
+ /* ---- overall findings ---- */
+ const O=[];
+ O.push(`**${T.visited} of ${st(T.stores)} (${T.coverage.toFixed(0)}%)** were visited in this period; **${st(T.not_visited)} were not visited at all.**`);
+ if(hasPrev)O.push(`Compared with **${P.label}**: shop visits **${inr(prev.T.visits)} to ${inr(T.visits)} (${chg(T.visits,prev.T.visits)})**, coverage **${prev.T.coverage.toFixed(0)}% to ${T.coverage.toFixed(0)}% (${chg(T.coverage,prev.T.coverage,'pct')})**, orders **${chg(T.orders,prev.T.orders)}**, payments **${chg(T.payment,prev.T.payment)}**, expenses **${chg(TE.amt,prev.TE.amt)}**.`);
+ else O.push(`No visits, payments or expense claims were recorded in **${P.label}**, so there is no month-on-month baseline.`);
+ if(hasPrev&&!P.range&&r.month===todayISO().slice(0,7))O.push(`**${P.curLabel} is still in progress** (data up to ${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}), so it is being compared with a full month.`);
+ if(multi&&hasPrev){
+  const mv=zrows.map(z=>({z,k:'payments',d:z.payment.c-z.payment.p,t:chg(z.payment.c,z.payment.p)})).concat(zrows.map(z=>({z,k:'visits',d:(z.visits.c-z.visits.p)*(T.payment/Math.max(1,T.visits)),t:chg(z.visits.c,z.visits.p)})));
+  const up=mv.filter(x=>x.d>0).sort((a,b)=>b.d-a.d)[0],dn=mv.filter(x=>x.d<0).sort((a,b)=>a.d-b.d)[0];
+  if(up||dn){const t=[up?`Biggest improvement: **${up.z.zone}** ${up.k} **${up.t}**`:'',dn?`biggest decline: **${dn.z.zone}** ${dn.k} **${dn.t}**`:''].filter(Boolean).join('; ');O.push(t.charAt(0).toUpperCase()+t.slice(1)+'.')}
+  const best=Z.reduce((a,b)=>b.s.coverage>a.s.coverage?b:a),worst=Z.reduce((a,b)=>b.s.coverage<a.s.coverage?b:a);
+  if(best!==worst)O.push(`Zone performance gap: coverage ranges from **${best.s.coverage.toFixed(0)}% in ${zl(best)}** to **${worst.s.coverage.toFixed(0)}% in ${zl(worst)}**.`);
+ }
+ O.push(`**Total expenses: ${rs(TE.amt)}**`+(TE.claims?` from ${TE.claims} expense claim${TE.claims===1?'':'s'} (${TE.days} field days)`:' (no expense claims in this period)')+(T.payment&&TE.amt?`, which is **${pc(TE.amt,T.payment).toFixed(1)}% of collections**.`:'.'));
+ if(T.visited)O.push(`Only **${T.productive} of ${T.visited} visited stores (${T.productivity.toFixed(0)}%)** produced an order or a payment.`);
+ /* ---- findings per zone ---- */
+ const ratioT=T.payment?pc(TE.amt,T.payment):null;
+ const zones=Z.map(z=>{const s=z.s,p=pz(z),q=p?.s,items=[];
+  items.push(`**Highlights:** coverage **${s.coverage.toFixed(0)}%** (${s.visited} of ${st(s.stores)}), **${inr(s.visits)} visits**, **${inr(s.orders)} pcs** ordered, **${lakh(s.payment)}** collected, ${rs(z.exp.amt)} expenses${T.payment&&multi?` · ${pc(s.payment,T.payment).toFixed(0)}% of all collections`:''}.`);
+  if(hasPrev)items.push(`**vs ${P.short}:** visits ${chg(s.visits,q?q.visits:0)}, coverage ${q?chg(s.coverage,q.coverage,'pct'):'n/a'}, orders ${chg(s.orders,q?q.orders:0)}, payments ${chg(s.payment,q?q.payment:0)}, expenses ${chg(z.exp.amt,p?p.exp.amt:0)}.`);
+  const ach=[],att=[];
+  if(multi){if(Z.every(x=>x===z||x.s.coverage<s.coverage)&&s.coverage>0)ach.push('highest coverage of all zones');
+   if(Z.every(x=>x===z||x.s.payment<s.payment)&&s.payment>0)ach.push(`top collections (${pc(s.payment,T.payment).toFixed(0)}% of total)`);
+   if(Z.every(x=>x===z||x.s.orders<s.orders)&&s.orders>0)ach.push('most order quantity')}
+  if(s.coverage>=100&&s.stores)ach.push('every store visited');
+  if(q){const imp=(c,pv,l,th=10)=>{if(pv>0&&c>pv&&100*(c-pv)/pv>=th)ach.push(`${l} up ${chg(c,pv).replace(/^[+-]/,'')}`);else if(!pv&&c>0&&hasPrev)ach.push(`${l} started (none last month)`)};
+   imp(s.visits,q.visits,'visits');imp(s.orders,q.orders,'orders');imp(s.payment,q.payment,'payments');if(s.coverage-q.coverage>=5)ach.push(`coverage up ${chg(s.coverage,q.coverage,'pct').replace(/^[+-]/,'')}`);
+   const dec=(c,pv,l,th=10)=>{if(pv>0&&c<pv&&100*(pv-c)/pv>=th)att.push(`${l} down ${chg(c,pv).replace(/^[+-]/,'')}`)};
+   dec(s.visits,q.visits,'visits');dec(s.orders,q.orders,'orders');dec(s.payment,q.payment,'payments');if(q.coverage-s.coverage>=5)att.push(`coverage down ${(q.coverage-s.coverage).toFixed(0)} pts`)}
+  if(s.new_visited)ach.push(`${s.new_visited} new customer${s.new_visited===1?'':'s'} visited`);
+  if(multi&&T.coverage-s.coverage>=5)att.push(`coverage ${(T.coverage-s.coverage).toFixed(0)} pts below the overall ${T.coverage.toFixed(0)}%`);
+  if(s.payment===0&&s.stores)att.push('no payment recorded');
+  if(z.exp.amt>0&&s.payment===0)att.push(`${rs(z.exp.amt)} expenses with no collection`);
+  else if(ratioT!=null&&s.payment&&pc(z.exp.amt,s.payment)>ratioT*1.5&&pc(z.exp.amt,s.payment)>=2)att.push(`expenses are ${pc(z.exp.amt,s.payment).toFixed(1)}% of collections (overall ${ratioT.toFixed(1)}%)`);
+  if(p&&z.exp.amt>p.exp.amt*1.25&&z.exp.amt-p.exp.amt>=1000&&!(s.payment>(q?.payment||0)))att.push(`expenses up ${chg(z.exp.amt,p.exp.amt).replace(/^[+-]/,'')} without higher collections`);
+  if(s.visited&&s.productivity<30)att.push(`only ${s.productivity.toFixed(0)}% of visited stores ordered or paid`);
+  if(ach.length)items.push(`**Achievements:** ${ach.join('; ')}.`);
+  if(att.length)items.push(`**Performance gaps:** ${att.join('; ')}.`);
+  if(s.not_visited){const cold=Object.entries(z.s.cities||{}).filter(([,c])=>!c.visited).sort((a,b)=>b[1].stores-a[1].stores).slice(0,4);
+   items.push(`**Requires attention:** ${st(s.not_visited)} not visited`+(cold.length?`; towns with no visit at all: ${cold.map(([c,d])=>`${c} (${d.stores})`).join(', ')}.`:'.'))}
+  return {zone:z.zone,person:z.person,items,coverage:s.coverage}});
+ return {P,prev,cur,metrics,zrows,overall:O,zones,hasPrev};
+};
+
+/* ---------------- PDF: page 1 key findings (zone-wise) ---------------- */
+NX.momFindingsPdf=function(K,y,M){
+ const {doc,ML,CW,BOTTOM,h2,box,rich,font,color,fill,NAVY,MUTED,INK}=K;
+ const page=()=>{K.footer('Key findings');doc.addPage();return K.header()};
+ const two=M.zones.length>1,gap=4,bw=two?(CW-gap)/2:CW;
+ const lines=(t,w,fs)=>{font('normal',fs);return doc.splitTextToSize(String(t).replace(/\*\*/g,''),w).length};
+ // pick the largest text size that keeps all findings on this page; otherwise use the normal size and continue on the next page
+ const sizes=[[8.6,4.1,7.9,3.6],[8.2,3.85,7.6,3.4],[7.8,3.6,7.3,3.25],[7.5,3.45,7.0,3.1]];
+ const plan=([OF,OL,FS,LH])=>{const oh=M.overall.reduce((h,t)=>h+lines(t,CW-12,OF)*OL*1.05+1.1,0)+10.5;
+  const rows=[];for(let i=0;i<M.zones.length;i+=two?2:1){const row=M.zones.slice(i,i+(two?2:1));rows.push({row,h:Math.max(...row.map(z=>z.items.reduce((h,t)=>h+lines(t,bw-9.5,FS)*LH*1.05+0.9,0)))+12})}
+  return {oh,rows,total:7+oh+5+rows.reduce((h,r)=>h+r.h+3,0)}};
+ let S=sizes.find(sz=>y+plan(sz).total<=BOTTOM)||sizes[0];const [OF,OL,FS,LH]=S,PL=plan(S);
+ if(y+7+Math.min(PL.oh,40)>BOTTOM)y=page();
+ y=h2('Key findings',y);
+ font('bold',7.6);color(MUTED);doc.text('ALL ZONES IN THIS REPORT',ML+4,y+3.4,{charSpace:0.25});
+ let by=y,iy=y+8.6;M.overall.forEach(t=>{fill(INK);doc.circle(ML+5,iy-1.1,0.55,'F');iy=rich(t,ML+8,iy,CW-12,OF,OL)+1.1});y=iy;box(ML,by,CW,y-by+1);y+=5;
+ const drawZ=(z,x,yy,h)=>{fill(NAVY);font('bold',7.6);const tw=doc.getTextWidth(z.zone)+4;doc.roundedRect(x+3,yy+1.8,tw,4.6,1,1,'F');color([255,255,255]);doc.text(z.zone,x+5,yy+5.1);
+  font('bold',8.4);color(NAVY);const nm=doc.splitTextToSize(z.person,bw-tw-26)[0];doc.text(nm,x+5+tw,yy+5.2);font('normal',7);color(MUTED);doc.text(`Coverage ${z.coverage.toFixed(0)}%`,x+bw-3,yy+5.1,{align:'right'});
+  let zy=yy+10.6;z.items.forEach(t=>{fill(INK);doc.circle(x+4,zy-1,0.5,'F');zy=rich(t,x+6.5,zy,bw-9.5,FS,LH)+0.9});box(x,yy,bw,h)};
+ PL.rows.forEach(({row,h})=>{if(y+h>BOTTOM)y=page();row.forEach((z,j)=>drawZ(z,ML+j*(bw+gap),y,h));y+=h+3});
+ font('normal',7.5);color(MUTED);if(y+4<=BOTTOM){doc.text('The portal does not record why a store was not visited, so these are coverage gaps only. Confirm the reasons with each zone.',ML+1,y+1);y+=4}
+ return y;
+};
+
+/* ---------------- PDF: month-on-month comparison page ---------------- */
+NX.momPagePdf=function(K,M){
+ const {doc,ML,MR,PW,CW,h2,font,color,fill,draw,NAVY,INK,MUTED,LINE,BG,SOFT,tblStyle}=K;
+ const GREEN=[22,128,61],RED=[200,40,46],GREY=[120,126,144];
+ doc.addPage();let y=K.header();y=h2(`Month-on-month comparison · ${M.P.curLabel} vs ${M.P.label}`,y+1,11);
+ font('normal',8);color(MUTED);doc.text('Same filters and calculations as the rest of this report, recalculated for the previous period from portal data.',ML,y+0.5);y+=4;
+ // legend
+ const tri=(x,yy,dir,c,sz=1.6)=>{fill(c);if(dir>0)doc.triangle(x,yy+sz,x+sz*2,yy+sz,x+sz,yy-sz*0.6,'F');else if(dir<0)doc.triangle(x,yy-sz*0.6,x+sz*2,yy-sz*0.6,x+sz,yy+sz,'F');else doc.rect(x,yy-0.3,sz*2,0.9,'F')};
+ const toneC=t=>t==='good'?GREEN:t==='bad'?RED:GREY;const toneT=t=>t==='good'?'Improved':t==='bad'?'Declined':t==='flat'?'No change':'Changed';
+ let lx=ML;[['good','Improvement'],['bad','Decline'],['neutral','Change (neutral)'],['flat','No change']].forEach(([t,l])=>{tri(lx,y+1.2,t==='bad'?-1:t==='flat'?0:1,toneC(t));font('normal',7);color(MUTED);doc.text(l,lx+4.4,y+2.2);lx+=doc.getTextWidth(l)+10});y+=6;
+ doc.setCharSpace(0);
+ doc.autoTable({...tblStyle,startY:y,head:[['Metric',M.P.short,M.P.curShort,'Change','% change','Trend']],
+  body:M.metrics.map(m=>[m.l,m.prevT,m.curT,m.abs,m.pct,m.dir||m.tone==='flat'?toneT(m.tone):'—']),
+  styles:{...tblStyle.styles,fontSize:7.8,cellPadding:{top:1.7,bottom:1.7,left:1.8,right:1.8}},
+  columnStyles:{0:{fontStyle:'bold',cellWidth:56},1:{halign:'right'},2:{halign:'right',fontStyle:'bold'},3:{halign:'right'},4:{halign:'right'},5:{cellWidth:27,cellPadding:{left:7}}},
+  didParseCell:d=>{if(d.section==='head'&&d.column.index>=1&&d.column.index<=4)d.cell.styles.halign='right';
+   if(d.section==='body'){const m=M.metrics[d.row.index];if(d.column.index>=3)d.cell.styles.textColor=toneC(m.tone);if(d.column.index===5)d.cell.styles.fontStyle='bold';if(['Shop visits (total)','Shop coverage','Order quantity (pcs)','Payments collected','Total expenses'].includes(m.l))d.cell.styles.fillColor=[248,249,252]}},
+  didDrawCell:d=>{if(d.section==='body'&&d.column.index===5){const m=M.metrics[d.row.index];tri(d.cell.x+2,d.cell.y+d.cell.height/2,m.dir,toneC(m.tone))}}});
+ y=doc.lastAutoTable.finalY+7;
+ // zone-wise comparison (same metrics, one row per zone)
+ {
+  if(y+M.zrows.length*9+24>K.BOTTOM){K.footer('Month-on-month comparison');doc.addPage();y=K.header()}
+  y=h2('By zone',y,10);
+  const cs=z=>[z.visits,z.coverage,z.orders,z.payment,z.expenses];
+  doc.autoTable({...tblStyle,startY:y,head:[['Zone','Shop visits','Coverage','Order qty (pcs)','Payments','Expenses']],
+   body:M.zrows.map(z=>[`${z.zone}\n${z.person}`,...cs(z).map(c=>c.t)]),
+   styles:{...tblStyle.styles,fontSize:7.6,minCellHeight:9.6,valign:'top',cellPadding:{top:1.6,bottom:1.6,left:1.8,right:1.8}},
+   headStyles:{...tblStyle.headStyles,minCellHeight:0,valign:'middle'},
+   columnStyles:{0:{cellWidth:38},1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'}},
+   didParseCell:d=>{if(d.section==='head'&&d.column.index>=1)d.cell.styles.halign='right';if(d.section==='body'&&d.column.index===0)d.cell.styles.fontStyle='bold';if(d.section==='body'&&d.column.index>=1)d.cell.styles.fontStyle='bold'},
+   didDrawCell:d=>{if(d.section!=='body'||d.column.index<1)return;const c=cs(M.zrows[d.row.index])[d.column.index-1];
+    const t=c.pt==='—'?'no data last period':(c.pct!=='—'?c.pct:c.abs);const x2=d.cell.x+d.cell.width-1.8,y2=d.cell.y+d.cell.height-2;
+    font('normal',6.8);color(toneC(c.tone));doc.text(t,x2,y2,{align:'right'});if(c.pt!=='—')tri(x2-doc.getTextWidth(t)-3.6,y2-1,c.dir,toneC(c.tone),1.2)}});
+  y=doc.lastAutoTable.finalY+4;font('normal',7);color(MUTED);
+  doc.text(`Each cell: ${M.P.curShort} value, then the change against ${M.P.short} (% for counts and amounts, points for coverage).`,ML,y+1);
+ }
+ if(!M.hasPrev){y+=8;font('bold',8.5);color(RED);doc.text(`No visits, payments or claims were recorded in ${M.P.label}: every change is against zero.`,ML,y)}
+ K.footer('Month-on-month comparison');
+};
 })();
 
 })();
