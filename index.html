@@ -5233,8 +5233,8 @@ NX.claimTravelTarget=function(c){
 };
 NX.claimNotVisited=function(c){const T=NX.claimTravelTarget(c);return T.pending.length?T.pending.map(d=>`${d.district} (${d.pending} shop${d.pending===1?'':'s'})`).join(', ')+'.':(T.shops?'None - all allocated districts covered.':'No shops allocated.')};
 const TERMS=['Advances must be used only for travel-related expenses and not for personal use.','Previous pending amounts cannot be carried forward to the next claim.','If any executive submits fake details or bills, the company has the right to take action.',"If a driver travels with the sales executive, the room rent for the driver must not be deducted from the executive's allowance."];
-/* Visit register in the claim PDF: Zone 1 claims for now */
-NX.claimVisitRegisterOn=c=>{if(window.__nxVisitRegisterPreview||cfg().settings?.claimVisitRegister)return true;const z=c?.zone||personById(c?.personId)?.zone||'';return (typeof zoneName==='function'?zoneName(z):z)==='Zone 1'};  // Zone 1 only for now
+/* Visit register in the claim PDF: every zone */
+NX.claimVisitRegisterOn=()=>true;  // all zones
 NX.claimPdfExtra=function(doc,claim){
  const L=12,W=186,R=L+W,BOT=284,fs=10,lh=4.7;doc.addPage();
  const T=NX.claimTravelTarget(claim),p=T.person,mon=T.month?new Date(T.month+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'';
