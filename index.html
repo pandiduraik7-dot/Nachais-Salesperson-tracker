@@ -1580,7 +1580,7 @@ function showExpenseClaimModal(existing=null){
  <div class="field span2"><label>Permissible allowances (from Expense Allocation)</label><div class="notice" id="allowanceReference">Stay allowance and other limits are based on selected travel persons, their cadre, trip duration and whether one or two people are travelling. Calculated room rent remains editable.</div></div>
  <div class="field"><label>Stay allowance per day (₹)</label><input id="ecStayRate" type="number" min="0" step="0.01" value="${esc(c.stayRate??((Number(c.stayDays)||claimDays(c))?expenseAmount(c.roomRent)/(Number(c.stayDays)||claimDays(c)):650))}"></div><div class="field"><label>Outstation allowance permitted (₹)</label><input id="ecOutAllowance" type="number" min="0" step="0.01" value="${esc(c.outstationAllowancePermitted||0)}"></div><div class="field"><label>Transportation allowance (₹)</label><input id="ecTransportAllowance" type="number" min="0" step="0.01" value="${esc(c.transportAllowance||0)}"></div><div class="field"><label>Other permissible allowance (₹)</label><input id="ecAllowanceOthers" type="number" min="0" step="0.01" value="${esc(c.allowanceOthers||0)}"></div>
  <div class="field span2"><label>Expense Table</label><div class="sub">Room rent is initially calculated as stay allowance per day × trip days. You can edit the room-rent amount to match the actual stay.</div></div>
- ${f('ecBus','Bus fare (₹)','busFare')}<div class="field"><label>Bus fare notes</label><input id="ecBusNotes" value="${esc(c.busNotes||'')}"></div>${f('ecLocal','Local transportation — cab/auto/bus/bike (₹)','localTransport')}<div class="field"><label>Local transport notes</label><input id="ecLocalNotes" value="${esc(c.localNotes||'')}"></div>${f('ecRoom','Room rent (₹)','roomRent')}<div class="field"><label>Room rent notes</label><input id="ecRoomNotes" value="${esc(c.roomNotes||'')}"></div>${f('ecOut','Outstation allowance claimed (₹)','outstationAllowance')}<div class="field"><label>Outstation allowance notes</label><input id="ecOutNotes" value="${esc(c.outNotes||'')}"></div>${f('ecCar','Car and driver allowance (₹)','carDriver')}<div class="field"><label>Car / driver notes</label><input id="ecCarNotes" value="${esc(c.carNotes||'')}"></div><div class="field"><label>Bike — kilometres travelled</label><input id="ecBikeKm" type="number" min="0" step="0.1" value="${esc(c.bikeKm??'')}" placeholder="e.g. 120"></div><div class="field"><label>Bike allowance (₹) — ₹<span id="ecBikeRateTxt">${esc(c.bikeRate??bikeRateNow())}</span> per km</label><input id="ecBike" readonly value="${esc(expenseAmount(c.bikeAllowance).toFixed(2))}"><input id="ecBikeRate" type="hidden" value="${esc(c.bikeRate??bikeRateNow())}"></div><div class="field span2"><label>Bike notes</label><input id="ecBikeNotes" value="${esc(c.bikeNotes||'')}" placeholder="Route, e.g. Madurai – Melur – Madurai"></div>${f('ecPrint','Printouts (₹)','printouts')}<div class="field"><label>Printouts notes</label><input id="ecPrintNotes" value="${esc(c.printNotes||'')}"></div>${f('ecCng','C&G (₹)','cngExpense')}<div class="field"><label>C&G notes</label><input id="ecCngNotes" value="${esc(c.cngNotes||'')}"></div>${f('ecPetrol','Car petrol (₹)','carPetrol')}<div class="field"><label>Car petrol notes</label><input id="ecPetrolNotes" value="${esc(c.petrolNotes||'')}"></div>${f('ecToll','Tollgate (₹)','tollgate')}<div class="field"><label>Tollgate notes</label><input id="ecTollNotes" value="${esc(c.tollNotes||'')}"></div>${f('ecOther','Other expenses (₹)','otherExpenses')}<div class="field"><label>Other expense notes</label><input id="ecOtherNotes" value="${esc(c.otherNotes||'')}"></div>
+ ${f('ecBus','Bus fare (₹)','busFare')}<div class="field"><label>Bus fare notes</label><input id="ecBusNotes" value="${esc(c.busNotes||'')}"></div>${f('ecLocal','Local transportation — cab/auto/bus/bike (₹)','localTransport')}<div class="field"><label>Local transport notes</label><input id="ecLocalNotes" value="${esc(c.localNotes||'')}"></div><div class="field"><label>Bike km travelled (added to local transportation)</label><input id="ecBikeKm" type="number" min="0" step="0.1" value="${esc(c.bikeKm??'')}" placeholder="e.g. 120"></div><div class="field"><label>Bike amount (₹) — ₹<span id="ecBikeRateTxt">${esc(c.bikeRate??bikeRateNow())}</span> per km</label><input id="ecBike" readonly value="${esc(expenseAmount(c.bikeAllowance).toFixed(2))}"><input id="ecBikeRate" type="hidden" value="${esc(c.bikeRate??bikeRateNow())}"></div><div class="field span2"><label>Bike notes</label><input id="ecBikeNotes" value="${esc(c.bikeNotes||'')}" placeholder="Route, e.g. Madurai – Melur – Madurai"></div>${f('ecRoom','Room rent (₹)','roomRent')}<div class="field"><label>Room rent notes</label><input id="ecRoomNotes" value="${esc(c.roomNotes||'')}"></div>${f('ecOut','Outstation allowance claimed (₹)','outstationAllowance')}<div class="field"><label>Outstation allowance notes</label><input id="ecOutNotes" value="${esc(c.outNotes||'')}"></div>${f('ecCar','Car and driver allowance (₹)','carDriver')}<div class="field"><label>Car / driver notes</label><input id="ecCarNotes" value="${esc(c.carNotes||'')}"></div>${f('ecPrint','Other expenses — Printouts (₹)','printouts')}<div class="field"><label>Printouts notes</label><input id="ecPrintNotes" value="${esc(c.printNotes||'')}"></div>${f('ecCng','Other expenses — C&G (₹)','cngExpense')}<div class="field"><label>C&G notes</label><input id="ecCngNotes" value="${esc(c.cngNotes||'')}"></div>${f('ecPetrol','Other expenses — Car petrol (₹)','carPetrol')}<div class="field"><label>Car petrol notes</label><input id="ecPetrolNotes" value="${esc(c.petrolNotes||'')}"></div>${f('ecToll','Other expenses — Tollgate (₹)','tollgate')}<div class="field"><label>Tollgate notes</label><input id="ecTollNotes" value="${esc(c.tollNotes||'')}"></div>${f('ecOther','Other expenses — miscellaneous (₹)','otherExpenses')}<div class="field"><label>Other expense notes</label><input id="ecOtherNotes" value="${esc(c.otherNotes||'')}"></div>
  <div class="field"><label>Advance received from office (₹)</label><input id="ecAdvance" type="number" min="0" step="0.01" value="${esc(c.advance||0)}"></div>
  <div class="field"><label>Total expenses (₹)</label><input id="ecTotal" readonly value="${expenseTotal(c).toFixed(2)}"></div>
  <div class="field"><label>Balance (Advance − Expenses) (₹)</label><input id="ecBalance" readonly value="${(expenseAmount(c.advance)-expenseTotal(c)).toFixed(2)}"></div>
@@ -1606,6 +1606,10 @@ function createExpenseClaimPdf(claim){
  const outDays=claimDays(claim),outAmt=expenseAmount(claim.outstationAllowance),outBreak=outAmt>0&&outDays?`${pdfMoney(outAmt/outDays)}/day x ${outDays} day${outDays===1?'':'s'} = ${pdfMoney(outAmt)}`:'';
  const bikeBreak=expenseAmount(claim.bikeAllowance)>0?`${Number(claim.bikeKm)||0} km x ${pdfMoney(claim.bikeRate||bikeRateNow())}/km = ${pdfMoney(claim.bikeAllowance)}`:'';
  const withNote=(a,b)=>[a,b].filter(Boolean).join('\n');
+ const localBreak=bikeBreak?[expenseAmount(claim.localTransport)>0?`Cab/auto/bus: ${pdfMoney(claim.localTransport)}`:'',`Bike: ${bikeBreak}`].filter(Boolean).join('\n'):'';
+ const OX=[['Printouts','printouts','printNotes'],['C&G','cngExpense','cngNotes'],['Car Petrol','carPetrol','petrolNotes'],['Tollgate','tollgate','tollNotes']];
+ const otherAmt=expenseAmount(claim.otherExpenses)+OX.reduce((n,[,k])=>n+expenseAmount(claim[k]),0);
+ const otherBreak=OX.some(([,k])=>expenseAmount(claim[k])>0)?[...OX.filter(([,k])=>expenseAmount(claim[k])>0).map(([l,k,nk])=>`${l}: ${pdfMoney(claim[k])}${claim[nk]?' ('+claim[nk]+')':''}`),...(expenseAmount(claim.otherExpenses)>0?[`Other: ${pdfMoney(claim.otherExpenses)}`]:[])].join('\n'):'';
  const SIG_Y=275; // signature lines always sit at the bottom of the page
  // Build the page at a given scale; the largest scale whose content ends above the signatures is used, so the report fills one full page.
  const build=(fs,pad)=>{
@@ -1631,10 +1635,11 @@ function createExpenseClaimPdf(claim){
    columnStyles:{0:{cellWidth:16,halign:'center'},1:{cellWidth:80},2:{cellWidth:W-96}}});
   y=doc.lastAutoTable.finalY+5;
   doc.autoTable({...tbl,startY:y,head:[['Sl No.','Description','Amount (Rs.)','Notes']],
-   body:[['1','Bus Fare',pdfMoney(claim.busFare),claim.busNotes||''],['2','Local Transportation (Cab/Auto/Bus/Bike)',pdfMoney(claim.localTransport),claim.localNotes||''],['3','Room Rent',pdfMoney(claim.roomRent),claim.roomNotes||''],['4','Outstation Allowance',pdfMoney(claim.outstationAllowance),withNote(outBreak,claim.outNotes)],['5','Car and Driver Allowance',pdfMoney(claim.carDriver),claim.carNotes||''],['6','Bike Allowance',pdfMoney(claim.bikeAllowance),withNote(bikeBreak,claim.bikeNotes)],['7','Printouts',pdfMoney(claim.printouts),claim.printNotes||''],['8','C&G',pdfMoney(claim.cngExpense),claim.cngNotes||''],['9','Car Petrol',pdfMoney(claim.carPetrol),claim.petrolNotes||''],['10','Tollgate',pdfMoney(claim.tollgate),claim.tollNotes||''],['11','Other Expenses',pdfMoney(claim.otherExpenses),claim.otherNotes||'']],
+   body:[['1','Bus Fare',pdfMoney(claim.busFare),claim.busNotes||''],['2','Local Transportation (Cab/Auto/Bus/Bike)',pdfMoney(expenseAmount(claim.localTransport)+expenseAmount(claim.bikeAllowance)),withNote(localBreak,claim.localNotes)],['3','Room Rent',pdfMoney(claim.roomRent),claim.roomNotes||''],['4','Outstation Allowance',pdfMoney(claim.outstationAllowance),withNote(outBreak,claim.outNotes)],['5','Car and Driver Allowance',pdfMoney(claim.carDriver),claim.carNotes||''],['6','Other Expenses\n ',pdfMoney(otherAmt),withNote(otherBreak,claim.otherNotes)]],
    foot:[['','Total Expenses',{content:pdfMoney(total),styles:{halign:'right'}},'']],footStyles:{fillColor:[240,240,240],textColor:[0,0,0],fontStyle:'bold',fontSize:fs},
    columnStyles:{0:{cellWidth:16,halign:'center'},1:{cellWidth:80},2:{cellWidth:36,halign:'right'},3:{cellWidth:W-132}},
-   didParseCell:d=>{if(d.section==='head'&&d.column.index===2)d.cell.styles.halign='right';if(d.section==='foot'&&d.column.index===2)d.cell.styles.halign='right'}});
+   didParseCell:d=>{if(d.section==='head'&&d.column.index===2)d.cell.styles.halign='right';if(d.section==='foot'&&d.column.index===2)d.cell.styles.halign='right'},
+   didDrawCell:d=>{if(d.section==='body'&&d.row.index===5&&d.column.index===1){const fz=Math.max(6,fs-2.2);doc.setFont('helvetica','normal');doc.setFontSize(fz);doc.setTextColor(95);doc.text('(Printouts, C&G, Car Petrol, Tollgate)',d.cell.x+d.cell.padding('left'),d.cell.y+d.cell.height-d.cell.padding('bottom')-0.6);doc.setTextColor(25);doc.setFontSize(fs)}}});
   y=doc.lastAutoTable.finalY+5;
   doc.autoTable({...tbl,startY:y,head:[['Advance Received from Office (Rs.)','Total Expenses (Rs.)','Balance (Rs.)','Order Generated (Pcs)','Payment Collected (Rs.)']],
    body:[[pdfMoney(advance),pdfMoney(total),pdfMoney(advance-total),String(claimOrders(claim)),pdfMoney(claimPayments(claim))]]});
@@ -1662,7 +1667,7 @@ function expensesReportRows(month,person='all',zone='all',customer='all',range=n
 }
 function opsReportsPage(){
  const tab=window.opsReportTab||'visits',monthVal=$('opsRepMonth')?.value||todayISO().slice(0,7),mode=$('opsRepMode')?.value||'month',from=$('opsRepFrom')?.value||todayISO().slice(0,7)+'-01',to=$('opsRepTo')?.value||todayISO(),month=mode==='custom'?`${from} to ${to}`:monthVal,person=$('opsRepPerson')?.value||'all',zone=$('opsRepZone')?.value||'all',customer=$('opsRepCustomer')?.value||'all';
- const visitRows=data.customers.filter(c=>(person==='all'||c.salespersonId===person||data.visits.some(v=>v.personId===person&&v.customerId===c.id))&&(zone==='all'||c.zone===zone)&&(customer==='all'||c.id===customer)).sort((a,b)=>a.name.localeCompare(b.name)).map((c,i)=>{const vs=data.visits.filter(v=>v.customerId===c.id&&(mode==='custom'?(v.date>=from&&v.date<=to):v.date.startsWith(monthVal))&&(person==='all'||v.personId===person)&&(zone==='all'||personById(v.personId)?.zone===zone));return {sn:i+1,c,visits:vs.length,orders:vs.reduce((n,v)=>n+expenseAmount(v.orderCount),0),payments:vs.reduce((n,v)=>n+expenseAmount(v.amount),0),persons:[...new Set(vs.map(v=>personName(v.personId)))].join(', ')||((person!=='all')?personName(person):'—')}});
+ const visitRows=data.customers.filter(c=>(person==='all'||c.salespersonId===person||data.visits.some(v=>v.personId===person&&v.customerId===c.id))&&(zone==='all'||c.zone===zone)&&(customer==='all'||c.id===customer)).sort((a,b)=>a.name.localeCompare(b.name)).map((c,i)=>{const vs=data.visits.filter(v=>v.customerId===c.id&&(mode==='custom'?(v.date>=from&&v.date<=to):v.date.startsWith(monthVal))&&(person==='all'||v.personId===person)&&(zone==='all'||personById(v.personId)?.zone===zone));return {sn:i+1,c,visits:vs.length,ov:vs.filter(v=>expenseAmount(v.orderCount)>0).length,orders:vs.reduce((n,v)=>n+expenseAmount(v.orderCount),0),payments:vs.reduce((n,v)=>n+expenseAmount(v.amount),0),persons:[...new Set(vs.map(v=>personName(v.personId)))].join(', ')||((person!=='all')?personName(person):'—')}});
  const expenseRows=expensesReportRows(monthVal,person,zone,customer,mode==='custom'?[from,to]:null);window.currentOpsVisitReport={month,rows:visitRows,person,zone,customer};window.currentOpsExpenseReport={month,rows:expenseRows,person,zone,customer};
  const tabs=`<div class="tabs" style="margin-bottom:15px"><button class="tab ${tab==='visits'?'active':''}" data-action="ops-report-tab" data-id="visits">Monthly Visit Report</button><button class="tab ${tab==='expenses'?'active':''}" data-action="ops-report-tab" data-id="expenses">Monthly Expenses Report</button></div>`;
  const filters=`<div class="toolbar report-filters" style="margin-bottom:16px"><select id="opsRepMode"><option value="month" ${mode==='month'?'selected':''}>Monthly</option><option value="custom" ${mode==='custom'?'selected':''}>Custom date range</option></select><label class="filter-label" style="${mode==='custom'?'display:none':''}">Month <input type="month" id="opsRepMonth" value="${esc(monthVal)}"></label>${mode==='custom'?`<label class="filter-label">From <input type="date" id="opsRepFrom" value="${esc(from)}"></label><label class="filter-label">To <input type="date" id="opsRepTo" value="${esc(to)}"></label>`:''}<select id="opsRepPerson"><option value="all">All salespersons</option>${data.salespeople.map(p=>`<option value="${p.id}" ${person===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><select id="opsRepZone"><option value="all">All zones</option>${[...new Set(data.salespeople.map(p=>p.zone))].map(z=>`<option value="${esc(z)}" ${zone===z?'selected':''}>${esc(z)}</option>`).join('')}</select><select id="opsRepCustomer"><option value="all">All customers</option>${data.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${customer===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="btn outline" data-action="ops-report-apply">Apply filters</button><button class="btn outline" data-action="ops-report-pdf">⇩ Save as PDF</button><button class="btn outline" data-action="ops-report-excel">⇩ Download Excel</button><button class="btn soft" data-action="ops-report-whatsapp">↗ Share PDF via WhatsApp</button></div>`;
@@ -1702,7 +1707,7 @@ function buildVisitMgmtPdf(r){
  const rng=isMonth?null:String(r.month).split(/\s+to\s+/);
  const inPeriod=d=>!!d&&(isMonth?String(d).startsWith(r.month):(d>=rng[0]&&d<=(rng[1]||'9999-12-31')));
  const zmap={};
- rows.forEach(x=>{const z=zoneName(x.c.zone||'Unassigned');(zmap[z]=zmap[z]||[]).push({name:x.c.name||'',city:tc(x.c.city),visits:x.visits||0,orders:x.orders||0,payment:x.payments||0,isNew:inPeriod(window.nxIsoDate?nxIsoDate(x.c.created):x.c.created)})});
+ rows.forEach(x=>{const z=zoneName(x.c.zone||'Unassigned');(zmap[z]=zmap[z]||[]).push({name:x.c.name||'',city:tc(x.c.city),visits:x.visits||0,ov:x.ov||0,orders:x.orders||0,payment:x.payments||0,isNew:inPeriod(window.nxIsoDate?nxIsoDate(x.c.created):x.c.created)})});
  // expenses: same claims, period and filters as Reports > Monthly Expenses Report
  const ER=window.currentOpsExpenseReport,er=ER&&ER.month===r.month&&ER.person===r.person&&ER.zone===r.zone&&(ER.customer||'all')===(r.customer||'all')?(ER.rows||[]):[];
  const expBy={},expOf=z=>expBy[z]||{amt:0,claims:0,days:0};
@@ -1711,9 +1716,9 @@ function buildVisitMgmtPdf(r){
  const zoneNames=Object.keys(zmap).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
  const zonePerson=z=>r.person!=='all'?personName(r.person):([...new Set(data.salespeople.filter(p=>p.zone===z).map(p=>p.name))].join(', ')||'—');
  const stats=s=>{const v=s.filter(x=>x.visits>0),o={stores:s.length,visited:v.length,new_visited:v.filter(x=>x.isNew).length,exist_visited:v.filter(x=>!x.isNew).length,visits:0,orders:0,payment:0,order_stores:0,pay_stores:0,productive:0,cities:{}};
-  s.forEach(x=>{o.visits+=x.visits;o.orders+=x.orders;o.payment+=x.payment;if(x.orders>0)o.order_stores++;if(x.payment>0)o.pay_stores++;if(x.orders>0||x.payment>0)o.productive++;
+  o.ov=0;s.forEach(x=>{o.visits+=x.visits;o.ov+=x.ov||0;o.orders+=x.orders;o.payment+=x.payment;if(x.orders>0)o.order_stores++;if(x.payment>0)o.pay_stores++;if(x.orders>0||x.payment>0)o.productive++;
    const c=o.cities[x.city]=o.cities[x.city]||{stores:0,visited:0};c.stores++;if(x.visits>0)c.visited++});
-  o.not_visited=o.stores-o.visited;o.coverage=pct(o.visited,o.stores);o.revisits=o.visits-o.visited;o.vps=o.visited?o.visits/o.visited:0;o.ppv=o.visits?o.payment/o.visits:0;o.productivity=pct(o.productive,o.visited);return o};
+  o.not_visited=o.stores-o.visited;o.coverage=pct(o.visited,o.stores);o.revisits=o.visits-o.visited;o.vps=o.visited?o.visits/o.visited:0;o.ppv=o.visits?o.payment/o.visits:0;o.productivity=pct(o.productive,o.visited);o.avgOrder=o.ov?o.orders/o.ov:0;return o};
  const Z=zoneNames.map(z=>({zone:z,person:zonePerson(z),stores:zmap[z],s:stats(zmap[z]),exp:expOf(z)}));
  const T=stats([].concat(...Z.map(z=>z.stores)));
  if(!Z.length){toast('No customers match the selected filters.');return null}
@@ -1807,13 +1812,13 @@ function buildVisitMgmtPdf(r){
 
  // ---------- page 2: zone scorecard (skipped when the filters leave a single zone)
  if(Z.length>1){doc.addPage();y=header();y=h2('Zone scorecard',y+1);
- doc.setCharSpace(0);doc.autoTable({...tblStyle,startY:y,head:[['Zone','Salesperson','Stores','Visited','Existing','New','Not visited','Coverage','Visits','Order qty','Payment','Expenses','Pay share']],
-  body:[...Z.map(z=>[z.zone,z.person,z.s.stores,z.s.visited,z.s.exist_visited,z.s.new_visited,z.s.not_visited,z.s.coverage.toFixed(0)+'%',z.s.visits,inr(z.s.orders),rs(z.s.payment),rs(z.exp.amt),pct(z.s.payment,T.payment).toFixed(0)+'%']),
-   ['All zones','',T.stores,T.visited,T.exist_visited,T.new_visited,T.not_visited,T.coverage.toFixed(0)+'%',T.visits,inr(T.orders),rs(T.payment),rs(TE.amt),'100%']],
-  styles:{...tblStyle.styles,fontSize:7.2},
-  columnStyles:{0:{fontStyle:'bold',cellWidth:15},1:{cellWidth:21},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'},8:{halign:'right'},9:{halign:'right'},10:{halign:'right',cellWidth:23},11:{halign:'right',cellWidth:20},12:{halign:'right'}},
+ doc.setCharSpace(0);doc.autoTable({...tblStyle,startY:y,head:[['Zone','Salesperson','Total shops','Shops visited','Existing visited','New visited','Not visited','Coverage','Visits','Order qty','Avg order','Payment','Expenses','Pay share']],
+  body:[...Z.map(z=>[z.zone,z.person,z.s.stores,z.s.visited,z.s.exist_visited,z.s.new_visited,z.s.not_visited,z.s.coverage.toFixed(0)+'%',z.s.visits,inr(z.s.orders),z.s.ov?inr(z.s.avgOrder):'—',rs(z.s.payment),rs(z.exp.amt),pct(z.s.payment,T.payment).toFixed(0)+'%']),
+   ['All zones','',T.stores,T.visited,T.exist_visited,T.new_visited,T.not_visited,T.coverage.toFixed(0)+'%',T.visits,inr(T.orders),T.ov?inr(T.avgOrder):'—',rs(T.payment),rs(TE.amt),'100%']],
+  styles:{...tblStyle.styles,fontSize:6.8,cellPadding:{top:1.5,bottom:1.5,left:1.2,right:1.2}},
+  columnStyles:{0:{fontStyle:'bold',cellWidth:13},1:{cellWidth:20},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'},8:{halign:'right'},9:{halign:'right'},10:{halign:'right',fontStyle:'bold'},11:{halign:'right',cellWidth:21},12:{halign:'right',cellWidth:17},13:{halign:'right'}},
   didParseCell:d=>{if(d.section==='head'&&d.column.index>=2)d.cell.styles.halign='right';if(d.section==='body'&&d.row.index===Z.length){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=[248,249,252]}
-   if(d.section==='body'&&d.column.index===10&&d.row.index<Z.length&&Z[d.row.index].s.payment===0)d.cell.styles.textColor=RED}});
+   if(d.section==='body'&&d.column.index===11&&d.row.index<Z.length&&Z[d.row.index].s.payment===0)d.cell.styles.textColor=RED}});
  y=doc.lastAutoTable.finalY+7;
  if(y+Z.length*7.4+22>BOTTOM){footer('Zone scorecard');doc.addPage();y=header()}
  y=h3('Store coverage by zone (visited vs not visited)',ML,y);by=y;y=covbars(Z.map(z=>[z.zone+' · '+z.person,z.s.visited,z.s.stores]),ML+3,y+4,CW-6);box(ML,by,CW,y-by);y+=6;
@@ -1880,6 +1885,8 @@ function buildVisitMgmtPdf(r){
     margin:{left:ML,right:MR,top:30,bottom:16},rowPageBreak:'avoid'});
    y=doc.lastAutoTable.finalY+10});
   for(let pg=appStart;pg<=doc.internal.getNumberOfPages();pg++){doc.setPage(pg);if(pg>appStart)header();footer('Appendix')}}
+ // ---------- complete visit table (same rows as the Reports page table)
+ try{if(window.NX&&NX.visitTableAppend)NX.visitTableAppend(K,r,label)}catch(e){console.error('visit table',e)}
  const fileLabel=isMonth?r.month:String(r.month).replace(/\s+to\s+/,'_to_');
  const fileScope=(r.zone==='all'?'All_Zones':r.zone.replace(/\s+/g,'_'))+(r.person!=='all'?'_'+personName(r.person).replace(/\s+/g,'_'):'');
  return {doc,blob:doc.output('blob'),filename:`NACHIAS_Monthly_Visit_Report_${fileLabel}_${fileScope}.pdf`};
@@ -4869,7 +4876,6 @@ function legacyReport(sub){
  else{window.opsReportTab=sub==='visit'?'visits':'expenses';html=reportsPage()}
  /* the two monthly reports are now separate tabs, so the old in-page switch is removed */
  html=html.replace(/<div class="tabs"[^>]*>\s*<button class="tab[^"]*" data-action="(ops|sales)-report-tab"[\s\S]*?<\/div>/,'');
- if(sub==='visit'&&baseRole()!=='salesperson')html=html.replace('data-action="ops-report-pdf">⇩ Save as PDF</button>','data-action="ops-report-pdf">⇩ Save as PDF</button><button class="btn primary" type="button" data-vtpdf>⇩ Download as PDF (KPIs + full table)</button>');
  if(sub==='expense'){const k=expenseKpis();const m=html.match(/<div id="(opsReportPrintable|salesExpensePrintable)"/);if(m)html=html.slice(0,m.index)+k+html.slice(m.index);else html+=k}
  return html;
 }
@@ -5227,8 +5233,8 @@ NX.claimTravelTarget=function(c){
 };
 NX.claimNotVisited=function(c){const T=NX.claimTravelTarget(c);return T.pending.length?T.pending.map(d=>`${d.district} (${d.pending} shop${d.pending===1?'':'s'})`).join(', ')+'.':(T.shops?'None - all allocated districts covered.':'No shops allocated.')};
 const TERMS=['Advances must be used only for travel-related expenses and not for personal use.','Previous pending amounts cannot be carried forward to the next claim.','If any executive submits fake details or bills, the company has the right to take action.',"If a driver travels with the sales executive, the room rent for the driver must not be deducted from the executive's allowance."];
-/* Visit register in the claim PDF: off until approved; Sales Operations can switch it on in settings */
-NX.claimVisitRegisterOn=()=>!!(window.__nxVisitRegisterPreview||cfg().settings?.claimVisitRegister);
+/* Visit register in the claim PDF: Zone 1 claims for now */
+NX.claimVisitRegisterOn=c=>{if(window.__nxVisitRegisterPreview||cfg().settings?.claimVisitRegister)return true;const z=c?.zone||personById(c?.personId)?.zone||'';return (typeof zoneName==='function'?zoneName(z):z)==='Zone 1'};  // Zone 1 only for now
 NX.claimPdfExtra=function(doc,claim){
  const L=12,W=186,R=L+W,BOT=284,fs=10,lh=4.7;doc.addPage();
  const T=NX.claimTravelTarget(claim),p=T.person,mon=T.month?new Date(T.month+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'';
@@ -5242,7 +5248,7 @@ NX.claimPdfExtra=function(doc,claim){
  const para=(items,numbered,indent=0)=>{doc.setFontSize(fs);items.forEach((t,i)=>{const pre=numbered?`${i+1}. `:'- ',x=L+2+indent,lines=doc.splitTextToSize(t,W-8-indent);need(lines.length*lh+1.5);
   doc.setFont('helvetica','normal');doc.text(pre,x,y);lines.forEach((ln,j)=>doc.text(ln,x+6,y+j*lh));y+=lines.length*lh+1.6})};
  // Visit register for the trip (shown when the setting is switched on)
- if(NX.claimVisitRegisterOn&&NX.claimVisitRegisterOn()){const vs=(typeof claimVisits==='function'?claimVisits(claim):[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(NX.claimVisitRegisterOn&&NX.claimVisitRegisterOn(claim)){const vs=(typeof claimVisits==='function'?claimVisits(claim):[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   head(`Visit Register - ${fmtDate(claim.startDate)} to ${fmtDate(claim.endDate)}`);
   const fu=v=>{const d=v.rescheduledDate||v.followUpDate;const t=[d?fmtDate(d):'',v.nextStep||v.nextPurpose||''].filter(Boolean).join(' - ');return t||'-'};
   const amt=v=>typeof expenseAmount==='function'?expenseAmount(v):(Number(v)||0);
@@ -6004,69 +6010,31 @@ chain('mark',()=>{const pg=$('page');if(!pg||pg.querySelector('.att-legend'))ret
 
 /* ---- mod_vtpdf.js ---- */
 /* =====================================================================
-   REPORTS & ANALYTICS — Monthly Visit Report: "Download as PDF"
-   KPI breakdown (same figures as the Monthly Visit Report) + zone breakdown + the complete table
+   MONTHLY VISIT REPORT PDF — last section: the complete visit table
+   (the same rows as Reports & Analytics > Monthly Visit Report, with totals)
    ===================================================================== */
 (function(){
-const inr=n=>Math.round(Number(n)||0).toLocaleString('en-IN'),rs=n=>'Rs. '+inr(n),lakh=n=>'Rs. '+((Number(n)||0)/100000).toFixed(2)+' L';
-const pc=(a,b)=>b?100*a/b:0,st=n=>n===1?'1 store':inr(n)+' stores';
-NX.visitTablePdf=function(){
- const R=window.currentOpsVisitReport;if(!R||!window.jspdf?.jsPDF){toast('Report or PDF library is unavailable.');return null}
- const isMonth=/^\d{4}-\d{2}$/.test(R.month),rng=isMonth?null:String(R.month).split(/\s+to\s+/);
- const S=NX.periodStats(isMonth?R.month:R.month,rng,R.person,R.zone,R.customer),T=S.T,TE=S.TE;
- const Z=S.Z.slice().sort((a,b)=>a.zone.localeCompare(b.zone,undefined,{numeric:true}));
- const label=isMonth?new Date(R.month+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):`${fmtDate(rng[0])} – ${fmtDate(rng[1])}`;
- const scope=[(R.zone==='all'?'All zones':R.zone),(R.person==='all'?'All salespersons':personName(R.person)),...(R.customer&&R.customer!=='all'?[customerById(R.customer)?.name||'']:[])].join(' · ');
- const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
- const NAVY=[38,51,138],INK=[29,35,51],MUTED=[107,113,134],LINE=[227,230,239],BG=[243,244,250],RED=[216,54,60];
- const PW=210,ML=11,MR=11,CW=PW-ML-MR,PH=297;
- const font=(w,s)=>{doc.setFont('helvetica',w||'normal');doc.setFontSize(s||9)},color=c=>doc.setTextColor(...c),fill=c=>doc.setFillColor(...c),draw=c=>doc.setDrawColor(...c);
- let logo=null;try{const l=document.getElementById('loginLogo');if(l?.src?.startsWith('data:image/'))logo=l.src}catch(e){}
- const generated=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
- const header=()=>{if(logo){try{doc.addImage(logo,'PNG',ML,8,13,13,'nachiasLogo','FAST')}catch(e){}}
-  font('bold',14);color(NAVY);doc.text('NACHIAS',ML+16,14.2,{charSpace:0.9});font('normal',7.5);color(MUTED);doc.text('Sales Operations',ML+16,18.6);
-  font('bold',8.5);color(INK);doc.text('Monthly Visit Report · '+label,PW-MR,11.5,{align:'right'});font('normal',7.5);color(MUTED);doc.text(scope,PW-MR,15.5,{align:'right'});doc.text('Generated '+generated,PW-MR,19.3,{align:'right'});
-  draw(NAVY);doc.setLineWidth(0.7);doc.line(ML,24,PW-MR,24);return 30};
- const footer=()=>{const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);draw(LINE);doc.setLineWidth(0.2);doc.line(ML,PH-11,PW-MR,PH-11);font('normal',7);color(MUTED);
-  doc.text('Nachias Sales CRM · Monthly Visit Report (table) · '+label,ML,PH-7);doc.text(`Page ${i} of ${n}`,PW-MR,PH-7,{align:'right'})}};
- let y=header();font('bold',17);color(NAVY);doc.text('Monthly Visit Report',ML,y+5);font('normal',9);color(MUTED);doc.text(`KPI breakdown and complete visit table · ${label}`,ML,y+10.5);y+=15;
- // KPI cards (same nine as the Monthly Visit Report)
- const kw=(CW-6)/3,kh=17;
- const kpi=(x,yy,l,v,n,alert)=>{draw(LINE);doc.setLineWidth(0.25);doc.roundedRect(x,yy,kw,kh,2,2,'S');fill(alert?RED:NAVY);doc.rect(x+0.6,yy,kw-1.2,0.9,'F');
-  font('bold',6.4);color(MUTED);doc.text(l.toUpperCase(),x+3,yy+5,{charSpace:0.2});font('bold',12);color(INK);doc.text(String(v),x+3,yy+11);font('normal',6.6);color(MUTED);doc.text(doc.splitTextToSize(String(n||''),kw-5)[0]||'',x+3,yy+kh-2.2)};
- [['Stores in territory',inr(T.stores),`Customers in ${Z.length} ${Z.length===1?'zone':'zones'}`],['Stores visited',inr(T.visited),`${T.coverage.toFixed(1)}% coverage`],['Stores not visited',inr(T.not_visited),`${(100-T.coverage).toFixed(1)}% of territory`,1],
-  ['Existing customers visited',inr(T.exist_visited),'Registered before this period'],['New customers visited',inr(T.new_visited),'Registered in this period'],['Total visits',inr(T.visits),`${T.revisits} repeat visits`],
-  ['Order quantity',inr(T.orders),`pcs from ${st(T.order_stores)}`],['Payment collected',lakh(T.payment),`${rs(T.payment)} from ${st(T.pay_stores)}`],['Total expenses',rs(TE.amt),`${TE.claims} claim${TE.claims===1?'':'s'}`+(T.payment?` · ${pc(TE.amt,T.payment).toFixed(1)}% of collections`:'')]]
-  .forEach((k,i)=>kpi(ML+(i%3)*(kw+3),y+Math.floor(i/3)*(kh+3),k[0],k[1],k[2],k[3]));
- y+=3*(kh+3)+5;
- const tbl={theme:'plain',styles:{font:'helvetica',fontSize:7.4,cellPadding:{top:1.4,bottom:1.4,left:1.6,right:1.6},textColor:INK,lineColor:LINE,lineWidth:{bottom:0.2},valign:'middle'},
-  headStyles:{fillColor:BG,textColor:NAVY,fontStyle:'bold',fontSize:6.6,lineWidth:{bottom:0.4},lineColor:[201,205,234]},margin:{left:ML,right:MR,top:30,bottom:16},
-  didDrawPage:d=>{if(d.pageNumber>1&&d.cursor&&d.table&&d.pageCount>1){}},willDrawPage:d=>{if(doc.internal.getNumberOfPages()>1&&d.pageNumber>1)header()}};
- // zone breakdown
- font('bold',10.5);color(NAVY);doc.text('KPI breakdown by zone',ML,y);y+=2;
- const zr=z=>{const s=z.s;return [z.zone,inr(s.stores),inr(s.visited),inr(s.exist_visited),inr(s.new_visited),inr(s.not_visited),s.coverage.toFixed(0)+'%',inr(s.visits),inr(s.orders),rs(s.payment),rs(z.exp.amt)]};
- doc.autoTable({...tbl,startY:y,head:[['Zone','Total shops','Shops visited','Existing','New','Not visited','Coverage','Visits','Order qty','Payment','Expenses']],
-  body:[...Z.map(zr),['All zones',inr(T.stores),inr(T.visited),inr(T.exist_visited),inr(T.new_visited),inr(T.not_visited),T.coverage.toFixed(0)+'%',inr(T.visits),inr(T.orders),rs(T.payment),rs(TE.amt)]],
-  columnStyles:{0:{fontStyle:'bold'},...Object.fromEntries([1,2,3,4,5,6,7,8,9,10].map(i=>[i,{halign:'right'}]))},
-  didParseCell:d=>{if(d.section==='head'&&d.column.index>=1)d.cell.styles.halign='right';if(d.section==='body'&&d.row.index===Z.length){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=[248,249,252]}}});
- y=doc.lastAutoTable.finalY+7;
- // complete table (the same rows as on screen)
- const rows=R.rows||[];
- if(y>250){doc.addPage();y=header()}
- font('bold',10.5);color(NAVY);doc.text(`Complete visit table · ${rows.length} customer${rows.length===1?'':'s'}`,ML,y);y+=2;
- const tot=rows.reduce((o,r)=>({v:o.v+r.visits,o:o.o+r.orders,p:o.p+r.payments}),{v:0,o:0,p:0});
- doc.autoTable({...tbl,startY:y,head:[['S.No','Salesperson','Client / Store','City / Town','Zone','Customer type','Visits','Order qty','Payment collected']],
-  body:rows.map(r=>[String(r.sn),r.persons||'—',r.c.name||'',r.c.city||'—',(typeof zoneName==='function'?zoneName(r.c.zone):r.c.zone)||'—',r.c.customerType||r.c.customerStatus||r.c.type||'Existing',String(r.visits),inr(r.orders),rs(r.payments)]),
+const inr=n=>Math.round(Number(n)||0).toLocaleString('en-IN'),rs=n=>'Rs. '+inr(n);
+NX.visitTableAppend=function(K,r,label){
+ const {doc,header,footer,h2,font,color,ML,MR,CW,tblStyle,MUTED,INK}=K;
+ const rows=(r.rows||[]).filter(x=>!/^test\b/i.test(x.c?.name||''));if(!rows.length)return;
+ const start=doc.internal.getNumberOfPages()+1;
+ doc.addPage();let y=header();y=h2(`Complete visit table · ${rows.length} customer${rows.length===1?'':'s'}`,y+1);
+ font('normal',7.5);color(MUTED);doc.text('Every customer in the selected filters with their visits, order quantity and payment collected in this period.',ML,y);y+=3;
+ const tot=rows.reduce((o,x)=>({v:o.v+(x.visits||0),o:o.o+(x.orders||0),p:o.p+(x.payments||0)}),{v:0,o:0,p:0});
+ const person=x=>x.persons||[...new Set((data.visits||[]).filter(v=>v.customerId===x.c.id).map(v=>personName(v.personId)))].slice(0,2).join(', ')||'—';
+ const ctype=x=>{const cr=window.nxIsoDate?nxIsoDate(x.c.created):String(x.c.created||'');const m=/^\d{4}-\d{2}$/.test(r.month)?r.month:null;return m&&cr.startsWith(m)?'New':(x.c.customerType||x.c.customerStatus||x.c.type||'Existing')};
+ doc.setCharSpace(0);
+ doc.autoTable({...tblStyle,startY:y,head:[['S.No','Salesperson','Client / Store','City / Town','Zone','Customer type','Visits','Order qty','Payment collected']],
+  body:rows.map((x,i)=>[String(i+1),person(x),x.c.name||'',x.c.city||'—',(typeof zoneName==='function'?zoneName(x.c.zone):x.c.zone)||'—',ctype(x),String(x.visits||0),inr(x.orders),rs(x.payments)]),
   foot:[['','TOTAL','','','','',inr(tot.v),inr(tot.o),rs(tot.p)]],showFoot:'lastPage',
   footStyles:{fillColor:[248,249,252],textColor:INK,fontStyle:'bold',fontSize:7.4},
+  styles:{...tblStyle.styles,fontSize:7.3},
   columnStyles:{0:{cellWidth:10},1:{cellWidth:32},2:{cellWidth:44},3:{cellWidth:24},4:{cellWidth:16},5:{cellWidth:20},6:{halign:'right'},7:{halign:'right'},8:{halign:'right'}},
-  didParseCell:d=>{if((d.section==='head'||d.section==='foot')&&d.column.index>=6)d.cell.styles.halign='right';if(d.section==='body'&&d.column.index===6&&d.cell.raw==='0')d.cell.styles.textColor=MUTED}});
- footer();
- const tag=(isMonth?R.month:R.month.replace(/\s+to\s+/,'_to_'))+(R.zone!=='all'?'_'+R.zone.replace(/\s+/g,''):'');
- return {doc,blob:doc.output('blob'),filename:`NACHIAS_Monthly_Visit_Report_Table_${tag}.pdf`};
+  didParseCell:d=>{if((d.section==='head'||d.section==='foot')&&d.column.index>=6)d.cell.styles.halign='right';if(d.section==='body'&&d.column.index===6&&d.cell.raw==='0')d.cell.styles.textColor=MUTED},
+  margin:{left:ML,right:MR,top:30,bottom:16}});
+ for(let pg=start;pg<=doc.internal.getNumberOfPages();pg++){doc.setPage(pg);if(pg>start)header();footer('Complete visit table')}
 };
-document.addEventListener('click',e=>{if(!e.target.closest?.('[data-vtpdf]'))return;
- try{if(typeof opsReportsPage==='function'&&!window.currentOpsVisitReport)opsReportsPage();const out=NX.visitTablePdf();if(out){triggerPdfDownload(out);toast('Report PDF downloaded.')}}catch(err){console.error(err);toast('The PDF could not be created.')}});
 })();
 
 })();
