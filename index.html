@@ -968,6 +968,19 @@ select.scx-yn.y-visit{background-color:#e8efff}select.scx-yn.y-expo{background-c
 .cal-day.att-cal-c{background:var(--skybg);border-color:transparent}.cal-day.att-cal-c .cal-status{color:var(--sky)}
 tr.muted-row td{opacity:.6}
 .vd-table.score th,.vd-table.score td{padding-left:6px!important;padding-right:6px!important}
+/* sales return */
+.sr-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sr-filters .nx-input{width:auto;min-width:0;max-width:200px}
+.sr-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.sr-k{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;border-top:3px solid var(--primary)}
+.sr-k span{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}.sr-k b{font-size:20px;line-height:1.2}.sr-k em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.sr-table th,.sr-table td{padding:7px 9px;white-space:nowrap}.sr-table td.sr-cust{white-space:normal;min-width:200px}
+.sr-table th.num,.sr-table td.num{text-align:right}.sr-table tr.total td{background:var(--hover);border-top:2px solid var(--line)}
+.sr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}.sr-grid .span2{grid-column:span 2}
+.sr-acts{display:flex;gap:8px;margin-top:14px}.sr-editor{border:1.5px solid var(--primary)}
+.sr-pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+@media (max-width:900px){.sr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.sr-grid{grid-template-columns:1fr}.sr-grid .span2{grid-column:auto}}
 
 </style>
 </head>
@@ -1533,7 +1546,7 @@ function shareOpsTripHistoryPdf(){const out=createOpsTripHistoryPdf();if(!out)re
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 function expenseAmount(v){return Number(v||0)}
 function expenseTotal(c){return ['busFare','localTransport','roomRent','outstationAllowance','carDriver','otherExpenses','bikeAllowance','printouts','cngExpense','carPetrol','tollgate'].reduce((n,k)=>n+expenseAmount(c[k]),0)}
-function zoneName(z){const s=String(z||'').trim();const m=s.match(/^zone\s*0*(\d+)\b\s*(.*)$/i);return m?('Zone '+m[1]+(m[2]?' '+m[2]:'')):s}
+function zoneName(z){const s=String(z||'').trim();const m=s.match(/^zone\s*[-–:.]?\s*0*(\d+)\b\s*(.*)$/i);return m?('Zone '+m[1]+(m[2]?' '+m[2]:'')):s}
 function bikeRateNow(){const r=data.expenseAllowanceRules||{};return Number(r.bikeRate)>0?Number(r.bikeRate):3}
 /* month a claim belongs to: the month holding most of its travel days (a tie goes to the later month) */
 function claimMonth(c){const s=c?.startDate||'',e=c?.endDate||s;if(!s)return String(c?.reportDate||'').slice(0,7);if(!e||e<s)return s.slice(0,7);const cnt={};let d=new Date(s+'T12:00:00');const end=new Date(e+'T12:00:00');for(let i=0;d<=end&&i<400;i++){const k=d.toISOString().slice(0,7);cnt[k]=(cnt[k]||0)+1;d.setDate(d.getDate()+1)}return Object.keys(cnt).sort().reduce((a,b)=>cnt[b]>=cnt[a]?b:a)}
@@ -3148,7 +3161,7 @@ NX.syncNow=syncNow;NX.pullNow=pullNow;
 const AUDIT_ROW=101,DOC_ROW=102;
 const AU={queue:[],timer:null,cache:null,at:0};
 try{AU.queue=JSON.parse(localStorage.getItem('nxAuditQueue')||'[]')}catch(e){AU.queue=[]}
-const TRACK=[['salespeople','Salesperson'],['customers','Customer'],['visits','Visit'],['attendance','Attendance'],['attendanceRequests','Attendance request'],['travelPlans','Travel plan'],['expenseClaims','Expense claim'],['salesCalendar','Sales calendar event'],['holidays','Holiday'],['nx.portalUsers','Portal user'],['nx.roles','Role'],['nx.tickets','Support ticket'],['nx.reportSchedules','Reporting schedule'],['nx.reportSubmissions','Report submission'],['nx.documents','Document']];
+const TRACK=[['salespeople','Salesperson'],['customers','Customer'],['visits','Visit'],['attendance','Attendance'],['attendanceRequests','Attendance request'],['travelPlans','Travel plan'],['expenseClaims','Expense claim'],['salesCalendar','Sales calendar event'],['holidays','Holiday'],['salesReturns','Sales return'],['nx.portalUsers','Portal user'],['nx.roles','Role'],['nx.tickets','Support ticket'],['nx.reportSchedules','Reporting schedule'],['nx.reportSubmissions','Report submission'],['nx.documents','Document']];
 const CONF=[['visitPurposes','Visit purposes'],['systemAccounts','System accounts'],['expenseAllowanceRules','Expense allowances'],['nx.permissions','Permission matrix'],['nx.settings','System settings'],['nx.categories','Categories'],['nx.customFields','Custom fields'],['nx.nav','Menu configuration'],['nx.org','Organisation masters']];
 const getPath=(o,p)=>p.split('.').reduce((x,k)=>x?x[k]:undefined,o);
 const SECRET=/password|passHash|salt/i;
@@ -3262,8 +3275,8 @@ function fuBadge(){const p=myPerson();if(!p)return 0;const t=todayISO(),a=isoAdd
 /* main menu per role: each item opens a page; items with several pages show them as tabs */
 const REPS=['nx:rep/visit','nx:rep/expense','nx:rep/coverage'];
 const HUBDEF={
- ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['nx:screm','salescalendar']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
- management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
+ ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'sr',l:'Sales return',i:'archive',keys:['nx:sr/register','nx:sr/report']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['nx:screm','salescalendar']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
+ management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'sr',l:'Sales return',i:'archive',keys:['nx:sr/register','nx:sr/report']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
  salesperson:[{id:'cust',l:'My customers',i:'store',keys:['mycustomers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['mycomplaints']},{id:'trip',l:'Daily trip sheet',i:'route',keys:['dailytrip']},{id:'visits',l:'Visit register',i:'history',keys:['mytrips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['nx:screm','salescalendar']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['reminders']},{id:'tp',l:'Travel plan',i:'pin',keys:['travelplan']},{id:'att',l:'Attendance',i:'usercheck',keys:['mark','nx:holidays']},{id:'exp',l:'Expense claims',i:'receipt',keys:['expenses']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}]
 };
 /* no dashboard for sales executives and zone managers */
@@ -3279,6 +3292,8 @@ const NAV=[
  {k:'customers',l:'Customer master',i:'store',h:'cust',b:['ops','management'],m:'sales.customers'},
  {k:'mycustomers',l:'My customers',i:'store',h:'cust',b:['salesperson'],m:'sales.customers'},
  {k:'complaints',l:'Complaints log',i:'megaphone',h:'cust',b:['ops'],m:'crm.complaints'},
+ {k:'nx:sr/register',l:'Sales return register',i:'archive',h:'cust',b:['ops','management']},
+ {k:'nx:sr/report',l:'Sales return report',i:'pie',h:'cust',b:['ops','management']},
  {k:'mycomplaints',l:'Complaints log',i:'megaphone',h:'cust',b:['salesperson'],m:'crm.complaints'},
  {k:'trips',l:'Visit register',i:'route',h:'sales',b:['ops','management'],m:'sales.visits'},
  {k:'dailytrip',l:'Daily trip sheet',i:'route',h:'sales',b:['salesperson'],m:'sales.visits'},
@@ -6035,6 +6050,237 @@ NX.visitTableAppend=function(K,r,label){
   margin:{left:ML,right:MR,top:30,bottom:16}});
  for(let pg=start;pg<=doc.internal.getNumberOfPages();pg++){doc.setPage(pg);if(pg>start)header();footer('Complete visit table')}
 };
+})();
+
+/* ---- mod_sr.js ---- */
+/* =====================================================================
+   SALES RETURN — Register (entries) and Report (consolidated)
+   Additional module. Only Sales Operations can add, edit, import or delete entries;
+   Management can view, filter and export.
+   data.salesReturns [{id(=CN No),date,customer,city,zone,ref,invoices,se,reason,fault,qty,sub,disc,tax,other,grand,status,remarks,createdAt,createdBy,updatedAt,updatedBy,src}]
+   ===================================================================== */
+(function(){
+const STATUSES=['Approved','Draft'];
+const COLS=[['id','CN No'],['date','Date'],['customer','Customer'],['city','City'],['zone','Zone'],['ref','Reference No'],['invoices','Invoice No'],['se','Sales Executive'],['reason','Reason'],['fault','Fault'],['qty','Total Qty'],['sub','Sub Total'],['disc','Discount'],['tax','Tax Amt'],['other','Other Charges'],['grand','Grand Total'],['status','Status'],['remarks','Remarks']];
+const NUMK=['qty','sub','disc','tax','other','grand'];
+const inr=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN'),inr2=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),nn=n=>Math.round(Number(n)||0).toLocaleString('en-IN');
+const r2=n=>Math.round((Number(n)||0)*100)/100;
+const zn=z=>typeof zoneName==='function'?zoneName(z):String(z||'');
+const cityOf=n=>{n=String(n||'');const i=n.lastIndexOf('-');return i>0?n.slice(i+1).trim():''};
+const list=()=>{data.salesReturns=data.salesReturns||[];return data.salesReturns};
+const canEdit=()=>baseRole()==='ops';
+const canSee=()=>['ops','management'].includes(baseRole());
+
+/* first use: load the credit notes from Credit_Note_Report.xlsx (same ids on every device, so nothing is duplicated) */
+function ensureSeed(){
+ if(data.salesReturnsSeeded||!canEdit()||!NX.SR_SEED)return;
+ const S=NX.SR_SEED,have=new Set(list().map(r=>r.id)),now=new Date().toISOString();let n=0;
+ S.R.forEach(x=>{const[id,date,ci,ref,zone,si,reason,qty,sub,disc,tax,other,grand,st]=x;if(have.has(id))return;const cu=S.C[ci]||['',zone];
+  list().push({id,date,customer:cu[0],city:cityOf(cu[0]),zone:zn(zone||cu[1]),ref:ref||'',invoices:'',se:si>=0?S.S[si]:'',reason:reason||'',fault:'',qty:+qty||0,sub:r2(sub),disc:r2(disc),tax:r2(tax),other:r2(other),grand:r2(grand),status:st||'Draft',remarks:'',createdAt:now,createdBy:'Import · Credit_Note_Report.xlsx',updatedAt:now,updatedBy:'Import',src:'Credit_Note_Report.xlsx'});n++});
+ data.salesReturnsSeeded=true;if(n){list().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));save()}
+}
+
+/* ---------- shared filters ---------- */
+const FKEY={register:'srR',report:'srP'};
+const fs=k=>NX.state[FKEY[k]]||(NX.state[FKEY[k]]={q:'',from:'',to:'',week:'',zone:'all',se:'all',reason:'all',status:'all',customer:'all',page:1,gran:'day'});
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return isoD(d)};
+const monday=s=>{const d=new Date(s+'T12:00:00');const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return isoD(d)};
+const weekRange=w=>{const m=String(w).match(/^(\d{4})-W(\d{2})$/);if(!m)return null;const y=+m[1],k=+m[2];const j4=new Date(y,0,4,12),d=new Date(j4);d.setDate(j4.getDate()-((j4.getDay()+6)%7)+(k-1)*7);const a=isoD(d);return [a,addD(a,6)]};
+const weekOf=s=>{const d=new Date(monday(s)+'T12:00:00');d.setDate(d.getDate()+3);const y=d.getFullYear(),j1=new Date(y,0,4,12);const k=1+Math.round(((d-j1)/864e5-3+((j1.getDay()+6)%7))/7);return `${y}-W${String(k).padStart(2,'0')}`};
+const dl=d=>fmtDate(d);
+function range(f){if(f.week){const w=weekRange(f.week);if(w)return w}return [f.from||'0000-01-01',f.to||'9999-12-31']}
+function apply(f){const [a,b]=range(f),q=f.q.trim().toLowerCase();
+ return list().filter(r=>(r.date||'')>=a&&(r.date||'')<=b&&(f.zone==='all'||r.zone===f.zone)&&(f.se==='all'||(r.se||'—')===f.se)&&(f.reason==='all'||(r.reason||'—')===f.reason)&&(f.status==='all'||r.status===f.status)&&(f.customer==='all'||r.customer===f.customer)
+  &&(!q||[r.id,r.customer,r.ref,r.invoices,r.se,r.reason,r.remarks].join(' ').toLowerCase().includes(q))).sort((x,y)=>y.date.localeCompare(x.date)||y.id.localeCompare(x.id))}
+const uniq=k=>[...new Set(list().map(r=>r[k]||'—'))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+const zonesAll=()=>[...new Set([...(NX.zoneList?NX.zoneList():[]),...list().map(r=>r.zone).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+const opt=(v,l,c)=>`<option value="${E(v)}" ${String(c)===String(v)?'selected':''}>${E(l)}</option>`;
+function filterBar(k,extra=''){const f=fs(k),t=todayISO();
+ const sel=(id,cur,all,vals)=>`<select class="nx-input" data-srf="${k}|${id}">${opt('all',all,cur)}${vals.map(v=>opt(v,v,cur)).join('')}</select>`;
+ const quick=[['tw','This week'],['lw','Last week'],['tm','This month'],['lm','Last month'],['all','All dates']];
+ return `<div class="panel"><div class="panel-body sr-filters">
+  ${k==='register'?`<input class="nx-input" data-srf="${k}|q" placeholder="Search CN no, customer, reference…" value="${E(f.q)}" style="min-width:220px">`:''}
+  <label class="muted small">From</label><input type="date" class="nx-input" data-srf="${k}|from" value="${E(f.week?'':f.from)}">
+  <label class="muted small">To</label><input type="date" class="nx-input" data-srf="${k}|to" value="${E(f.week?'':f.to)}">
+  <label class="muted small">Week</label><input type="week" class="nx-input" data-srf="${k}|week" value="${E(f.week)}">
+  <div class="seg">${quick.map(([q,l])=>`<button type="button" data-srq="${k}|${q}">${l}</button>`).join('')}</div>
+  ${sel('zone',f.zone,'All zones',zonesAll())}${sel('se',f.se,'All sales executives',uniq('se'))}${sel('reason',f.reason,'All reasons',uniq('reason'))}${sel('status',f.status,'All statuses',STATUSES)}
+  ${sel('customer',f.customer,'All customers',[...new Set(list().map(r=>r.customer).filter(Boolean))].sort())}
+  <button type="button" class="btn ghost sm" data-srclr="${k}">Clear</button>${extra}</div></div>`}
+const tot=rs=>rs.reduce((o,r)=>{o.n++;NUMK.forEach(k=>o[k]+=Number(r[k])||0);if(r.status==='Draft')o.draft++;return o},{n:0,qty:0,sub:0,disc:0,tax:0,other:0,grand:0,draft:0});
+const kpis=T=>`<div class="sr-kpis">${[['Credit notes',nn(T.n),T.draft?`${T.draft} draft`:'all approved'],['Return quantity',nn(T.qty),'pcs'],['Sub total',inr(T.sub),'before discount and tax'],['Discount',inr(T.disc),''],['Tax',inr(T.tax),''],['Grand total',inr(T.grand),T.n?`avg ${inr(T.grand/T.n)} per credit note`:'']].map(([l,v,s])=>`<div class="sr-k"><span>${l}</span><b>${v}</b><em>${E(s)}</em></div>`).join('')}</div>`;
+
+/* ---------- Register ---------- */
+const nextNo=()=>{let mx=0,pre='RCN26-';list().forEach(r=>{const m=String(r.id).match(/^(.*?)(\d+)$/);if(m&&+m[2]>mx){mx=+m[2];pre=m[1]}});return pre+String(mx+1).padStart(3,'0')};
+function editor(r){const v=r||{id:nextNo(),date:todayISO(),customer:'',zone:'',ref:'',invoices:'',se:'',reason:'',fault:'',qty:'',sub:'',disc:'',tax:'',other:'',grand:'',status:'Draft',remarks:''},isNew=!r;
+ const dlst=(id,vals)=>`<datalist id="${id}">${vals.map(x=>`<option value="${E(x)}">`).join('')}</datalist>`;
+ const custs=[...new Set([...list().map(x=>x.customer),...(data.customers||[]).map(c=>c.name)].filter(Boolean))].sort();
+ const ses=[...new Set([...list().map(x=>x.se),...(data.salespeople||[]).map(p=>p.name)].filter(Boolean))].sort();
+ const reasons=[...new Set(['Invoice Mistake','Customer Non Moving','Unorder PCS','Damage','Delay Despatch',...list().map(x=>x.reason)].filter(Boolean))];
+ const fld=(k,l,inner,cls='')=>`<div class="field ${cls}"><label>${l}</label>${inner}</div>`;
+ const inp=(k,type='text',extra='')=>`<input class="nx-input" data-sre="${k}" type="${type}" value="${E(v[k]??'')}" ${extra}>`;
+ return `<div class="panel sr-editor" id="srEditor"><div class="panel-head"><h2>${I(isNew?'plus':'edit')} ${isNew?'New sales return':'Edit sales return '+E(r.id)}</h2><span class="muted small">Grand total = sub total − discount + tax + other charges (you can adjust it)</span></div><div class="panel-body">
+ <div class="sr-grid">
+  ${fld('id','CN No *',inp('id','text',isNew?'':'readonly'))}${fld('date','Date *',inp('date','date'))}
+  ${fld('customer','Customer *',`<input class="nx-input" data-sre="customer" list="srCust" value="${E(v.customer)}" placeholder="Type or pick a customer">${dlst('srCust',custs)}`,'span2')}
+  ${fld('zone','Zone',`<select class="nx-input" data-sre="zone">${opt('','—',v.zone)}${zonesAll().map(z=>opt(z,z,v.zone)).join('')}</select>`)}
+  ${fld('se','Sales executive',`<input class="nx-input" data-sre="se" list="srSe" value="${E(v.se)}">${dlst('srSe',ses)}`)}
+  ${fld('ref','Reference No',inp('ref'))}${fld('invoices','Invoice No(s)',inp('invoices'))}
+  ${fld('reason','Reason *',`<input class="nx-input" data-sre="reason" list="srReason" value="${E(v.reason)}">${dlst('srReason',reasons)}`)}${fld('fault','Fault',`<input class="nx-input" data-sre="fault" list="srFault" value="${E(v.fault)}">${dlst('srFault',['Warehouse Fault','Customer Fault','Sales Fault','Production Fault'])}`)}
+  ${fld('qty','Total qty (pcs)',inp('qty','number','min="0" step="1"'))}${fld('sub','Sub total (₹)',inp('sub','number','min="0" step="0.01"'))}
+  ${fld('disc','Discount (₹)',inp('disc','number','min="0" step="0.01"'))}${fld('tax','Tax amount (₹)',inp('tax','number','min="0" step="0.01"'))}
+  ${fld('other','Other charges (₹)',inp('other','number','step="0.01"'))}${fld('grand','Grand total (₹)',inp('grand','number','step="0.01"'))}
+  ${fld('status','Status',`<select class="nx-input" data-sre="status">${STATUSES.map(s=>opt(s,s,v.status)).join('')}</select>`)}
+  ${fld('remarks','Remarks',`<input class="nx-input" data-sre="remarks" value="${E(v.remarks)}">`,'span2')}
+ </div><div class="sr-acts"><button class="btn primary" data-srsave="${E(isNew?'new':r.id)}">${isNew?'Save sales return':'Save changes'}</button><button class="btn ghost" data-srcancel>Cancel</button></div></div></div>`}
+const PAGE=50;
+function register(){
+ const f=fs('register'),rows=apply(f),T=tot(rows),ed=canEdit(),st=NX.state.srEdit;
+ const pages=Math.max(1,Math.ceil(rows.length/PAGE));if(f.page>pages)f.page=pages;const pr=rows.slice((f.page-1)*PAGE,f.page*PAGE);
+ const btns=`${ed?`<button class="btn primary" type="button" data-sradd>${I('plus')} New sales return</button><button class="btn outline" type="button" data-srimp>${I('upload')} Import data</button><button class="btn ghost" type="button" data-srtpl>${I('download')} Template</button>`:''}<button class="btn outline" type="button" data-srexp="csv">${I('download')} Export data</button><button class="btn outline" type="button" data-srexp="xlsx">${I('table')} Export as Excel</button>${ed?'<input type="file" id="srFile" accept=".xlsx,.xls,.csv" hidden>':''}`;
+ const head=COLS.filter(([k])=>!['city','invoices','fault','remarks'].includes(k));
+ const cell=(r,k)=>k==='date'?`<td style="white-space:nowrap">${fmtDate(r.date)}</td>`:k==='status'?`<td><span class="pill ${r.status==='Approved'?'green':'amber'}">${E(r.status)}</span></td>`:k==='id'?`<td><b>${E(r.id)}</b></td>`:k==='customer'?`<td class="sr-cust">${E(r.customer)}</td>`:NUMK.includes(k)?`<td class="num">${k==='qty'?nn(r[k]):(k==='grand'?'<b>'+inr2(r[k])+'</b>':inr2(r[k]))}</td>`:`<td>${E(r[k]||'—')}</td>`;
+ const table=rows.length?`<div class="table-wrap"><table class="sr-table"><thead><tr>${head.map(([k,l])=>`<th class="${NUMK.includes(k)?'num':''}">${l}</th>`).join('')}${ed?'<th></th>':''}</tr></thead><tbody>
+  ${pr.map(r=>`<tr>${head.map(([k])=>cell(r,k)).join('')}${ed?`<td><div class="scx-acts"><button class="btn outline sm icon-btn" data-sredit="${E(r.id)}" title="Edit" aria-label="Edit">${I('edit')}</button><button class="btn danger sm icon-btn" data-srdel="${E(r.id)}" title="Delete" aria-label="Delete">${I('trash')}</button></div></td>`:''}</tr>`).join('')}
+  <tr class="total"><td><b>Total</b></td><td colspan="${head.findIndex(([k])=>k==='qty')-1}" class="muted small">${nn(rows.length)} credit note${rows.length===1?'':'s'}</td>${['qty','sub','disc','tax','other','grand'].map(k=>`<td class="num"><b>${k==='qty'?nn(T[k]):inr2(T[k])}</b></td>`).join('')}<td></td>${ed?'<td></td>':''}</tr></tbody></table></div>
+  ${pages>1?`<div class="sr-pager"><button class="btn ghost sm" data-srpg="-1" ${f.page<=1?'disabled':''}>${I('chevl')} Previous</button><span class="muted small">Page ${f.page} of ${pages} · ${(f.page-1)*PAGE+1}–${Math.min(f.page*PAGE,rows.length)} of ${rows.length}</span><button class="btn ghost sm" data-srpg="1" ${f.page>=pages?'disabled':''}>Next ${I('chevr')}</button></div>`:''}`
+  :`<div class="empty">No sales returns match these filters.</div>`;
+ const edRec=st&&st!=='new'?list().find(r=>r.id===st):null;
+ return `${NX.pageHead('Sales return register',ed?'Record and maintain sales return (credit note) entries. Only Sales Operations can add or change entries.':'Sales return (credit note) entries recorded by Sales Operations.',btns)}
+ ${ed&&st?editor(edRec):''}${filterBar('register')}${kpis(T)}<div class="panel"><div class="panel-body">${table}</div></div>`;
+}
+function readForm(){const g=k=>document.querySelector(`[data-sre="${k}"]`)?.value??'';const o={};COLS.forEach(([k])=>{if(k!=='city')o[k]=String(g(k)).trim()});NUMK.forEach(k=>o[k]=o[k]===''?0:r2(o[k]));o.qty=Math.round(o.qty);o.zone=o.zone?zn(o.zone):'';return o}
+function saveRec(id){if(!canEdit())return;const x=readForm();
+ if(!x.id||!x.date||!x.customer||!x.reason){toast('Enter the CN No, date, customer and reason.','warn');return}
+ const now=new Date().toISOString(),by=userLabel();
+ if(id==='new'){if(list().some(r=>r.id===x.id)){toast(`${x.id} already exists. Use a different CN No.`,'warn');return}
+  list().push({...x,city:cityOf(x.customer),createdAt:now,createdBy:by,updatedAt:now,updatedBy:by,src:'Portal'})}
+ else{const r=list().find(z=>z.id===id);if(!r)return;Object.assign(r,x,{id:r.id,city:cityOf(x.customer),updatedAt:now,updatedBy:by})}
+ NX.state.srEdit=null;save();toast(id==='new'?`Sales return ${x.id} saved.`:`Sales return ${id} updated.`,'ok');renderPage()}
+function recalc(){const g=k=>Number(document.querySelector(`[data-sre="${k}"]`)?.value)||0;const el=document.querySelector('[data-sre="grand"]');if(el&&!el.dataset.manual)el.value=Math.round(g('sub')-g('disc')+g('tax')+g('other'))}
+
+/* ---------- import / export ---------- */
+const hk=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const MAP={id:['cnno','creditnoteno','creditnote','cnnumber','returnno','srno','salesreturnno','rcnno','no'],date:['date','cndate','creditnotedate','returndate'],customer:['customer','customername','party','partyname','client'],zone:['zone','salesarea'],ref:['referenceno','refno','reference'],invoices:['invoiceno','invoices','invoice','billno'],se:['salesexecutive','se','salesman','salesperson','executive','agent'],reason:['reason','returnreason'],fault:['fault'],qty:['totalqty','qty','quantity','returnqty'],sub:['subtotal','subtotalamt','grossamount','amount'],disc:['discount','disc','discountamt'],tax:['taxamt','tax','taxamount','gst'],other:['otherchg','othercharges','other','otheramt'],grand:['grandtotal','total','netamount','nettotal'],status:['status'],remarks:['remarks','remark','notes']};
+const pDate=v=>window.nxIsoDate?nxIsoDate(v):String(v||'').slice(0,10);
+async function readRows(file){
+ if(/\.(csv|txt)$/i.test(file.name)){const t=(await file.text()).replace(/^\uFEFF/,'');return t.split(/\r?\n/).map(l=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){c+='"';i++}else if(ch==='"')q=false;else c+=ch}else if(ch==='"')q=true;else if(ch===','){o.push(c);c=''}else c+=ch}o.push(c);return o})}
+ if(!window.XLSX)throw new Error('Excel reader not loaded. Save the sheet as CSV and import that instead.');
+ const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
+async function importFile(file){
+ let rows;try{rows=await readRows(file)}catch(e){toast(e.message||'Could not read this file.','err');return}
+ const hi=rows.findIndex(r=>r.some(c=>MAP.customer.includes(hk(c)))&&r.some(c=>MAP.date.includes(hk(c))));
+ if(hi<0){toast('Header row not found. The sheet needs at least Date and Customer columns (use the Template).','err');return}
+ const h=rows[hi].map(hk),col={};Object.entries(MAP).forEach(([k,names])=>{col[k]=h.findIndex(x=>names.includes(x))});
+ const out=[],bad=[];let auto=0;const nx=nextNo(),base=+(nx.match(/(\d+)$/)||[0,0])[1],pre=nx.replace(/\d+$/,'');
+ rows.slice(hi+1).forEach((r,i)=>{if(!r.some(x=>String(x??'').trim()))return;const g=k=>col[k]<0?'':r[col[k]];
+  const date=pDate(g('date')),customer=String(g('customer')).trim();if(!date||!customer){bad.push(hi+i+2);return}
+  let id=String(g('id')).trim();if(!id){id=pre+String(base+auto).padStart(3,'0');auto++}
+  const n=k=>r2(String(g(k)).replace(/[₹,\s]/g,''));const st=String(g('status')).trim();
+  const o={id,date,customer,zone:zn(g('zone')),ref:String(g('ref')).trim(),invoices:String(g('invoices')).trim(),se:String(g('se')).trim(),reason:String(g('reason')).trim(),fault:String(g('fault')).trim(),qty:Math.round(n('qty')),sub:n('sub'),disc:n('disc'),tax:n('tax'),other:n('other'),grand:n('grand'),status:/^draft/i.test(st)?'Draft':st?'Approved':'Draft',remarks:String(g('remarks')).trim()};
+  if(!o.grand&&o.sub)o.grand=r2(o.sub-o.disc+o.tax+o.other);out.push(o)});
+ if(!out.length){toast('No valid rows found. Each row needs a Date and a Customer.','err');return}
+ const have=new Map(list().map(r=>[r.id,r])),upd=out.filter(o=>have.has(o.id)).length,add=out.length-upd;
+ NX.confirm('Import sales returns?',`${out.length} row(s) found in ${file.name}: ${add} new, ${upd} existing CN No(s) will be updated.${bad.length?` ${bad.length} row(s) skipped because the date or customer is missing (sheet rows ${bad.slice(0,8).join(', ')}${bad.length>8?'…':''}).`:''} Other entries are not changed.`,()=>{
+  const now=new Date().toISOString(),by=userLabel();
+  out.forEach(o=>{const e=have.get(o.id);if(e)Object.assign(e,o,{city:cityOf(o.customer),updatedAt:now,updatedBy:by+' (import)'});else list().push({...o,city:cityOf(o.customer),createdAt:now,createdBy:by+' (import)',updatedAt:now,updatedBy:by+' (import)',src:file.name})});
+  list().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));save();toast(`Imported: ${add} added, ${upd} updated.`,'ok');renderPage()},'Import');
+}
+const aoaRows=rs=>[COLS.map(c=>c[1]),...rs.map(r=>COLS.map(([k])=>k==='date'?r.date:NUMK.includes(k)?Number(r[k])||0:(r[k]??'')))];
+function download(name,aoa,kind,sheets){
+ if(kind==='xlsx'&&window.XLSX){const wb=XLSX.utils.book_new();(sheets||[['Sales returns',aoa]]).forEach(([n,a])=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=a[0].map((h,i)=>({wch:Math.min(42,Math.max(10,...a.slice(0,200).map(r=>String(r[i]??'').length)))}));XLSX.utils.book_append_sheet(wb,ws,n.slice(0,31))});XLSX.writeFile(wb,name+'.xlsx');return}
+ const csv=aoa.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+const stamp=()=>todayISO();
+
+/* ---------- Report ---------- */
+function group(rows,keyFn){const m=new Map();rows.forEach(r=>{const k=keyFn(r)||'—';const o=m.get(k)||{k,rows:[]};o.rows.push(r);m.set(k,o)});return [...m.values()].map(o=>({k:o.k,...tot(o.rows)}))}
+function reportData(f){const rows=apply(f),T=tot(rows);
+ const trend=group(rows,r=>f.gran==='week'?monday(r.date):r.date).sort((a,b)=>a.k.localeCompare(b.k));
+ const byZone=group(rows,r=>r.zone||'No zone').sort((a,b)=>a.k.localeCompare(b.k,undefined,{numeric:true}));
+ const byReason=group(rows,r=>r.reason).sort((a,b)=>b.grand-a.grand),bySe=group(rows,r=>r.se).sort((a,b)=>b.grand-a.grand),byCust=group(rows,r=>r.customer).sort((a,b)=>b.grand-a.grand),byStatus=group(rows,r=>r.status);
+ return {rows,T,trend,byZone,byReason,bySe,byCust,byStatus}}
+const periodLabel=f=>{const [a,b]=range(f);if(f.week)return `Week ${f.week.slice(-2)} · ${dl(a)} – ${dl(b)}`;if(a==='0000-01-01'&&b==='9999-12-31')return 'All dates';return `${a==='0000-01-01'?'Start':dl(a)} – ${b==='9999-12-31'?'Today':dl(b)}`};
+const trendLabel=(k,g)=>g==='week'?`${weekOf(k).replace('-W',' · Week ')} (${dl(k)} – ${dl(addD(k,6))})`:`${dl(k)} · ${new Date(k+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'})}`;
+function gtable(title,label,rs,T,opts={}){const top=opts.top?rs.slice(0,opts.top):rs,rest=opts.top&&rs.length>opts.top?rs.slice(opts.top):[];
+ const rr=x=>`<tr><td>${opts.fmt?opts.fmt(x.k):E(x.k)}</td><td class="num">${nn(x.n)}</td><td class="num">${nn(x.qty)}</td><td class="num">${inr(x.sub)}</td><td class="num">${inr(x.disc)}</td><td class="num">${inr(x.tax)}</td><td class="num"><b>${inr(x.grand)}</b></td><td class="num">${T.grand?(100*x.grand/T.grand).toFixed(1)+'%':'—'}</td></tr>`;
+ return `<div class="panel"><div class="panel-head"><h2>${title}</h2><span style="display:flex;gap:12px;align-items:center">${opts.extra||''}<span class="muted small">${rs.length} ${opts.unit||'rows'}</span></span></div><div class="panel-body"><div class="table-wrap"><table class="sr-table"><thead><tr><th>${label}</th><th class="num">Credit notes</th><th class="num">Qty</th><th class="num">Sub total</th><th class="num">Discount</th><th class="num">Tax</th><th class="num">Grand total</th><th class="num">Share</th></tr></thead><tbody>
+ ${top.map(rr).join('')}${rest.length?`<tr class="muted-row"><td>Other ${rest.length} ${opts.unit||''}</td><td class="num">${nn(rest.reduce((n,x)=>n+x.n,0))}</td><td class="num">${nn(rest.reduce((n,x)=>n+x.qty,0))}</td><td class="num">${inr(rest.reduce((n,x)=>n+x.sub,0))}</td><td class="num">${inr(rest.reduce((n,x)=>n+x.disc,0))}</td><td class="num">${inr(rest.reduce((n,x)=>n+x.tax,0))}</td><td class="num">${inr(rest.reduce((n,x)=>n+x.grand,0))}</td><td class="num">${T.grand?(100*rest.reduce((n,x)=>n+x.grand,0)/T.grand).toFixed(1)+'%':'—'}</td></tr>`:''}
+ <tr class="total"><td><b>Total</b></td><td class="num"><b>${nn(T.n)}</b></td><td class="num"><b>${nn(T.qty)}</b></td><td class="num"><b>${inr(T.sub)}</b></td><td class="num"><b>${inr(T.disc)}</b></td><td class="num"><b>${inr(T.tax)}</b></td><td class="num"><b>${inr(T.grand)}</b></td><td class="num">100%</td></tr></tbody></table></div></div></div>`}
+function report(){
+ const f=fs('report'),D=reportData(f),T=D.T;
+ const btns=`<button class="btn primary" type="button" data-srrep="pdf">${I('download')} Download PDF</button><button class="btn outline" type="button" data-srrep="xlsx">${I('table')} Export as Excel</button>`;
+ const gran=`<div class="seg"><button type="button" class="${f.gran==='day'?'active':''}" data-srgran="day">Date-wise</button><button type="button" class="${f.gran==='week'?'active':''}" data-srgran="week">Week-wise</button></div>`;
+ const bars=(rs,fmt)=>{const mx=Math.max(1,...rs.map(x=>x.grand));return `<div class="vd-bars">${rs.map(x=>`<div class="vd-bar-row"><span class="vd-bl">${E(fmt?fmt(x.k):x.k)}</span><span class="vd-track"><i style="width:${Math.max(1.5,100*x.grand/mx).toFixed(1)}%"></i></span><b class="vd-bv">${inr(x.grand)}</b></div>`).join('')}</div>`};
+ if(!D.rows.length)return `${NX.pageHead('Sales return report','Consolidated sales returns for the selected period and filters.',btns)}${filterBar('report')}<div class="panel"><div class="empty">No sales returns in ${E(periodLabel(f))} for these filters.</div></div>`;
+ return `${NX.pageHead('Sales return report',`Consolidated sales returns · ${E(periodLabel(f))}`,btns)}${filterBar('report')}${kpis(T)}
+ <div class="vd-grid2">${`<section class="panel vd-panel"><div class="panel-head"><h2>Grand total by zone</h2></div><div class="panel-body">${bars(D.byZone)}</div></section>`}${`<section class="panel vd-panel"><div class="panel-head"><h2>Grand total by reason</h2></div><div class="panel-body">${bars(D.byReason)}</div></section>`}</div>
+ ${gtable(f.gran==='week'?'Week-wise summary':'Date-wise summary',f.gran==='week'?'Week':'Date',D.trend,T,{fmt:k=>trendLabel(k,f.gran),unit:f.gran==='week'?'weeks':'days',extra:gran})}
+ ${gtable('Zone-wise summary','Zone',D.byZone,T,{unit:'zones'})}${gtable('Reason-wise summary','Reason',D.byReason,T,{unit:'reasons'})}
+ ${gtable('Sales executive-wise summary','Sales executive',D.bySe,T,{unit:'executives'})}${gtable('Customer-wise summary (top 15)','Customer',D.byCust,T,{top:15,unit:'customers'})}
+ ${gtable('Status-wise summary','Status',D.byStatus,T,{unit:'statuses'})}`;
+}
+function reportExcel(){const f=fs('report'),D=reportData(f),hdr=l=>[l,'Credit notes','Qty','Sub total','Discount','Tax','Grand total'];
+ const g=(l,rs,fmt)=>[hdr(l),...rs.map(x=>[fmt?fmt(x.k):x.k,x.n,x.qty,r2(x.sub),r2(x.disc),r2(x.tax),r2(x.grand)]),['Total',D.T.n,D.T.qty,r2(D.T.sub),r2(D.T.disc),r2(D.T.tax),r2(D.T.grand)]];
+ const sum=[['Nachias · Sales Return Report'],['Period',periodLabel(f)],['Filters',[f.zone,f.se,f.reason,f.status,f.customer].filter(x=>x!=='all').join(' · ')||'None'],[],['Credit notes',D.T.n],['Return quantity',D.T.qty],['Sub total',r2(D.T.sub)],['Discount',r2(D.T.disc)],['Tax',r2(D.T.tax)],['Other charges',r2(D.T.other)],['Grand total',r2(D.T.grand)]];
+ download('NACHIAS_Sales_Return_Report_'+stamp(),null,'xlsx',[['Summary',sum],[f.gran==='week'?'Week-wise':'Date-wise',g(f.gran==='week'?'Week':'Date',D.trend,k=>trendLabel(k,f.gran))],['Zone-wise',g('Zone',D.byZone)],['Reason-wise',g('Reason',D.byReason)],['Sales executive-wise',g('Sales executive',D.bySe)],['Customer-wise',g('Customer',D.byCust)],['Credit notes',aoaRows(D.rows)]])}
+function reportPdf(){const f=fs('report'),D=reportData(f),T=D.T;if(!window.jspdf?.jsPDF){toast('PDF library is unavailable.','err');return}
+ const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+ const NAVY=[38,51,138],INK=[29,35,51],MUTED=[107,113,134],LINE=[227,230,239],BG=[243,244,250],PW=210,ML=11,MR=11,CW=PW-ML-MR,PH=297;
+ const font=(w,s)=>{doc.setFont('helvetica',w||'normal');doc.setFontSize(s||9)},color=c=>doc.setTextColor(...c),draw=c=>doc.setDrawColor(...c),fill=c=>doc.setFillColor(...c);
+ const rs=n=>'Rs. '+Math.round(Number(n)||0).toLocaleString('en-IN');const label=periodLabel(f).replace(/–/g,'-');
+ let logo=null;try{const l=document.getElementById('loginLogo');if(l?.src?.startsWith('data:image/'))logo=l.src}catch(e){}
+ const header=()=>{if(logo){try{doc.addImage(logo,'PNG',ML,8,13,13,'nachiasLogo','FAST')}catch(e){}}font('bold',14);color(NAVY);doc.text('NACHIAS',ML+16,14.2,{charSpace:0.9});font('normal',7.5);color(MUTED);doc.text('Sales Operations',ML+16,18.6);
+  font('bold',8.5);color(INK);doc.text('Sales Return Report',PW-MR,11.5,{align:'right'});font('normal',7.5);color(MUTED);doc.text(label,PW-MR,15.5,{align:'right'});doc.text('Generated '+fmtDate(todayISO()),PW-MR,19.3,{align:'right'});draw(NAVY);doc.setLineWidth(0.7);doc.line(ML,24,PW-MR,24);return 30};
+ let y=header();font('bold',17);color(NAVY);doc.text('Sales Return Report',ML,y+5);font('normal',9);color(MUTED);
+ const filt=[f.zone,f.se,f.reason,f.status,f.customer].filter(x=>x!=='all');doc.text(`Consolidated sales returns · ${label}${filt.length?' · '+filt.join(' · '):''}`,ML,y+10.5);y+=15;
+ const kw=(CW-6)/3,kh=17;[['Credit notes',String(T.n),T.draft?`${T.draft} draft`:'all approved'],['Return quantity',Math.round(T.qty).toLocaleString('en-IN'),'pcs'],['Sub total',rs(T.sub),'before discount and tax'],['Discount',rs(T.disc),''],['Tax',rs(T.tax),''],['Grand total',rs(T.grand),T.n?`avg ${rs(T.grand/T.n)} per credit note`:'']]
+  .forEach((k,i)=>{const x=ML+(i%3)*(kw+3),yy=y+Math.floor(i/3)*(kh+3);draw(LINE);doc.setLineWidth(0.25);doc.roundedRect(x,yy,kw,kh,2,2,'S');fill(NAVY);doc.rect(x+0.6,yy,kw-1.2,0.9,'F');font('bold',6.4);color(MUTED);doc.text(k[0].toUpperCase(),x+3,yy+5,{charSpace:0.2});font('bold',12);color(INK);doc.text(k[1],x+3,yy+11);font('normal',6.6);color(MUTED);doc.text(k[2],x+3,yy+kh-2.2)});
+ y+=2*(kh+3)+5;
+ const tbl={theme:'plain',styles:{font:'helvetica',fontSize:7.4,cellPadding:{top:1.4,bottom:1.4,left:1.6,right:1.6},textColor:INK,lineColor:LINE,lineWidth:{bottom:0.2},valign:'middle'},headStyles:{fillColor:BG,textColor:NAVY,fontStyle:'bold',fontSize:6.8,lineWidth:{bottom:0.4},lineColor:[201,205,234]},margin:{left:ML,right:MR,top:30,bottom:16}};
+ const sec=(title,lab,rows,fmt,top)=>{const show=top?rows.slice(0,top):rows;if(y>255){doc.addPage();y=header()}font('bold',10.5);color(NAVY);doc.text(title,ML,y);y+=2;
+  doc.autoTable({...tbl,startY:y,head:[[lab,'Credit notes','Qty','Sub total','Discount','Tax','Grand total','Share']],body:[...show.map(x=>[fmt?fmt(x.k):x.k,String(x.n),Math.round(x.qty).toLocaleString('en-IN'),rs(x.sub),rs(x.disc),rs(x.tax),rs(x.grand),T.grand?(100*x.grand/T.grand).toFixed(1)+'%':'-']),...(top&&rows.length>top?[[`Other ${rows.length-top}`,String(rows.slice(top).reduce((n,x)=>n+x.n,0)),'','','','',rs(rows.slice(top).reduce((n,x)=>n+x.grand,0)),'']]:[])],
+   foot:[['Total',String(T.n),Math.round(T.qty).toLocaleString('en-IN'),rs(T.sub),rs(T.disc),rs(T.tax),rs(T.grand),'100%']],footStyles:{fillColor:[248,249,252],textColor:INK,fontStyle:'bold',fontSize:7.4},
+   columnStyles:{0:{cellWidth:62},1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right',fontStyle:'bold'},7:{halign:'right'}},
+   didParseCell:d=>{if((d.section==='head'||d.section==='foot')&&d.column.index>=1)d.cell.styles.halign='right'},willDrawPage:d=>{if(d.pageNumber>1)header()}});y=doc.lastAutoTable.finalY+7};
+ sec(f.gran==='week'?'Week-wise summary':'Date-wise summary',f.gran==='week'?'Week':'Date',D.trend,k=>trendLabel(k,f.gran).replace(/–/g,'-'));
+ sec('Zone-wise summary','Zone',D.byZone);sec('Reason-wise summary','Reason',D.byReason);sec('Sales executive-wise summary','Sales executive',D.bySe);sec('Customer-wise summary (top 15)','Customer',D.byCust,null,15);
+ doc.addPage();y=header();font('bold',10.5);color(NAVY);doc.text(`Credit notes · ${D.rows.length}`,ML,y+1);y+=3;
+ doc.autoTable({...tbl,startY:y,head:[['CN No','Date','Customer','Zone','Sales exec','Reason','Qty','Grand total','Status']],body:D.rows.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).map(r=>[r.id,fmtDate(r.date),r.customer,r.zone||'-',r.se||'-',r.reason||'-',String(r.qty||0),rs(r.grand),r.status]),
+  styles:{...tbl.styles,fontSize:6.8},columnStyles:{0:{cellWidth:18},1:{cellWidth:18},2:{cellWidth:55},3:{cellWidth:13},4:{cellWidth:20},5:{cellWidth:25},6:{halign:'right'},7:{halign:'right'},8:{cellWidth:14}},
+  didParseCell:d=>{if(d.section==='head'&&(d.column.index===6||d.column.index===7))d.cell.styles.halign='right'},willDrawPage:d=>{if(d.pageNumber>1)header()}});
+ const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);draw(LINE);doc.setLineWidth(0.2);doc.line(ML,PH-11,PW-MR,PH-11);font('normal',7);color(MUTED);doc.text('Nachias Sales CRM · Sales Return Report · '+label,ML,PH-7);doc.text(`Page ${i} of ${n}`,PW-MR,PH-7,{align:'right'})}
+ triggerPdfDownload({doc,blob:doc.output('blob'),filename:`NACHIAS_Sales_Return_Report_${stamp()}.pdf`});toast('Report PDF downloaded.','ok')}
+
+/* ---------- page ---------- */
+NX.pages.sr=function(sub){if(!canSee()){currentPage=NX.homeKey();setTimeout(()=>renderPage(),0);return ''}ensureSeed();return sub==='report'?report():register()};
+
+/* ---------- events ---------- */
+const onSr=()=>String(currentPage).startsWith('nx:sr/');
+const kind=()=>String(currentPage).endsWith('/report')?'report':'register';
+document.addEventListener('click',e=>{if(!onSr())return;const b=e.target.closest?.('[data-sradd],[data-sredit],[data-srdel],[data-srsave],[data-srcancel],[data-srimp],[data-srtpl],[data-srexp],[data-srrep],[data-srq],[data-srclr],[data-srpg],[data-srgran]');if(!b)return;const d=b.dataset;
+ if(d.sradd!==undefined){if(canEdit()){NX.state.srEdit='new';renderPage();setTimeout(()=>{document.getElementById('srEditor')?.scrollIntoView({block:'start',behavior:'smooth'});document.querySelector('[data-sre="customer"]')?.focus()},40)}}
+ else if(d.sredit){if(canEdit()){NX.state.srEdit=d.sredit;renderPage();setTimeout(()=>document.getElementById('srEditor')?.scrollIntoView({block:'start',behavior:'smooth'}),40)}}
+ else if(d.srsave){saveRec(d.srsave)}
+ else if(d.srcancel!==undefined){NX.state.srEdit=null;renderPage()}
+ else if(d.srdel){const r=list().find(x=>x.id===d.srdel);if(!r||!canEdit())return;NX.confirm('Delete sales return?',`${r.id} (${r.customer}, ${fmtDate(r.date)}, ${inr2(r.grand)}) will be removed. Other entries are not affected.`,()=>{list().splice(list().indexOf(r),1);save();toast(`${r.id} deleted.`,'ok');renderPage()},'Delete')}
+ else if(d.srimp!==undefined)document.getElementById('srFile')?.click();
+ else if(d.srtpl!==undefined)download('NACHIAS_Sales_Return_Template',[COLS.map(c=>c[1]),['RCN26-341',todayISO(),'CUSTOMER NAME-CITY','','Zone 1','','','SALES EXECUTIVE','Invoice Mistake','',10,5000,0,250,0,5250,'Draft','']],'xlsx');
+ else if(d.srexp){const rows=apply(fs('register'));download('NACHIAS_Sales_Return_Register_'+stamp(),aoaRows(rows),d.srexp);toast(`${rows.length} entr${rows.length===1?'y':'ies'} exported.`,'ok')}
+ else if(d.srrep){try{d.srrep==='pdf'?reportPdf():reportExcel()}catch(err){console.error(err);toast('The report could not be created.','err')}}
+ else if(d.srq){const[k,q]=d.srq.split('|'),f=fs(k),t=todayISO(),m=t.slice(0,7);f.week='';f.page=1;
+  if(q==='tw'){f.from=monday(t);f.to=addD(monday(t),6)}else if(q==='lw'){f.from=addD(monday(t),-7);f.to=addD(monday(t),-1)}else if(q==='tm'){f.from=m+'-01';f.to=t}else if(q==='lm'){const d=new Date(t.slice(0,8)+'01T12:00:00');d.setMonth(d.getMonth()-1);const pm=isoD(d).slice(0,7);f.from=pm+'-01';f.to=addD(m+'-01',-1)}else{f.from='';f.to=''}renderPage()}
+ else if(d.srclr){NX.state[FKEY[d.srclr]]=null;renderPage()}
+ else if(d.srpg){fs('register').page+=Number(d.srpg);renderPage();window.scrollTo({top:0})}
+ else if(d.srgran){fs('report').gran=d.srgran;renderPage()}});
+document.addEventListener('change',e=>{if(!onSr())return;const el=e.target;
+ if(el.id==='srFile'&&el.files?.[0]){importFile(el.files[0]);el.value='';return}
+ const s=el.closest?.('[data-srf]');if(s){const[k,key]=s.dataset.srf.split('|'),f=fs(k);if(key==='q')return;f[key]=s.value;if(key==='week'&&s.value){f.from='';f.to=''}if((key==='from'||key==='to')&&s.value)f.week='';f.page=1;renderPage();return}
+ if(el.matches?.('[data-sre="grand"]'))el.dataset.manual='1'});
+document.addEventListener('input',e=>{if(!onSr())return;const el=e.target;
+ if(el.matches?.('[data-srf="register|q"]')){fs('register').q=el.value;fs('register').page=1;clearTimeout(NX._srq);NX._srq=setTimeout(()=>{renderPage();const i=document.querySelector('[data-srf="register|q"]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300);return}
+ if(el.matches?.('[data-sre="sub"],[data-sre="disc"],[data-sre="tax"],[data-sre="other"]'))recalc();
+ if(el.matches?.('[data-sre="customer"]')){const z=list().find(r=>r.customer===el.value)?.zone||(data.customers||[]).find(c=>c.name===el.value)?.zone;const zs=document.querySelector('[data-sre="zone"]');if(z&&zs&&!zs.value)zs.value=zn(z)}});
 })();
 
 })();
