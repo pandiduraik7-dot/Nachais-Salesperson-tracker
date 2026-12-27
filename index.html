@@ -1580,7 +1580,7 @@ function expenseAllowancesPanel(){
  ${panel('Salesperson cadre',`<div class="table-wrap"><table><thead><tr><th>Salesperson</th><th>Employee ID</th><th>Zone</th><th>Cadre</th></tr></thead><tbody>${data.salespeople.filter(p=>p.active).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.id)}</td><td>${esc(p.zone||'—')}</td><td>${esc(p.cadre||'Junior')}</td></tr>`).join('')}</tbody></table></div>`)}`;
 }
 function downloadFullCustomerMaster(){
- const cols=[['name','Customer Name'],['city','City / Town'],['address','Full Address'],['district','District'],['zone','Sales Zone'],['salespersonId','Assigned Salesperson ID'],['poc','Point of Contact'],['pocMobile','POC Mobile Number'],['storeType','Store Type'],['storeSize','Store Size'],['businessVolume','Business Volume'],['yearsOperation','Years of Operation'],['generation','Generation of Operation'],['created','Date Added'],['classification','Customer Classification']];
+ const cols=[['name','Customer Name'],['city','City / Town'],['address','Full Address'],['district','District'],['zone','Sales Zone'],['salespersonId','Assigned Salesperson ID'],['poc','Point of Contact'],['pocMobile','POC Mobile Number'],['mdName','MD / Founder Name'],['mdWhatsapp','MD WhatsApp Number'],['mdEmail','MD Email'],['storeType','Store Type'],['storeSize','Store Size'],['businessVolume','Business Volume'],['yearsOperation','Years of Operation'],['generation','Generation of Operation'],['created','Date Added'],['classification','Customer Classification']];
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const csv=[cols.map(c=>quote(c[1])).join(','),...data.customers.map(c=>cols.map(([k])=>quote(k==='salespersonId'?personName(c[k]):k==='classification'?(c.created===todayISO()?'New':'Existing'):c[k])).join(','))].join('\r\n');
  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='NACHIAS_Full_Customer_Master.csv';a.click();URL.revokeObjectURL(url);toast('Full customer master list downloaded.');
@@ -2005,7 +2005,7 @@ function showCustomerModal(existing=null){
  ${select('cZone','Sales zone',zones,p?p.zone:(val('zone')||zones[0]||'Zone 1'),!!p)}
  ${select('cPerson','Nachias executive / assigned salesperson',data.salespeople.filter(x=>x.active&&(p?x.zone===p.zone:true)).map(x=>({value:x.id,label:`${x.name} · ${x.zone}`})),p?p.id:(val('salespersonId')||data.salespeople.find(x=>x.active)?.id||''),!!p)}
  <div class="field"><label>Point of contact</label><input id="cPoc" value="${esc(val('poc'))}" placeholder="Contact person's name"></div>
- <div class="field"><label>POC mobile number</label><input id="cPocMobile" type="tel" value="${esc(val('pocMobile'))}" placeholder="Mobile number"></div>
+ <div class="field"><label>POC mobile number</label><input id="cPocMobile" type="tel" value="${esc(val('pocMobile'))}" placeholder="Mobile number"></div><div class="field"><label>MD / Founder name</label><input id="cMdName" value="${esc(val('mdName'))}" placeholder="Owner, MD or founder"></div><div class="field"><label>MD WhatsApp number</label><input id="cMdWhatsapp" type="tel" value="${esc(val('mdWhatsapp'))}" placeholder="10-digit mobile"></div><div class="field span2"><label>MD email</label><input id="cMdEmail" type="email" value="${esc(val('mdEmail'))}" placeholder="name@company.com"></div>
  ${select('cStoreType','Type of store',[{value:'Department store',label:'Department store'},{value:'Speciality store',label:'Speciality store'},{value:'Discount store',label:'Discount store'},{value:'Chain store',label:'Chain store'},{value:'Other',label:'Other'}],val('storeType')||'')}
  ${select('cStoreSize','Size of store',[{value:'Small',label:'Small'},{value:'Medium',label:'Medium'},{value:'Large',label:'Large'}],val('storeSize')||'')}
  ${select('cBusinessVolume','Business volume',[{value:'Small',label:'Small'},{value:'Medium',label:'Medium'},{value:'Large',label:'Large'}],val('businessVolume')||'')}
@@ -2015,7 +2015,7 @@ function showCustomerModal(existing=null){
   let name=$('cName').value.trim(),city=$('cCity').value.trim(),zone=p?p.zone:$('cZone').value,salespersonId=p?p.id:$('cPerson').value;
   if(!name||!city){toast('Enter customer name and city.');return false}
   if(data.customers.some(c=>c.id!==existing?.id&&c.name.toLowerCase()===name.toLowerCase()&&c.zone===zone)){toast('This customer already exists in this zone.');return false}
-  let profile={name,city,address:$('cAddress').value.trim(),district:$('cDistrict').value.trim(),zone,salespersonId,poc:$('cPoc').value.trim(),pocMobile:$('cPocMobile').value.trim(),storeType:$('cStoreType').value,storeSize:$('cStoreSize').value,businessVolume:$('cBusinessVolume').value,yearsOperation:$('cYears').value?Number($('cYears').value):'',generation:$('cGeneration').value.trim()};
+  let profile={name,city,address:$('cAddress').value.trim(),district:$('cDistrict').value.trim(),zone,salespersonId,poc:$('cPoc').value.trim(),pocMobile:$('cPocMobile').value.trim(),mdName:($('cMdName')?.value||'').trim(),mdWhatsapp:($('cMdWhatsapp')?.value||'').trim(),mdEmail:($('cMdEmail')?.value||'').trim(),storeType:$('cStoreType').value,storeSize:$('cStoreSize').value,businessVolume:$('cBusinessVolume').value,yearsOperation:$('cYears').value?Number($('cYears').value):'',generation:$('cGeneration').value.trim()};
   if(existing){Object.assign(existing,profile);toast('Customer updated.')}else{data.customers.push({id:id('CUS'),...profile,created:todayISO()});toast('Customer added to the customer list.')}
   save();renderPage()
  },existing?'Save changes':'Add customer')
@@ -2052,7 +2052,7 @@ async function importCustomerCSV(file){
    let person=data.salespeople.find(p=>p.id.toLowerCase()===salespersonRaw.toLowerCase()||p.name.toLowerCase()===salespersonRaw.toLowerCase()||(salespersonRaw&&p.email?.toLowerCase()===salespersonRaw.toLowerCase()));
    if(person)zone=val(r,'Sales Zone','Zone')||person.zone;
    let existing=data.customers.find(c=>c.name.toLowerCase()===name.toLowerCase()&&String(c.zone||'').toLowerCase()===zone.toLowerCase());
-   const profile={name,city,address:val(r,'Full Address','Address'),district:val(r,'District'),zone,salespersonId:person?.id||'',poc:val(r,'Point of Contact','POC','Contact Person'),pocMobile:val(r,'POC Mobile Number','POC Mobile','Mobile Number'),storeType:val(r,'Store Type','Type of Store'),storeSize:val(r,'Store Size','Size of Store'),businessVolume:val(r,'Business Volume'),yearsOperation:val(r,'Years of Operation','Years Operating')?Number(val(r,'Years of Operation','Years Operating')):'',generation:val(r,'Generation of Operation','Generation'),created:val(r,'Date Added','Created Date')||todayISO()};
+   const profile={name,city,address:val(r,'Full Address','Address'),district:val(r,'District'),zone,salespersonId:person?.id||'',poc:val(r,'Point of Contact','POC','Contact Person'),pocMobile:val(r,'POC Mobile Number','POC Mobile','Mobile Number'),mdName:val(r,'MD / Founder Name','MD Name','Founder Name'),mdWhatsapp:val(r,'MD WhatsApp Number','MD WhatsApp','WhatsApp Number'),mdEmail:val(r,'MD Email','Email'),storeType:val(r,'Store Type','Type of Store'),storeSize:val(r,'Store Size','Size of Store'),businessVolume:val(r,'Business Volume'),yearsOperation:val(r,'Years of Operation','Years Operating')?Number(val(r,'Years of Operation','Years Operating')):'',generation:val(r,'Generation of Operation','Generation'),created:val(r,'Date Added','Created Date')||todayISO()};
    if(existing){Object.assign(existing,Object.fromEntries(Object.entries(profile).filter(([k,v])=>v!==''&&v!==undefined)));updated++}
    else{data.customers.push({id:id('CUS'),...profile});added++}
   }
@@ -3290,8 +3290,8 @@ function fuBadge(){const p=myPerson();if(!p)return 0;const t=todayISO(),a=isoAdd
 /* main menu per role: each item opens a page; items with several pages show them as tabs */
 const REPS=['nx:rep/visit','nx:rep/expense','nx:rep/coverage'];
 const HUBDEF={
- ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers','nx:sr/contacts']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'sr',l:'Sales return',i:'archive',keys:['nx:sr/register','nx:sr/report']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['nx:screm','salescalendar']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
- management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers','nx:sr/contacts']},{id:'sr',l:'Sales return',i:'archive',keys:['nx:sr/register','nx:sr/report']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
+ ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'sr',l:'Sales return',i:'archive',keys:['nx:sr/register','nx:sr/report']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['nx:screm','salescalendar']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
+ management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'sr',l:'Sales return',i:'archive',keys:['nx:sr/register','nx:sr/report']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
  salesperson:[{id:'cust',l:'My customers',i:'store',keys:['mycustomers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['mycomplaints']},{id:'trip',l:'Daily trip sheet',i:'route',keys:['dailytrip']},{id:'visits',l:'Visit register',i:'history',keys:['mytrips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['nx:screm','salescalendar']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['reminders']},{id:'tp',l:'Travel plan',i:'pin',keys:['travelplan']},{id:'att',l:'Attendance',i:'usercheck',keys:['mark','nx:holidays']},{id:'exp',l:'Expense claims',i:'receipt',keys:['expenses']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}]
 };
 /* no dashboard for sales executives and zone managers */
@@ -3309,7 +3309,6 @@ const NAV=[
  {k:'complaints',l:'Complaints log',i:'megaphone',h:'cust',b:['ops'],m:'crm.complaints'},
  {k:'nx:sr/register',l:'Sales return register',i:'archive',h:'cust',b:['ops','management']},
  {k:'nx:sr/report',l:'Sales return report',i:'pie',h:'cust',b:['ops','management']},
- {k:'nx:sr/contacts',l:'Customer contacts',i:'phone',h:'cust',b:['ops','management']},
  {k:'mycomplaints',l:'Complaints log',i:'megaphone',h:'cust',b:['salesperson'],m:'crm.complaints'},
  {k:'trips',l:'Visit register',i:'route',h:'sales',b:['ops','management'],m:'sales.visits'},
  {k:'dailytrip',l:'Daily trip sheet',i:'route',h:'sales',b:['salesperson'],m:'sales.visits'},
@@ -3402,7 +3401,7 @@ function pageMeta(){
 }
 function homeKey(){return (!noDash()&&can('dashboard'))?'nx:dash':(navItems()[0]?.tabs[0]?.k||'myaccount')}
 NX.homeKey=homeKey;
-const REDIRECT={'nx:reportcal':'nx:screm',dashboard:'nx:dash','nx:home':'nx:dash',accounts:'nx:admin/users',reports:'nx:rep/visit',salesreports:'nx:rep/visit',visitreport:'nx:rep/visit','nx:reports':'nx:rep/visit','nx:rep':'nx:rep/visit','nx:rep/perf':'nx:rep/visit','nx:rep/sku':'nx:rep/visit','nx:rep/prod':'nx:rep/visit','nx:claims':'nx:rep/expense','nx:approvals':'nx:dash','nx:data':'nx:dash','nx:notifications':'nx:dash','nx:docs':'nx:dash','nx:support':'nx:help'};
+const REDIRECT={'nx:sr/contacts':'customers','nx:reportcal':'nx:screm',dashboard:'nx:dash','nx:home':'nx:dash',accounts:'nx:admin/users',reports:'nx:rep/visit',salesreports:'nx:rep/visit',visitreport:'nx:rep/visit','nx:reports':'nx:rep/visit','nx:rep':'nx:rep/visit','nx:rep/perf':'nx:rep/visit','nx:rep/sku':'nx:rep/visit','nx:rep/prod':'nx:rep/visit','nx:claims':'nx:rep/expense','nx:approvals':'nx:dash','nx:data':'nx:dash','nx:notifications':'nx:dash','nx:docs':'nx:dash','nx:support':'nx:help'};
 window.renderPage=function(){
  if(!currentUser)return;cfg();
  if(REDIRECT[currentPage])currentPage=REDIRECT[currentPage];
@@ -6150,7 +6149,7 @@ function editor(r){const v=r||{id:nextNo(),date:todayISO(),customer:'',zone:'',r
   ${fld('status','Status',`<select class="nx-input" data-sre="status">${STATUSES.map(s=>opt(s,s,v.status)).join('')}</select>`)}
   ${fld('remarks','Remarks',`<input class="nx-input" data-sre="remarks" value="${E(v.remarks)}">`,'span2')}
  </div>
- <h4 class="vd-h4" style="margin-top:16px">Customer contact · MD / Founder <span class="muted">(saved for every credit note of this customer)</span></h4><div class="sr-grid">${(()=>{const c=contactOf(v.customer)||{};return `${fld('md','MD / Founder name',`<input class="nx-input" data-srec="md" value="${E(c.md||'')}">`)}${fld('wa','WhatsApp number',`<input class="nx-input" data-srec="whatsapp" type="tel" value="${E(c.whatsapp||'')}" placeholder="10-digit mobile">`)}${fld('em','Email',`<input class="nx-input" data-srec="email" type="email" value="${E(c.email||'')}" placeholder="name@company.com">`,'span2')}`})()}</div>${r&&(r.items||[]).length?`<h4 class="vd-h4" style="margin-top:16px">Item details · ${r.items.length} line${r.items.length===1?'':'s'} <span class="muted">(update with Import › Product-wise)</span></h4><div class="table-wrap"><table class="sr-table"><thead><tr>${ITEM_COLS.map(([k,l])=>`<th class="${['invQty','retQty','balQty','qty','mrp','price','amount'].includes(k)?'num':''}">${l}</th>`).join('')}</tr></thead><tbody>${r.items.map(it=>`<tr>${ITEM_COLS.map(([k])=>`<td class="${['invQty','retQty','balQty','qty','mrp','price','amount'].includes(k)?'num':''}">${E(it[k]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}<div class="sr-acts"><button class="btn primary" data-srsave="${E(isNew?'new':r.id)}">${isNew?'Save sales return':'Save changes'}</button><button class="btn ghost" data-srcancel>Cancel</button></div></div></div>`}
+ <div class="muted small" style="margin-top:10px">MD / Founder name, WhatsApp number and email are taken from the customer master (Customers › edit customer).</div>${r&&(r.items||[]).length?`<h4 class="vd-h4" style="margin-top:16px">Item details · ${r.items.length} line${r.items.length===1?'':'s'} <span class="muted">(update with Import › Product-wise)</span></h4><div class="table-wrap"><table class="sr-table"><thead><tr>${ITEM_COLS.map(([k,l])=>`<th class="${['invQty','retQty','balQty','qty','mrp','price','amount'].includes(k)?'num':''}">${l}</th>`).join('')}</tr></thead><tbody>${r.items.map(it=>`<tr>${ITEM_COLS.map(([k])=>`<td class="${['invQty','retQty','balQty','qty','mrp','price','amount'].includes(k)?'num':''}">${E(it[k]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}<div class="sr-acts"><button class="btn primary" data-srsave="${E(isNew?'new':r.id)}">${isNew?'Save sales return':'Save changes'}</button><button class="btn ghost" data-srcancel>Cancel</button></div></div></div>`}
 function regToolbar(ed){const f=fs('register'),t=todayISO();
  const sel=(id,cur,all,vals,w)=>`<select class="nx-input" data-srf="register|${id}" style="width:${w}px" title="${all}">${opt('all',all,cur)}${vals.map(v=>opt(v,v,cur)).join('')}</select>`;
  const per=f.per||'all';
@@ -6188,7 +6187,6 @@ function saveRec(id){if(!canEdit())return;const x=readForm();
  if(id==='new'){if(list().some(r=>r.id===x.id)){toast(`${x.id} already exists. Use a different CN No.`,'warn');return}
   list().push({...x,city:cityOf(x.customer),createdAt:now,createdBy:by,updatedAt:now,updatedBy:by,src:'Portal'})}
  else{const r=list().find(z=>z.id===id);if(!r)return;Object.assign(r,x,{id:r.id,city:cityOf(x.customer),updatedAt:now,updatedBy:by})}
- {const g=k=>document.querySelector(`[data-srec="${k}"]`)?.value.trim()??'';const pc={md:g('md'),whatsapp:g('whatsapp'),email:g('email')};if(pc.md||pc.whatsapp||pc.email||contactOf(x.customer))setContact(x.customer,pc)}
  NX.state.srEdit=null;save();toast(id==='new'?`Sales return ${x.id} saved.`:`Sales return ${id} updated.`,'ok');renderPage()}
 function recalc(){const g=k=>Number(document.querySelector(`[data-sre="${k}"]`)?.value)||0;const el=document.querySelector('[data-sre="grand"]');if(el&&!el.dataset.manual)el.value=Math.round(g('sub')-g('disc')+g('tax')+g('other'))}
 
@@ -6324,7 +6322,9 @@ function reportPdf(){const f=fs('report'),D=reportData(f),T=D.T;if(!window.jspdf
 /* ---------- customer contacts (MD / Founder), credit note PDF and sending by WhatsApp / email ---------- */
 const ckey=n=>String(n||'').trim().toLowerCase();
 const contacts=()=>{data.srContacts=data.srContacts||[];return data.srContacts};
-const contactOf=name=>contacts().find(c=>c.id===ckey(name))||null;
+/* MD / Founder details come from the customer master (Customers › add / edit customer) */
+const custOf=name=>(data.customers||[]).find(c=>ckey(c.name)===ckey(name));
+const contactOf=name=>{const c=custOf(name);if(c&&(c.mdName||c.mdWhatsapp||c.mdEmail))return {md:c.mdName||'',whatsapp:c.mdWhatsapp||'',email:c.mdEmail||'',src:'customer'};const o=contacts().find(x=>x.id===ckey(name));return o?{...o,src:'old'}:null};
 function setContact(name,patch){if(!canEdit()||!String(name||'').trim())return;let c=contactOf(name);const now=new Date().toISOString();
  if(!c){c={id:ckey(name),customer:String(name).trim(),md:'',whatsapp:'',email:''};contacts().push(c)}
  Object.assign(c,patch,{updatedAt:now,updatedBy:userLabel()});return c}
@@ -6371,19 +6371,19 @@ function cnPdf(r){if(!window.jspdf?.jsPDF){toast('PDF library is unavailable.','
 }
 NX.srCreditNotePdf=id=>cnPdf(list().find(r=>r.id===id));
 function logSend(r,via,to){r.sends=r.sends||[];r.sends.push({at:new Date().toISOString(),by:userLabel(),via,to});save()}
-async function sendWa(r){const c=contactOf(r.customer);const num=waNum(c?.whatsapp);if(!num){toast(`Add the WhatsApp number for ${r.customer} in Customers › Customer contacts first.`,'warn');return}
+async function sendWa(r){const c=contactOf(r.customer);const num=waNum(c?.whatsapp);if(!num){toast(`Add the MD WhatsApp number for ${r.customer} in Customers (edit customer) first.`,'warn');return}
  const out=cnPdf(r);if(!out)return;const text=fill(msgCfg().whatsapp,r);
  try{const file=new File([out.blob],out.filename,{type:'application/pdf'});if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:r.id});logSend(r,'WhatsApp',num);toast('Shared. Choose '+(c.md||'the MD')+' in WhatsApp if it was not selected.','ok');return}}catch(e){if(e.name==='AbortError')return}
  triggerPdfDownload(out);window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`,'_blank','noopener');logSend(r,'WhatsApp',num);toast('PDF downloaded and WhatsApp opened with the message. Attach the PDF in the chat.','ok');renderPage()}
-function sendMail(r){const c=contactOf(r.customer);const em=String(c?.email||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast(`Add the email address for ${r.customer} in Customers › Customer contacts first.`,'warn');return}
+function sendMail(r){const c=contactOf(r.customer);const em=String(c?.email||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast(`Add the MD email for ${r.customer} in Customers (edit customer) first.`,'warn');return}
  const out=cnPdf(r);if(!out)return;const M=msgCfg();triggerPdfDownload(out);
  const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(fill(M.emailSubject,r))}&body=${encodeURIComponent(fill(M.emailBody,r))}`;a.click();
  logSend(r,'Email',em);toast('PDF downloaded and your email app opened with the message. Attach the PDF before sending.','ok');renderPage()}
 const sendMenu=r=>{const c=contactOf(r.customer)||{};const last=(r.sends||[]).slice(-1)[0];
  return `<details class="sr-menu sr-send"><summary class="btn outline sm icon-btn" title="PDF / send to customer" aria-label="PDF / send to customer">${I('send')}</summary><div class="sr-menu-list"><div class="sr-menu-h">${E(r.id)} · ${E(c.md||'MD not added')}</div>
   <button type="button" data-srpdf="${E(r.id)}">Download credit note PDF <span>Invoice return bill</span></button>
-  ${canEdit()?`<button type="button" data-srwa="${E(r.id)}" ${c.whatsapp?'':'disabled'}>Send by WhatsApp <span>${E(c.whatsapp||'No WhatsApp number — add in Customers › Customer contacts')}</span></button>
-  <button type="button" data-srmail="${E(r.id)}" ${c.email?'':'disabled'}>Send by email <span>${E(c.email||'No email — add in Customers › Customer contacts')}</span></button>`:''}
+  ${canEdit()?`<button type="button" data-srwa="${E(r.id)}" ${c.whatsapp?'':'disabled'}>Send by WhatsApp <span>${E(c.whatsapp||'No MD WhatsApp number — add it in Customers › edit customer')}</span></button>
+  <button type="button" data-srmail="${E(r.id)}" ${c.email?'':'disabled'}>Send by email <span>${E(c.email||'No MD email — add it in Customers › edit customer')}</span></button>`:''}
   ${last?`<div class="sr-menu-foot">Last sent: ${E(last.via)} · ${fmtDate(String(last.at).slice(0,10))} · ${E(last.by)}</div>`:''}</div></details>`};
 NX.srSendMenu=sendMenu;
 
@@ -6419,7 +6419,7 @@ document.addEventListener('change',e=>{if(!onSr())return;const el=e.target;
 document.addEventListener('input',e=>{if(!onSr())return;if(e.target.id==='srcQ'){NX.state.srcq=e.target.value;clearTimeout(NX._srcq);NX._srcq=setTimeout(()=>{renderPage();const i=document.getElementById('srcQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)}});
 
 /* ---------- page ---------- */
-NX.pages.sr=function(sub){if(!canSee()){currentPage=NX.homeKey();setTimeout(()=>renderPage(),0);return ''}ensureSeed();return sub==='report'?report():sub==='contacts'?contactsPage():register()};
+NX.pages.sr=function(sub){if(!canSee()){currentPage=NX.homeKey();setTimeout(()=>renderPage(),0);return ''}ensureSeed();return sub==='report'?(NX.srDashboard?NX.srDashboard():report()):register()};
 
 /* ---------- events ---------- */
 const onSr=()=>String(currentPage).startsWith('nx:sr/');
@@ -6453,7 +6453,284 @@ document.addEventListener('change',e=>{if(!onSr())return;const el=e.target;
 document.addEventListener('input',e=>{if(!onSr())return;const el=e.target;
  if(el.matches?.('[data-srf="register|q"]')){fs('register').q=el.value;fs('register').page=1;clearTimeout(NX._srq);NX._srq=setTimeout(()=>{renderPage();const i=document.querySelector('[data-srf="register|q"]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300);return}
  if(el.matches?.('[data-sre="sub"],[data-sre="disc"],[data-sre="tax"],[data-sre="other"]'))recalc();
- if(el.matches?.('[data-sre="customer"]')){const cc=contactOf(el.value);if(cc)['md','whatsapp','email'].forEach(k=>{const i=document.querySelector(`[data-srec="${k}"]`);if(i&&!i.value)i.value=cc[k]||''});const z=list().find(r=>r.customer===el.value)?.zone||(data.customers||[]).find(c=>c.name===el.value)?.zone;const zs=document.querySelector('[data-sre="zone"]');if(z&&zs&&!zs.value)zs.value=zn(z)}});
+ if(el.matches?.('[data-sre="customer"]')){const z=list().find(r=>r.customer===el.value)?.zone||(data.customers||[]).find(c=>c.name===el.value)?.zone;const zs=document.querySelector('[data-sre="zone"]');if(z&&zs&&!zs.value)zs.value=zn(z)}});
+})();
+
+/* ---- mod_srrep.js ---- */
+/* =====================================================================
+   SALES RETURN REPORT — Consolidated Sales Return Report (dashboard + PDF)
+   Same sections and calculations as "NACHIAS Consolidated Sales Return Report":
+   key findings (all zones + one card per zone), zone scorecard, value by zone split by reason,
+   3-period comparison, reason-wise breakup by zone, zone detail, person-wise and product-wise breakup.
+   "Not yet sent to accounts" = status Draft. Bill value is shown when recorded, otherwise "to be updated".
+   ===================================================================== */
+(function(){
+const L=()=>data.salesReturns||[];
+const zn=z=>typeof zoneName==='function'?zoneName(z):String(z||'');
+const inr=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN'),inr2=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const lakh=n=>{n=Number(n)||0;return Math.abs(n)>=1e5?'₹'+(n/1e5).toFixed(2)+' L':inr(n)};
+const nn=n=>Math.round(Number(n)||0).toLocaleString('en-IN'),pc=(a,b)=>b?100*a/b:0,pct=(a,b)=>pc(a,b).toFixed(0)+'%';
+const cityOf=n=>{n=String(n||'');const i=n.lastIndexOf('-');return i>0?n.slice(i+1).trim():''};
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return isoD(d)};
+const monLab=m=>new Date(m+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}),monShort=m=>new Date(m+'-01T12:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+const prevMon=(m,k=1)=>{const d=new Date(m+'-01T12:00:00');d.setMonth(d.getMonth()-k);return isoD(d).slice(0,7)};
+const monday=s=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return isoD(d)};
+const weekRange=w=>{const m=String(w).match(/^(\d{4})-W(\d{2})$/);if(!m)return null;const j4=new Date(+m[1],0,4,12),d=new Date(j4);d.setDate(j4.getDate()-((j4.getDay()+6)%7)+(+m[2]-1)*7);const a=isoD(d);return [a,addD(a,6)]};
+const sig=n=>n>0?'+':n<0?'−':'';
+const chg=(c,p)=>{if(!p)return c?'new':'no change';const x=100*(c-p)/p;return Math.abs(x)<0.5?'no change':`${x>0?'+':'-'}${Math.abs(x).toFixed(0)}%`};
+const S=()=>NX.state.srd||(NX.state.srd={mode:'month',month:todayISO().slice(0,7),week:'',from:'',to:'',zone:'all',se:'all',z:null});
+
+/* ---------- periods: the selected one and the two before it (same length) ---------- */
+function periods(){const s=S();
+ if(s.mode==='month'){const m=s.month||todayISO().slice(0,7);const mk=x=>({a:x+'-01',b:x+'-31',label:monLab(x),short:monShort(x)});return [mk(m),mk(prevMon(m)),mk(prevMon(m,2))]}
+ let a,b;if(s.mode==='week'){const w=weekRange(s.week)||[monday(todayISO()),addD(monday(todayISO()),6)];[a,b]=w}else{a=s.from||todayISO().slice(0,8)+'01';b=s.to||todayISO()}
+ const n=Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)+1;const f=d=>fmtDate(d);
+ const mk=(x,y)=>({a:x,b:y,label:`${f(x)} – ${f(y)}`,short:`${f(x)} – ${f(y)}`});const p1b=addD(a,-1),p1a=addD(p1b,-(n-1)),p2b=addD(p1a,-1),p2a=addD(p2b,-(n-1));
+ return [mk(a,b),mk(p1a,p1b),mk(p2a,p2b)]}
+const inP=(r,p)=>(r.date||'')>=p.a&&(r.date||'')<=p.b;
+const filt=r=>{const s=S();return (s.zone==='all'||(r.zone||'No zone')===s.zone)&&(s.se==='all'||(r.se||'Not recorded')===s.se)};
+
+/* ---------- statistics ---------- */
+function st(rs){const o={n:rs.length,qty:0,sub:0,disc:0,tax:0,other:0,grand:0,bill:0,billN:0,notSent:0,notSentV:0,noSe:0,noSeV:0};const cu={};
+ rs.forEach(r=>{o.qty+=+r.qty||0;o.sub+=+r.sub||0;o.disc+=Math.abs(+r.disc||0);o.tax+=+r.tax||0;o.other+=+r.other||0;o.grand+=+r.grand||0;
+  if(r.billValue!==''&&r.billValue!=null&&!isNaN(+r.billValue)&&+r.billValue>0){o.bill+=+r.billValue;o.billN++}
+  if(r.status!=='Approved'){o.notSent++;o.notSentV+=+r.grand||0}if(!r.se){o.noSe++;o.noSeV+=+r.grand||0}
+  const k=r.customer||'—';(cu[k]=cu[k]||{n:0,v:0}).n++;cu[k].v+=+r.grand||0});
+ o.cust=Object.keys(cu).length;o.multi=Object.values(cu).filter(x=>x.n>1).length;o.multiV=Object.values(cu).filter(x=>x.n>1).reduce((a,x)=>a+x.v,0);o.avg=o.n?o.grand/o.n:0;return o}
+const by=(rs,f)=>{const m=new Map();rs.forEach(r=>{const k=f(r);(m.get(k)||m.set(k,[]).get(k)).push(r)});return m};
+function compute(){
+ const P=periods(),rows=L().filter(filt),cur=rows.filter(r=>inP(r,P[0])),p1=rows.filter(r=>inP(r,P[1])),p2=rows.filter(r=>inP(r,P[2]));
+ const T=st(cur),T1=st(p1),T2=st(p2);
+ const zoneK=r=>r.zone||'No zone';
+ const zones=[...new Set(cur.map(zoneK))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ const reasons=[...by(cur,r=>r.reason||'Not recorded').entries()].map(([k,v])=>({k,rows:v,s:st(v)})).sort((a,b)=>b.s.grand-a.s.grand);
+ const Z=zones.map(z=>{const rs=cur.filter(r=>zoneK(r)===z),pr=p1.filter(r=>zoneK(r)===z),pr2=p2.filter(r=>zoneK(r)===z);return {z,rows:rs,s:st(rs),p:st(pr),p2:st(pr2)}});
+ const rankZ=Z.slice().sort((a,b)=>b.s.grand-a.s.grand);Z.forEach(z=>z.rank=rankZ.indexOf(z)+1);
+ const SE=[...by(cur,r=>r.se||'Sales executive not recorded').entries()].map(([k,v])=>({k,rows:v,s:st(v),zones:[...new Set(v.map(zoneK))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))})).sort((a,b)=>(a.k==='Sales executive not recorded'?-1:0)-(b.k==='Sales executive not recorded'?-1:0)||b.s.grand-a.s.grand);
+ const lines=cur.flatMap(r=>(r.items||[]).map(it=>({...it,cn:r.id,customer:r.customer,zone:zoneK(r)})));
+ const prodM=by(lines,it=>it.art||it.item||'—');
+ const PR=[...prodM.entries()].map(([k,ls])=>({k,names:[...new Set(ls.map(x=>x.item).filter(Boolean))].join(', '),colors:[...new Set(ls.map(x=>x.color).filter(Boolean))].join(', '),sizes:[...new Set(ls.map(x=>x.size).filter(Boolean))].join(', '),qty:ls.reduce((a,x)=>a+(+x.qty||0),0),val:ls.reduce((a,x)=>a+(+x.amount||0),0),mrp:ls.reduce((a,x)=>a+(+x.mrp||0)*(+x.qty||0),0),cns:new Set(ls.map(x=>x.cn)).size,cust:new Set(ls.map(x=>x.customer)).size,zones:[...new Set(ls.map(x=>x.zone))],byZone:Object.fromEntries([...by(ls,x=>x.zone).entries()].map(([z,a])=>[z,a.reduce((s,x)=>s+(+x.qty||0),0)]))})).sort((a,b)=>b.val-a.val||b.qty-a.qty);
+ return {P,cur,p1,p2,T,T1,T2,Z,reasons,SE,lines,PR,inProgress:S().mode==='month'&&P[0].a.slice(0,7)===todayISO().slice(0,7)};
+}
+NX.srReportData=compute;
+
+/* ---------- customers / cities inside a zone ---------- */
+function custTable(rs){const m=by(rs,r=>r.customer||'—');return [...m.entries()].map(([k,v])=>{const s=st(v),rsn=[...by(v,r=>r.reason||'—').entries()].map(([x,a])=>[x,a.length]).sort((a,b)=>b[1]-a[1]);
+ const its=v.flatMap(r=>r.items||[]);const pm=[...by(its,it=>it.art||it.item||'—').entries()].map(([x,a])=>({x,q:a.reduce((t,i)=>t+(+i.qty||0),0),l:a.length})).sort((a,b)=>b.q-a.q).slice(0,3);
+ const c=(data.customers||[]).find(c=>String(c.name).trim().toLowerCase()===String(k).trim().toLowerCase());
+ return {k,city:cityOf(k)||c?.city||'Not recorded',s,rsn,top:pm,bill:s.billN?s.bill:null}}).sort((a,b)=>b.s.grand-a.s.grand)}
+const cityTable=rs=>[...by(rs,r=>cityOf(r.customer)||'Not recorded').entries()].map(([k,v])=>({k,s:st(v)})).sort((a,b)=>b.s.grand-a.s.grand);
+
+/* ---------- findings ---------- */
+function findings(D){const {T,T1,Z,reasons,P,cur}=D,O=[],zc=[];if(!T.n)return {O,zc};
+ O.push(`**${nn(T.n)} credit notes** worth **${inr2(T.grand)}** were raised for **${nn(T.cust)} customers** (${nn(T.qty)} pcs) across ${Z.length} zone${Z.length===1?'':'s'}.`);
+ if(T1.n)O.push(`Compared with **${P[1].label}**: credit notes ${nn(T1.n)} to ${nn(T.n)} (${chg(T.n,T1.n)}), value **${chg(T.grand,T1.grand)}**, quantity **${chg(T.qty,T1.qty)}**, customers ${chg(T.cust,T1.cust)}.`);
+ else O.push(`No credit notes in **${P[1].label}**, so there is no comparison with the previous period.`);
+ if(D.inProgress)O.push(`**${P[0].label} is still in progress** (data up to ${fmtDate(cur.reduce((m,r)=>r.date>m?r.date:m,''))}), so it is being compared with a full period.`);
+ const zch=Z.filter(z=>z.p.grand>0).map(z=>({z,x:100*(z.s.grand-z.p.grand)/z.p.grand}));if(zch.length>1){const lo=zch.reduce((a,b)=>b.x<a.x?b:a),hi=zch.reduce((a,b)=>b.x>a.x?b:a);if(lo!==hi)O.push(`Biggest ${lo.x<0?'fall':'rise'} in returns: **${lo.z.z}** value **${chg(lo.z.s.grand,lo.z.p.grand)}**; biggest rise: **${hi.z.z} ${chg(hi.z.s.grand,hi.z.p.grand)}**.`)}
+ if(Z.length>1){const hi=Z.reduce((a,b)=>b.s.grand>a.s.grand?b:a),lo=Z.reduce((a,b)=>b.s.grand<a.s.grand?b:a);O.push(`Zone spread: value ranges from **${lakh(hi.s.grand)} in ${hi.z}** (${pct(hi.s.grand,T.grand)}) to **${lakh(lo.s.grand)} in ${lo.z}** (${pct(lo.s.grand,T.grand)}).`)}
+ if(reasons.length){const r0=reasons[0],r1=reasons[1];O.push(`Main reason: **${r0.k}** — ${r0.s.n} credit notes, ${lakh(r0.s.grand)} (${pct(r0.s.grand,T.grand)})${r1?`; next ${r1.k} (${pct(r1.s.grand,T.grand)})`:''}.`)}
+ const ct=custTable(cur);if(ct.length)O.push(`Largest customer: **${ct[0].k}** (${ct[0].city}) — ${lakh(ct[0].s.grand)} in ${ct[0].s.n} credit note${ct[0].s.n===1?'':'s'}. **${T.multi} customers** returned more than once (${pct(T.multiV,T.grand)} of value).`);
+ O.push(`Box discount **${inr(T.disc)}** (${pc(T.disc,T.sub).toFixed(1)}% of sub total) and tax **${inr(T.tax)}**. Bill value: ${T.billN?`**${inr(T.bill)}** (returns are ${pc(T.grand,T.bill).toFixed(1)}% of bill value)`:'to be updated'}.`);
+ if(T.noSe)O.push(`Sales executive is **not recorded** on ${T.noSe} credit note${T.noSe===1?'':'s'} (${lakh(T.noSeV)}).`);
+ O.push(T.notSent?`**${T.notSent} credit note${T.notSent===1?'':'s'}** worth ${inr(T.notSentV)} ${T.notSent===1?'is':'are'} **not yet sent to accounts**.`:'All credit notes have been sent to accounts.');
+ Z.forEach(z=>{const s=z.s,p=z.p,it=[],pos=[],con=[];const rz=[...by(z.rows,r=>r.reason||'Not recorded').entries()].map(([k,v])=>({k,v:st(v).grand})).sort((a,b)=>b.v-a.v);const ctz=custTable(z.rows);
+  it.push(`**Highlights: ${s.n} credit notes**, ${s.cust} customers, **${nn(s.qty)} pcs**, **${lakh(s.grand)}** · ${pct(s.grand,T.grand)} of all returns.`);
+  it.push(p.n?`**vs ${P[1].label}:** credit notes ${chg(s.n,p.n)}, value ${chg(s.grand,p.grand)}, quantity ${chg(s.qty,p.qty)}, customers ${chg(s.cust,p.cust)}.`:`**vs ${P[1].label}:** no credit notes in the previous period.`);
+  if(p.n){if(s.grand<p.grand)pos.push(`value down ${chg(s.grand,p.grand).replace('-','')}`);if(s.qty<p.qty)pos.push(`quantity down ${chg(s.qty,p.qty).replace('-','')}`);if(s.n>p.n)con.push(`credit notes up ${chg(s.n,p.n).replace('+','')}`);if(s.grand>p.grand)con.push(`value up ${chg(s.grand,p.grand).replace('+','')}`);if(s.qty>p.qty)con.push(`quantity up ${chg(s.qty,p.qty).replace('+','')}`)}
+  if(s.avg<T.avg)pos.push(`average per CN ${inr(s.avg)} is below the overall ${inr(T.avg)}`);else if(Z.length>1&&s.avg>T.avg*1.1)con.push(`average per CN ${inr(s.avg)} is above the overall ${inr(T.avg)}`);
+  if(!s.notSent)pos.push('all credit notes sent to accounts');else con.push(`${s.notSent} not yet sent (${inr(s.notSentV)})`);
+  if(s.noSe)con.push(`sales executive not recorded on ${s.noSe}`);if(rz[0]&&pc(rz[0].v,s.grand)>=60)con.push(`${rz[0].k} is ${pct(rz[0].v,s.grand)} of value`);
+  it.push(`**Positives:** ${pos.length?pos.join('; '):'none this period'}.`);it.push(`**Concerns:** ${con.length?con.join('; '):'none this period'}.`);
+  it.push(`**Requires attention:** main reason ${rz[0]?`${rz[0].k} (${pct(rz[0].v,s.grand)})`:'—'}; top customers: ${ctz.slice(0,3).map(c=>`${c.k} (${lakh(c.s.grand)})`).join(', ')}${s.multi?`; ${s.multi} returned more than once`:''}.`);
+  zc.push({z:z.z,share:pct(s.grand,T.grand),items:it})});
+ return {O,zc}}
+
+/* ---------- comparison metrics (for returns a fall is an improvement) ---------- */
+function metrics(D){const {T,T1,T2}=D;const M=(l,f,k,b)=>({l,v:[f(T2),f(T1),f(T)],k,b});
+ return [M('Credit notes',s=>s.n,'n','down'),M('Customers with returns',s=>s.cust,'n','down'),M('Return quantity (pcs)',s=>s.qty,'n','down'),M('Sub total',s=>s.sub,'rs','down'),M('Box discount',s=>s.disc,'rs',null),M('Tax',s=>s.tax,'rs',null),M('Credit note value',s=>s.grand,'rs','down'),M('Average per credit note',s=>s.avg,'rs','down'),M('Customers returning more than once',s=>s.multi,'n','down'),M('Not yet sent to accounts',s=>s.notSent,'n','down'),M('Sales executive not recorded',s=>s.noSe,'n','down'),M('Bill value',s=>s.billN?s.bill:null,'rs',null),M('Returns as % of bill value',s=>s.billN?pc(s.grand,s.bill):null,'pct','down')]}
+const fmtV=(v,k)=>v==null?'—':k==='rs'?inr(v):k==='pct'?v.toFixed(1)+'%':nn(v);
+function delta(c,p,k,b){if(c==null||p==null)return {abs:'—',pct:'—',dir:0,tone:'none'};const d=c-p,dir=Math.abs(d)<1e-9?0:d>0?1:-1;
+ return {abs:k==='rs'?`${sig(d)}${inr(Math.abs(d))}`:k==='pct'?`${sig(d)}${Math.abs(d).toFixed(1)} pts`:`${sig(d)}${nn(Math.abs(d))}`,pct:p?`${sig(d)}${Math.abs(100*d/p).toFixed(1)}%`:(c?'new':'—'),dir,tone:!dir?'flat':!b?'neutral':((b==='down')===(dir<0))?'good':'bad'}}
+const toneWord=t=>t==='good'?'Improved':t==='bad'?'Worsened':t==='flat'?'No change':t==='neutral'?'Changed':'—';
+
+/* ---------- screen ---------- */
+const md=t=>E(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const tile=(l,v,n,alert)=>`<div class="vd-kpi ${alert?'alert':''}"><div class="vd-kl">${E(l)}</div><div class="vd-kv">${E(String(v))}</div><div class="vd-kn">${E(n||'')}</div></div>`;
+const panel=(t,b,x='')=>`<section class="panel vd-panel"><div class="panel-head"><h2>${t}</h2>${x}</div><div class="panel-body">${b}</div></section>`;
+const tbl=(head,rows,o={})=>`<div class="table-wrap"><table class="vd-table srd-t"><thead><tr>${head.map((h,i)=>`<th class="${i&&o.num!==false?'num':''}">${E(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+const tr=(cells,cls='')=>`<tr class="${cls}">${cells.map((c,i)=>`<td class="${i?'num':''}">${c}</td>`).join('')}</tr>`;
+const tri=t=>`<i class="mom-tri ${t.tone==='good'?'good':t.tone==='bad'?'bad':''} ${t.dir>0?'up':t.dir<0?'down':'flat'}"></i>`;
+const donut=f=>{const r=42,c=2*Math.PI*r,v=Math.max(0,Math.min(1,f));return `<svg class="vd-donut" viewBox="0 0 110 110"><circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--vd-soft)" stroke-width="16"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--vd-navy)" stroke-width="16" stroke-dasharray="${(c*v).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 55 55)"/><text x="55" y="56" text-anchor="middle" class="vd-dv">${(v*100).toFixed(0)}%</text><text x="55" y="72" text-anchor="middle" class="vd-dl">of total value</text></svg>`};
+function kpis9(T,T1,P){return [tile('Credit notes',nn(T.n),T1.n?`${chg(T.n,T1.n)} vs ${P[1].label} (${nn(T1.n)})`:`none in ${P[1].label}`),tile('Customers with returns',nn(T.cust),`${T.multi} returned more than once`),tile('Return quantity',nn(T.qty),`pcs · ${(T.n?T.qty/T.n:0).toFixed(1)} per CN`),
+ tile('Sub total',lakh(T.sub),inr2(T.sub)),tile('Box discount',inr(T.disc),`${pc(T.disc,T.sub).toFixed(1)}% of sub total`),tile('Bill value',T.billN?lakh(T.bill):'—',T.billN?`returns ${pc(T.grand,T.bill).toFixed(1)}% of bill value`:'to be updated'),
+ tile('Credit note value',lakh(T.grand),`${inr2(T.grand)}${T1.n?' · '+chg(T.grand,T1.grand):''}`),tile('Average per credit note',inr(T.avg),`tax ${inr(T.tax)}`),tile('Not yet sent to accounts',nn(T.notSent),inr(T.notSentV),T.notSent>0)].join('')}
+function zoneDetail(z,D){const s=z.s,ct=custTable(z.rows),cities=cityTable(z.rows);
+ const topV=ct.slice(0,6),topQ=ct.slice().sort((a,b)=>b.s.qty-a.s.qty).slice(0,6),multi=ct.filter(c=>c.s.n>1);
+ const rz=[...by(z.rows,r=>r.reason||'Not recorded').entries()].map(([k,v])=>({k,s:st(v)})).sort((a,b)=>b.s.grand-a.s.grand),sz=[...by(z.rows,r=>r.se||'Sales executive not recorded').entries()].map(([k,v])=>({k,s:st(v)})).sort((a,b)=>b.s.grand-a.s.grand);
+ const mini=(l,k)=>`<table class="vd-mini"><tbody>${l.map(c=>`<tr><td>${E(c.k)}</td><td class="muted">${E(c.city)}</td><td class="num"><b>${k==='v'?inr(c.s.grand):nn(c.s.qty)}</b></td></tr>`).join('')}</tbody></table>`;
+ return `<div class="vd-zhead"><span class="vd-badge">${E(z.z)}</span><h3>${E(z.z)}</h3><span class="srd-rank">#${z.rank} of ${D.Z.length} by value</span></div>
+ <div class="vd-sub">${s.cust} customers in ${cities.length} cities · ${s.n} credit notes · ${nn(s.qty)} pcs · ${inr2(s.grand)} value · ${inr(s.disc)} discount</div>
+ <div class="vd-zgrid">${donut(D.T.grand?s.grand/D.T.grand:0)}<div class="vd-kpis k4">${[tile('Credit notes',s.n,`${s.notSent} not yet sent`,s.notSent>0),tile('Customers',s.cust,`${s.multi} returned more than once`),tile('Return quantity',nn(s.qty),`pcs · ${(s.n?s.qty/s.n:0).toFixed(1)} per CN`),tile('Credit note value',lakh(s.grand),`${pct(s.grand,D.T.grand)} of total`),
+  tile('Sub total',lakh(s.sub),inr(s.sub)),tile('Box discount',inr(s.disc),`${pc(s.disc,s.sub).toFixed(1)}% of sub total`),tile('Bill value',s.billN?lakh(s.bill):'—',s.billN?'':'to be updated'),tile('Average per CN',inr(s.avg),`tax ${inr(s.tax)}`)].join('')}</div></div>
+ <div class="vd-two"><div><h4 class="vd-h4">Top customers by value</h4>${mini(topV,'v')}</div><div><h4 class="vd-h4">Top customers by quantity (pcs)</h4>${mini(topQ,'q')}</div></div>
+ <p class="vd-rv"><b>Customers with more than one credit note:</b> ${multi.length?multi.map(c=>`${E(c.k)} (${c.s.n})`).join('; '):'None'}</p>
+ <div class="vd-two"><div><h4 class="vd-h4">By reason</h4>${tbl(['Reason','CNs','Qty','Value','Share'],rz.map(x=>tr([E(x.k),x.s.n,nn(x.s.qty),inr(x.s.grand),pct(x.s.grand,s.grand)])))}</div><div><h4 class="vd-h4">By sales executive</h4>${tbl(['Sales executive','CNs','Qty','Value','Share'],sz.map(x=>tr([E(x.k),x.s.n,nn(x.s.qty),inr(x.s.grand),pct(x.s.grand,s.grand)])))}</div></div>
+ <h4 class="vd-h4">City-wise returns (highest value first)</h4>${tbl(['City','Customers','CNs','Qty','Value'],cities.map(c=>tr([E(c.k),c.s.cust,c.s.n,nn(c.s.qty),inr(c.s.grand)])))}
+ <h4 class="vd-h4">Customer-wise returns</h4>${tbl(['Customer','City','CNs','Qty returned','Value','Bill value','Return reason','Top 3 returned products'],[...ct.map(c=>`<tr><td>${E(c.k)}</td><td>${E(c.city)}</td><td class="num">${c.s.n}</td><td class="num">${nn(c.s.qty)}</td><td class="num">${inr(c.s.grand)}</td><td class="num">${c.bill?inr(c.bill):'—'}</td><td>${c.rsn.map(([x,n])=>`${E(x)} <span class="muted">(${n})</span>`).join('<br>')}</td><td>${c.top.length?c.top.map(p=>`<b>${E(p.x)}</b> <span class="muted">${p.q} pcs · ${p.l} line${p.l===1?'':'s'}</span>`).join('<br>'):'<span class="muted">No item details</span>'}</td></tr>`),tr(['<b>Total</b>','',`<b>${s.n}</b>`,`<b>${nn(s.qty)}</b>`,`<b>${inr(s.grand)}</b>`,'—','',''],'total')])}`}
+NX.srDashboard=function(){const s=S(),D=compute(),{T,T1,P,Z,reasons}=D,F=findings(D);
+ const zones=[...new Set(L().map(r=>r.zone||'No zone'))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),ses=[...new Set(L().map(r=>r.se||'Not recorded'))].sort();
+ const opt=(v,l,c)=>`<option value="${E(v)}" ${String(c)===String(v)?'selected':''}>${E(l)}</option>`;
+ const bar=`<div class="panel"><div class="panel-body sr-toolbar"><select class="nx-input" data-srd="mode" style="width:118px">${opt('month','Monthly',s.mode)}${opt('week','Weekly',s.mode)}${opt('range','Date range',s.mode)}</select>
+  ${s.mode==='month'?`<input type="month" class="nx-input" data-srd="month" value="${E(s.month)}" style="width:160px">`:s.mode==='week'?`<input type="week" class="nx-input" data-srd="week" value="${E(s.week||'')}" style="width:170px">`:`<input type="date" class="nx-input" data-srd="from" value="${E(s.from)}" style="width:140px"><input type="date" class="nx-input" data-srd="to" value="${E(s.to)}" style="width:140px">`}
+  <select class="nx-input" data-srd="zone" style="width:120px">${opt('all','All zones',s.zone)}${zones.map(z=>opt(z,z,s.zone)).join('')}</select><select class="nx-input" data-srd="se" style="width:170px">${opt('all','All sales executives',s.se)}${ses.map(z=>opt(z,z,s.se)).join('')}</select>
+  <span class="sr-tb-sp"></span><span class="muted small">${E(P[0].label)}</span></div></div>`;
+ const btns=`<button class="btn primary" type="button" data-srdpdf>${I('download')} Download PDF</button><button class="btn outline" type="button" data-srdxls>${I('table')} Export as Excel</button>`;
+ const head=NX.pageHead('Consolidated Sales Return Report',`Credit notes, quantity, value and reasons · ${Z.length} zone${Z.length===1?'':'s'} · ${E(P[0].label)}`,btns);
+ if(!T.n)return `${head}${bar}<div class="panel"><div class="empty-state"><div class="ei">${I('archive')}</div><b>No credit notes in ${E(P[0].label)}</b>${L().length?'Choose another period, zone or sales executive.':'Import the Credit Note Report on the Sales return register first.'}</div></div>`;
+ const findingsH=panel('Key findings',`<div class="mom-all"><div class="mom-cap">All zones in this report</div><ul class="vd-list">${F.O.map(t=>`<li>${md(t)}</li>`).join('')}</ul></div><div class="mom-zones ${F.zc.length>1?'two':''}">${F.zc.map(z=>`<div class="mom-z"><div class="mom-zh"><span class="vd-badge">${E(z.z)}</span><span class="muted small">${z.share} of value</span></div><ul class="vd-list">${z.items.map(t=>`<li>${md(t)}</li>`).join('')}</ul></div>`).join('')}</div><div class="vd-note">The Credit Note Report gives a reason for each credit note but not the root cause. Confirm the causes with each zone.</div>`);
+ const score=panel('Zone scorecard',tbl(['Zone','Customers','CNs','Qty','Sub total','Discount','Tax','Credit note value','Bill value','Return % of bill','Avg / CN','Not sent','Share'],[...Z.map(z=>tr([`<b>${E(z.z)}</b>`,z.s.cust,z.s.n,nn(z.s.qty),inr(z.s.sub),inr(z.s.disc),inr(z.s.tax),`<b>${inr(z.s.grand)}</b>`,z.s.billN?inr(z.s.bill):'—',z.s.billN?pc(z.s.grand,z.s.bill).toFixed(1)+'%':'—',inr(z.s.avg),z.s.notSent,pct(z.s.grand,T.grand)])),tr(['<b>All</b>',`<b>${T.cust}</b>`,`<b>${T.n}</b>`,`<b>${nn(T.qty)}</b>`,`<b>${inr(T.sub)}</b>`,`<b>${inr(T.disc)}</b>`,`<b>${inr(T.tax)}</b>`,`<b>${inr(T.grand)}</b>`,T.billN?inr(T.bill):'—',T.billN?pc(T.grand,T.bill).toFixed(1)+'%':'—',`<b>${inr(T.avg)}</b>`,`<b>${T.notSent}</b>`,'100%'],'total')]),'<span class="muted small">Click a zone in Zone detail below</span>');
+ const rk=reasons.map(r=>r.k);const zr=z=>{const m=by(z.rows,r=>r.reason||'Not recorded');return rk.map(k=>{const v=st(m.get(k)||[]).grand;return v?`${inr(v)}<div class="muted small">${pct(v,z.s.grand)}</div>`:'—'})};
+ const split=panel('Credit note value by zone, split by reason',tbl(['Zone','CNs','Qty',...rk,'Credit note value','Avg / CN','Share'],[...Z.map(z=>tr([`<b>${E(z.z)}</b>`,z.s.n,nn(z.s.qty),...zr(z),`<b>${inr(z.s.grand)}</b>`,inr(z.s.avg),pct(z.s.grand,T.grand)])),tr(['<b>All</b>',`<b>${T.n}</b>`,`<b>${nn(T.qty)}</b>`,...reasons.map(r=>`<b>${inr(r.s.grand)}</b><div class="muted small">${pct(r.s.grand,T.grand)}</div>`),`<b>${inr(T.grand)}</b>`,`<b>${inr(T.avg)}</b>`,'100%'],'total')])+'<div class="vd-note">Each reason cell: credit note value, then its share of the zone\u2019s value.</div>');
+ const M=metrics(D);
+ const comp=panel(`3-period comparison · ${E(P[2].short)}, ${E(P[1].short)}, ${E(P[0].short)}`,`<div class="vd-note" style="margin:0 0 8px">Change is ${E(P[0].short)} against ${E(P[1].short)}; for returns, a fall is an improvement.${D.inProgress?` ${E(P[0].label)} is still in progress.`:''}</div>`+tbl(['Metric',P[2].short,P[1].short,P[0].short,'Change','% change','Trend'],M.map(m=>{const d=delta(m.v[2],m.v[1],m.k,m.b);return `<tr><td><b>${E(m.l)}</b></td><td class="num">${fmtV(m.v[0],m.k)}</td><td class="num">${fmtV(m.v[1],m.k)}</td><td class="num"><b>${fmtV(m.v[2],m.k)}</b></td><td class="num t-${d.tone==='none'?'flat':d.tone}">${d.abs}</td><td class="num t-${d.tone==='none'?'flat':d.tone}">${d.pct}</td><td class="t-${d.tone==='none'?'flat':d.tone}">${d.tone==='none'?'—':tri(d)+'<b>'+toneWord(d.tone)+'</b>'}</td></tr>`}))
+  +`<h4 class="vd-h4" style="margin-top:20px">By zone</h4>`+tbl(['Zone',`${P[2].short} value`,`${P[1].short} value`,`${P[0].short} value`,`${P[0].short} CNs`,`${P[0].short} qty`],Z.map(z=>{const c=(v,p,k='rs')=>{const d=delta(v,p,k,'down');return `${k==='rs'?inr(v):nn(v)}<div class="small t-${d.tone==='none'?'flat':d.tone}">${p||v?tri(d)+(p?d.pct:'new'):''}</div>`};return `<tr><td><b>${E(z.z)}</b></td><td class="num">${inr(z.p2.grand)}</td><td class="num">${c(z.p.grand,z.p2.grand)}</td><td class="num"><b>${c(z.s.grand,z.p.grand)}</b></td><td class="num">${c(z.s.n,z.p.n,'n')}</td><td class="num">${c(z.s.qty,z.p.qty,'n')}</td></tr>`}))+'<div class="vd-note">Each cell: the period\u2019s value, then the change against the period before.</div>');
+ const rbz=panel('Zone-wise report · reason-wise breakup by zone',tbl(['Reason / zone','CNs','Qty','Sub total','Discount','Tax','Grand total','Share'],[...reasons.flatMap(r=>[tr([`<b>${E(r.k)}</b>`,`<b>${r.s.n}</b>`,`<b>${nn(r.s.qty)}</b>`,`<b>${inr(r.s.sub)}</b>`,`<b>${inr(r.s.disc)}</b>`,`<b>${inr(r.s.tax)}</b>`,`<b>${inr(r.s.grand)}</b>`,`<b>${pct(r.s.grand,T.grand)}</b>`],'grp'),...[...by(r.rows,x=>x.zone||'No zone').entries()].map(([z,v])=>({z,s:st(v)})).sort((a,b)=>b.s.grand-a.s.grand).map(x=>tr([`<span style="padding-left:16px">${E(x.z)}</span>`,x.s.n,nn(x.s.qty),inr(x.s.sub),inr(x.s.disc),inr(x.s.tax),inr(x.s.grand),pct(x.s.grand,r.s.grand)]))]),tr(['<b>Total</b>',`<b>${T.n}</b>`,`<b>${nn(T.qty)}</b>`,`<b>${inr(T.sub)}</b>`,`<b>${inr(T.disc)}</b>`,`<b>${inr(T.tax)}</b>`,`<b>${inr(T.grand)}</b>`,'100%'],'total')]));
+ const sel=Z.find(z=>z.z===s.z)||Z[0];
+ const zd=`<section class="panel vd-panel" id="srdZone"><div class="panel-head"><h2>Zone detail</h2></div><div class="panel-body">${Z.length>1?`<div class="vd-ztabs" role="tablist">${Z.map(z=>`<button role="tab" class="${z===sel?'active':''}" data-srdz="${E(z.z)}">${E(z.z)}<span>${pct(z.s.grand,T.grand)}</span></button>`).join('')}</div>`:''}${zoneDetail(sel,D)}</div></section>`;
+ const rks=reasons.map(r=>r.k);
+ const person=panel('Person-wise breakup · sales executive scorecard',`<div class="vd-note" style="margin:0 0 8px">By sales executive${T.noSe?` · ${T.noSe} credit notes have no sales executive in the Excel`:''}.</div>`+tbl(['Sales executive','Zones','Customers','CNs','Qty','Amount','Avg / CN','Not sent','%'],[...D.SE.map(x=>`<tr><td><b>${E(x.k)}</b></td><td>${E(x.zones.join(', '))}</td><td class="num">${x.s.cust}</td><td class="num">${x.s.n}</td><td class="num">${nn(x.s.qty)}</td><td class="num">${inr(x.s.grand)}</td><td class="num">${inr(x.s.avg)}</td><td class="num">${x.s.notSent}</td><td class="num">${pct(x.s.grand,T.grand)}</td></tr>`),tr(['<b>Total</b>','',`<b>${T.cust}</b>`,`<b>${T.n}</b>`,`<b>${nn(T.qty)}</b>`,`<b>${inr(T.grand)}</b>`,`<b>${inr(T.avg)}</b>`,`<b>${T.notSent}</b>`,'100%'],'total')])
+  +`<h4 class="vd-h4" style="margin-top:20px">Person × reason · quantity (pcs) and amount</h4>`+tbl(['Sales executive',...rks,'Total','%'],[...D.SE.map(x=>{const m=by(x.rows,r=>r.reason||'Not recorded');return `<tr><td><b>${E(x.k)}</b></td>${rks.map(k=>{const a=st(m.get(k)||[]);return `<td class="num">${a.n?`${nn(a.qty)} pcs<div class="muted small">${inr(a.grand)}</div>`:'—'}</td>`}).join('')}<td class="num"><b>${nn(x.s.qty)} pcs</b><div class="muted small">${inr(x.s.grand)}</div></td><td class="num">${pct(x.s.grand,T.grand)}</td></tr>`}),`<tr class="total"><td><b>Total</b></td>${reasons.map(r=>`<td class="num"><b>${nn(r.s.qty)} pcs</b><div class="muted small">${inr(r.s.grand)}</div></td>`).join('')}<td class="num"><b>${nn(T.qty)} pcs</b><div class="muted small">${inr(T.grand)}</div></td><td class="num">100%</td></tr>`]));
+ const withItems=D.cur.filter(r=>(r.items||[]).length),iv=D.lines.reduce((a,x)=>a+(+x.amount||0),0);
+ const prodZones=[...new Set(D.PR.flatMap(p=>p.zones))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ const pc2=[...by(D.lines,x=>x.customer).entries()].map(([k,ls])=>({k,zone:ls[0].zone,prods:new Set(ls.map(x=>x.art||x.item)).size,qty:ls.reduce((a,x)=>a+(+x.qty||0),0),val:ls.reduce((a,x)=>a+(+x.amount||0),0),top:[...by(ls,x=>x.art||x.item).entries()].map(([p,a])=>[p,a.reduce((t,i)=>t+(+i.qty||0),0)]).sort((a,b)=>b[1]-a[1]).slice(0,3)})).sort((a,b)=>b.val-a.val);
+ const product=panel('Product-wise breakup',D.lines.length?`<div class="vd-note" style="margin:0 0 10px">From the item details of ${withItems.length} of ${T.n} credit notes (${pc(withItems.reduce((a,r)=>a+(+r.grand||0),0),T.grand).toFixed(1)}% of value) · ${nn(D.lines.reduce((a,x)=>a+(+x.qty||0),0))} pcs · ${inr2(iv)} item value</div><div class="vd-kpis k4">${[tile('Pieces returned',nn(D.lines.reduce((a,x)=>a+(+x.qty||0),0)),`${D.lines.length} item lines`),tile('Item value',inr(iv),`MRP value ${inr(D.PR.reduce((a,p)=>a+p.mrp,0))}`),tile('Products',D.PR.length,`${new Set(D.lines.map(x=>x.item).filter(Boolean)).size} item names`),tile('CNs with item details',withItems.length,`of ${T.n} credit notes`,withItems.length<T.n)].join('')}</div>
+  <h4 class="vd-h4">Product scorecard</h4>${tbl(['Product','Item name','Colour','Sizes','Pcs','Value','CNs','Customers','Zones','Share'],[...D.PR.map(p=>`<tr><td><b>${E(p.k)}</b></td><td>${E(p.names)}</td><td>${E(p.colors)}</td><td>${E(p.sizes)}</td><td class="num">${nn(p.qty)}</td><td class="num">${inr(p.val)}</td><td class="num">${p.cns}</td><td class="num">${p.cust}</td><td>${E(p.zones.join(', '))}</td><td class="num">${pc(p.val,iv).toFixed(1)}%</td></tr>`),tr(['<b>Total</b>','','','',`<b>${nn(D.lines.reduce((a,x)=>a+(+x.qty||0),0))}</b>`,`<b>${inr(iv)}</b>`,`<b>${withItems.length}</b>`,`<b>${new Set(D.lines.map(x=>x.customer)).size}</b>`,'','100%'],'total')],{num:true})}
+  <h4 class="vd-h4">Product × zone (pcs)</h4>${tbl(['Product',...prodZones,'Total pcs','Value'],D.PR.map(p=>tr([`<b>${E(p.k)}</b>`,...prodZones.map(z=>p.byZone[z]?nn(p.byZone[z]):'—'),nn(p.qty),inr(p.val)])))}
+  <h4 class="vd-h4">Product × customer</h4>${tbl(['Customer','Zone','Products','Pcs','Value','Top 3 products'],pc2.map(c=>`<tr><td>${E(c.k)}</td><td class="num">${E(c.zone)}</td><td class="num">${c.prods}</td><td class="num">${nn(c.qty)}</td><td class="num">${inr(c.val)}</td><td class="num">${c.top.map(([p,q])=>`${E(p)} (${q})`).join(', ')}</td></tr>`))}`
+  :`<div class="empty">No item details for the credit notes in this period. Import them with Import › Product-wise on the Sales return register.</div>`);
+ return `${head}${bar}<div class="vd-kpis k3">${kpis9(T,T1,P)}</div>${findingsH}${score}${split}${comp}${rbz}${zd}${person}${product}`;
+};
+document.addEventListener('change',e=>{if(currentPage!=='nx:sr/report')return;const el=e.target.closest?.('[data-srd]');if(!el)return;const s=S();s[el.dataset.srd]=el.value;if(el.dataset.srd==='mode'){if(el.value==='week'&&!s.week){const t=todayISO();s.week=typeof NX.isoWeek==='function'?NX.isoWeek(t):''}if(el.value==='range'&&!s.from){s.from=todayISO().slice(0,8)+'01';s.to=todayISO()}}s.z=null;renderPage()});
+document.addEventListener('click',e=>{if(currentPage!=='nx:sr/report')return;const z=e.target.closest?.('[data-srdz]');if(z){S().z=z.dataset.srdz;renderPage();setTimeout(()=>document.getElementById('srdZone')?.scrollIntoView({behavior:'smooth',block:'start'}),30);return}
+ if(e.target.closest?.('[data-srdpdf]')){try{const o=NX.srReportPdf();if(o){triggerPdfDownload(o);toast('Report PDF downloaded.','ok')}}catch(err){console.error(err);toast('The PDF could not be created.','err')}}
+ if(e.target.closest?.('[data-srdxls]')){try{srExcel()}catch(err){console.error(err);toast('The Excel file could not be created.','err')}}});
+
+/* ---------- Excel ---------- */
+function srExcel(){const D=compute(),{T,P,Z,reasons}=D;if(!window.XLSX){toast('Excel library is unavailable.','err');return}
+ const wb=XLSX.utils.book_new(),add=(n,a)=>{const ws=XLSX.utils.aoa_to_sheet(a);XLSX.utils.book_append_sheet(wb,ws,n.slice(0,31))};
+ add('Summary',[['Consolidated Sales Return Report',P[0].label],[],['Credit notes',T.n],['Customers with returns',T.cust],['Return quantity',T.qty],['Sub total',T.sub],['Box discount',T.disc],['Tax',T.tax],['Credit note value',T.grand],['Average per credit note',Math.round(T.avg)],['Not yet sent to accounts',T.notSent],['Not sent value',T.notSentV],[],['Key findings'],...findings(D).O.map(t=>[t.replace(/\*\*/g,'')])]);
+ add('Zone scorecard',[['Zone','Customers','CNs','Qty','Sub total','Discount','Tax','Credit note value','Avg / CN','Not sent','Share %'],...Z.map(z=>[z.z,z.s.cust,z.s.n,z.s.qty,z.s.sub,z.s.disc,z.s.tax,z.s.grand,Math.round(z.s.avg),z.s.notSent,+pc(z.s.grand,T.grand).toFixed(1)]),['All',T.cust,T.n,T.qty,T.sub,T.disc,T.tax,T.grand,Math.round(T.avg),T.notSent,100]]);
+ add('Zone x reason',[['Zone',...reasons.map(r=>r.k),'Total'],...Z.map(z=>{const m=by(z.rows,r=>r.reason||'Not recorded');return [z.z,...reasons.map(r=>st(m.get(r.k)||[]).grand),z.s.grand]})]);
+ add('3-period comparison',[['Metric',P[2].short,P[1].short,P[0].short],...metrics(D).map(m=>[m.l,...m.v.map(v=>v==null?'':Math.round(v*100)/100)])]);
+ add('Sales executives',[['Sales executive','Zones','Customers','CNs','Qty','Amount','Not sent'],...D.SE.map(x=>[x.k,x.zones.join(', '),x.s.cust,x.s.n,x.s.qty,x.s.grand,x.s.notSent])]);
+ add('Customers',[['Zone','Customer','City','CNs','Qty','Value'],...Z.flatMap(z=>custTable(z.rows).map(c=>[z.z,c.k,c.city,c.s.n,c.s.qty,c.s.grand]))]);
+ if(D.PR.length)add('Products',[['Product','Item name','Colour','Sizes','Pcs','Value','CNs','Customers','Zones'],...D.PR.map(p=>[p.k,p.names,p.colors,p.sizes,p.qty,p.val,p.cns,p.cust,p.zones.join(', ')])]);
+ XLSX.writeFile(wb,`NACHIAS_Consolidated_Sales_Return_Report_${P[0].a.slice(0,7)}.xlsx`);toast('Excel downloaded.','ok')}
+
+/* ---------- PDF (same layout as the Consolidated Sales Return Report) ---------- */
+NX.srReportPdf=function(){const D=compute(),{T,T1,P,Z,reasons}=D;if(!window.jspdf?.jsPDF){toast('PDF library is unavailable.','err');return null}if(!T.n){toast('No credit notes in this period.','warn');return null}
+ const F=findings(D),s0=S();
+ const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+ const NAVY=[38,51,138],SOFT=[201,205,234],RED=[216,54,60],GREEN=[22,128,61],INK=[29,35,51],MUTED=[107,113,134],LINE=[227,230,239],BG=[243,244,250];
+ const PW=210,ML=11,MR=11,CW=PW-ML-MR,PH=297,BOTTOM=282,half=(CW-6)/2;
+ const rs=n=>'Rs. '+Math.round(Number(n)||0).toLocaleString('en-IN'),rl=n=>{n=Number(n)||0;return Math.abs(n)>=1e5?'Rs. '+(n/1e5).toFixed(2)+' L':rs(n)},rs2=n=>'Rs. '+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const asc=t=>String(t).replace(/₹/g,'Rs. ').replace(/–|—/g,'-').replace(/−/g,'-').replace(/×/g,'x').replace(/’/g,"'");
+ const font=(w,sz)=>{doc.setFont('helvetica',w||'normal');doc.setFontSize(sz||9);doc.setCharSpace(0)},color=c=>doc.setTextColor(...c),fill=c=>doc.setFillColor(...c),draw=c=>doc.setDrawColor(...c);
+ let logo=null;try{const l=document.getElementById('loginLogo');if(l?.src?.startsWith('data:image/'))logo=l.src}catch(e){}
+ const scope=`${s0.zone==='all'?'All zones':s0.zone} · ${s0.se==='all'?'all sales executives':s0.se}`,label=asc(P[0].label),gen=fmtDate(todayISO());
+ const header=()=>{if(logo){try{doc.addImage(logo,'PNG',ML,8,13,13,'nachiasLogo','FAST')}catch(e){}}font('bold',14);color(NAVY);doc.text('NACHIAS',ML+16,14.2,{charSpace:0.9});font('normal',7.5);color(MUTED);doc.text('Sales Operations',ML+16,18.6);
+  font('bold',8.5);color(INK);doc.text('Consolidated Sales Return Report · '+label,PW-MR,11.5,{align:'right'});font('normal',7.5);color(MUTED);doc.text(scope,PW-MR,15.5,{align:'right'});doc.text('Generated '+gen,PW-MR,19.3,{align:'right'});draw(NAVY);doc.setLineWidth(0.7);doc.line(ML,24,PW-MR,24);return 30};
+ const foot=[];const footer=t=>foot[doc.internal.getNumberOfPages()]=t;
+ const newPage=t=>{if(t)footer(t);doc.addPage();return header()};
+ const h1=(t,y)=>{font('bold',18);color(NAVY);doc.text(asc(t),ML,y+5);return y+9},h2=(t,y,sz)=>{font('bold',sz||11.5);color(NAVY);doc.text(asc(t),ML,y);return y+5},h3=(t,x,y)=>{font('bold',8);color(INK);doc.text(asc(t).toUpperCase(),x,y,{charSpace:0.25});return y+3};
+ const box=(x,y,w,h)=>{draw(LINE);doc.setLineWidth(0.25);doc.roundedRect(x,y,w,h,2,2,'S')};
+ const kpi=(x,y,w,h,l,v,n,alert)=>{box(x,y,w,h);fill(alert?RED:NAVY);doc.rect(x+0.6,y,w-1.2,0.9,'F');font('bold',6.6);color(MUTED);doc.text(asc(l).toUpperCase(),x+3,y+5.2,{charSpace:0.2});font('bold',h>17?15:12.5);color(INK);doc.text(asc(v),x+3,y+(h>17?12.6:11.4));font('normal',6.8);color(MUTED);doc.text(doc.splitTextToSize(asc(n||''),w-5)[0]||'',x+3,y+h-2.6)};
+ const rich=(text,x,y,w,size,lh)=>{text=asc(text);const words=[],parts=String(text).split('**');parts.forEach((p,i)=>p.split(/\s+/).forEach((t,j)=>{if(t)words.push({t,b:i%2===1,sp:j>0||/^\s/.test(p)||(i>0&&/\s$/.test(parts[i-1]))})}));
+  const wid=(t,b)=>{font(b?'bold':'normal',size);return doc.getTextWidth(t)};let line=[],lw=0;const flush=()=>{let cx=x;line.forEach(r=>{font(r.b?'bold':'normal',size);color(INK);doc.text(r.t,cx,y);cx+=doc.getTextWidth(r.t)});line=[];lw=0};
+  words.forEach(wd=>{const lead=line.length&&wd.sp?' ':'';const add=wid(lead+wd.t,wd.b);if(lw+add>w&&line.length){flush();y+=lh}const pre=line.length?lead:'';const last=line[line.length-1];if(last&&last.b===wd.b)last.t+=pre+wd.t;else line.push({t:pre+wd.t,b:wd.b});lw+=wid(pre+wd.t,wd.b)});if(line.length)flush();return y+lh};
+ const est=(items,w,sz,lh)=>{font('normal',sz);return items.reduce((h,t)=>h+doc.splitTextToSize(asc(t).replace(/\*\*/g,''),w).length*lh*1.06+1,0)};
+ const TS={theme:'plain',styles:{font:'helvetica',fontSize:7.4,cellPadding:{top:1.5,bottom:1.5,left:1.6,right:1.6},textColor:INK,lineColor:LINE,lineWidth:{bottom:0.2},valign:'middle'},headStyles:{fillColor:BG,textColor:NAVY,fontStyle:'bold',fontSize:6.7,lineWidth:{bottom:0.4},lineColor:SOFT},margin:{left:ML,right:MR,top:30,bottom:16},willDrawPage:d=>{if(d.pageNumber>1)header()}};
+ const AT=(o)=>{doc.setCharSpace(0);doc.autoTable({...TS,...o,styles:{...TS.styles,...(o.styles||{})},didParseCell:d=>{if(d.section!=='body'||d.column.index>0)if(d.column.index>0&&o.right!==false)d.cell.styles.halign='right';if(o.lastBold&&d.section==='body'&&d.row.index===d.table.body.length-1){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=[248,249,252]}if(o.pcell)o.pcell(d)}});return doc.lastAutoTable.finalY};
+ // page 1: KPIs + overall findings
+ let y=header();y=h1('Consolidated Sales Return Report',y);font('normal',9);color(MUTED);doc.text(asc(`Credit notes, quantity, value and reasons · ${Z.length} zones · ${P[0].label}`),ML,y+1.5);y+=6;
+ const kw=(CW-6)/3,kh=20;[['Credit notes',nn(T.n),T1.n?`${chg(T.n,T1.n)} vs ${P[1].label} (${T1.n})`:'none in the previous period'],['Customers with returns',nn(T.cust),`${T.multi} returned more than once`],['Return quantity',nn(T.qty),`pcs · ${(T.qty/T.n).toFixed(1)} per CN`],
+  ['Sub total',rl(T.sub),rs2(T.sub)],['Box discount',rs(T.disc),`${pc(T.disc,T.sub).toFixed(1)}% of sub total`],['Bill value',T.billN?rl(T.bill):'-',T.billN?'':'to be updated'],['Credit note value',rl(T.grand),`${rs2(T.grand)}${T1.n?' · '+chg(T.grand,T1.grand):''}`],['Average per credit note',rs(T.avg),`tax ${rs(T.tax)}`],['Not yet sent to accounts',nn(T.notSent),rs(T.notSentV),T.notSent>0]]
+  .forEach((k,i)=>kpi(ML+(i%3)*(kw+3),y+Math.floor(i/3)*(kh+3),kw,kh,k[0],k[1],k[2],k[3]));
+ y+=3*(kh+3)+6;y=h2('Key findings',y);let by0=y;font('bold',7.6);color(MUTED);doc.text('ALL ZONES IN THIS REPORT',ML+4,y+3.4,{charSpace:0.25});let iy=y+8.6;
+ F.O.forEach(t=>{fill(INK);doc.circle(ML+5,iy-1.1,0.55,'F');iy=rich(t,ML+8,iy,CW-12,8.4,4)+1});box(ML,by0,CW,iy-by0+1);
+ // page 2: zone cards
+ y=newPage('Key findings');const zw=half,FS=7.9,LH=3.6;
+ for(let i=0;i<F.zc.length;i+=2){const row=F.zc.slice(i,i+2),hh=Math.max(...row.map(z=>est(z.items,zw-9.5,FS,LH)))+12;if(y+hh>BOTTOM)y=newPage('Key findings');
+  row.forEach((z,j)=>{const x=ML+j*(zw+6);fill(NAVY);font('bold',8);const tw=doc.getTextWidth(z.z)+5;doc.roundedRect(x+3,y+2,tw,5.4,1,1,'F');color([255,255,255]);doc.text(z.z,x+5.5,y+5.7);font('normal',7);color(MUTED);doc.text(`${z.share} of value`,x+zw-3,y+5.5,{align:'right'});
+   let zy=y+11.5;z.items.forEach(t=>{fill(INK);doc.circle(x+4,zy-1,0.5,'F');zy=rich(t,x+6.5,zy,zw-9.5,FS,LH)+0.9});box(x,y,zw,hh)});y+=hh+4}
+ font('normal',7.5);color(MUTED);if(y+5<BOTTOM)doc.text('The Credit Note Report gives a reason for each credit note but not the root cause. Confirm the causes with each zone.',ML,y+2);
+ // page 3: zone scorecard + split by reason
+ y=newPage('Key findings');y=h2('Zone scorecard',y+1);
+ y=AT({startY:y,head:[['Zone','Customers','CNs','Qty','Sub total','Discount','Tax','Credit note value','Bill value','Return % of bill','Avg / CN','Not sent','Share']],body:[...Z.map(z=>[z.z,z.s.cust,z.s.n,nn(z.s.qty),rs(z.s.sub),rs(z.s.disc),rs(z.s.tax),rs(z.s.grand),z.s.billN?rs(z.s.bill):'-',z.s.billN?pc(z.s.grand,z.s.bill).toFixed(1)+'%':'-',rs(z.s.avg),z.s.notSent,pct(z.s.grand,T.grand)]),['All',T.cust,T.n,nn(T.qty),rs(T.sub),rs(T.disc),rs(T.tax),rs(T.grand),T.billN?rs(T.bill):'-',T.billN?pc(T.grand,T.bill).toFixed(1)+'%':'-',rs(T.avg),T.notSent,'100%']],styles:{fontSize:6.8,cellPadding:{top:1.6,bottom:1.6,left:1.1,right:1.1}},lastBold:true,columnStyles:{0:{fontStyle:'bold'}}})+8;
+ y=h2('Credit note value by zone, split by reason',y);const rk=reasons.map(r=>r.k);
+ y=AT({startY:y,head:[['Zone','CNs','Qty',...rk,'Credit note value','Avg / CN','Share']],body:[...Z.map(z=>{const m=by(z.rows,r=>r.reason||'Not recorded');return [z.z,z.s.n,nn(z.s.qty),...rk.map(k=>{const v=st(m.get(k)||[]).grand;return v?`${rs(v)}\n${pct(v,z.s.grand)}`:'-'}),rs(z.s.grand),rs(z.s.avg),pct(z.s.grand,T.grand)]}),['All',T.n,nn(T.qty),...reasons.map(r=>`${rs(r.s.grand)}\n${pct(r.s.grand,T.grand)}`),rs(T.grand),rs(T.avg),'100%']],styles:{fontSize:6.6,cellPadding:{top:1.5,bottom:1.5,left:1,right:1}},lastBold:true,columnStyles:{0:{fontStyle:'bold'}}})+4;
+ font('normal',7);color(MUTED);doc.text('Each reason cell: credit note value, then its share of the zone\'s value.',ML,y+1);
+ // page 4: comparison
+ y=newPage('Zone scorecard');y=h2(`3-period comparison · ${P[2].label}, ${P[1].label}, ${P[0].label}`,y+1,11);font('normal',8);color(MUTED);doc.text(doc.splitTextToSize(asc(`Same filters and calculations as the rest of this report. Change is ${P[0].short} against ${P[1].short}; for returns, a fall is an improvement.${D.inProgress?` ${P[0].label} is still in progress.`:''}`),CW),ML,y+0.5);y+=9;
+ const tri=(x,yy,dir,c,sz=1.5)=>{fill(c);if(dir>0)doc.triangle(x,yy+sz,x+sz*2,yy+sz,x+sz,yy-sz*0.6,'F');else if(dir<0)doc.triangle(x,yy-sz*0.6,x+sz*2,yy-sz*0.6,x+sz,yy+sz,'F');else doc.rect(x,yy-0.3,sz*2,0.9,'F')};
+ const tcol=t=>t==='good'?GREEN:t==='bad'?[200,40,46]:[120,126,144];const MT=metrics(D),MD=MT.map(m=>delta(m.v[2],m.v[1],m.k,m.b));
+ y=AT({startY:y,head:[['Metric',asc(P[2].short),asc(P[1].short),asc(P[0].short),'Change','% change','Trend']],body:MT.map((m,i)=>[m.l,asc(fmtV(m.v[0],m.k)),asc(fmtV(m.v[1],m.k)),asc(fmtV(m.v[2],m.k)),asc(MD[i].abs),asc(MD[i].pct),MD[i].tone==='none'?'-':toneWord(MD[i].tone)]),styles:{fontSize:7.6},columnStyles:{0:{fontStyle:'bold',cellWidth:58},3:{fontStyle:'bold'},6:{halign:'left',cellPadding:{left:6}}},
+  pcell:d=>{if(d.section==='body'&&d.column.index>=4)d.cell.styles.textColor=tcol(MD[d.row.index].tone);if(d.column.index===6)d.cell.styles.halign='left'},didDrawCell:d=>{if(d.section==='body'&&d.column.index===6&&MD[d.row.index].tone!=='none')tri(d.cell.x+1.6,d.cell.y+d.cell.height/2,MD[d.row.index].dir,tcol(MD[d.row.index].tone))}})+7;
+ y=h2('By zone',y,10);const zc=z=>[[z.s.grand,z.p.grand],[z.s.n,z.p.n],[z.s.qty,z.p.qty]];
+ y=AT({startY:y,head:[['Zone',`${asc(P[2].short)} value`,`${asc(P[1].short)} value`,`${asc(P[0].short)} value`,`${asc(P[0].short)} CNs`,`${asc(P[0].short)} qty`]],body:Z.map(z=>[z.z,rs(z.p2.grand),rs(z.p.grand),rs(z.s.grand),String(z.s.n),nn(z.s.qty)]),styles:{fontSize:7.6,minCellHeight:9.4,valign:'top'},headStyles:{...TS.headStyles,minCellHeight:0},columnStyles:{0:{fontStyle:'bold'}},
+  didDrawCell:d=>{if(d.section!=='body'||d.column.index<2)return;const z=Z[d.row.index];const pairs={2:[z.p.grand,z.p2.grand],3:[z.s.grand,z.p.grand],4:[z.s.n,z.p.n],5:[z.s.qty,z.p.qty]}[d.column.index];if(!pairs)return;const dd=delta(pairs[0],pairs[1],'n','down');if(!pairs[0]&&!pairs[1])return;const t=pairs[1]?asc(dd.pct):'new';const x2=d.cell.x+d.cell.width-1.6,y2=d.cell.y+d.cell.height-2;font('normal',6.6);color(tcol(dd.tone));doc.text(t,x2,y2,{align:'right'});tri(x2-doc.getTextWidth(t)-3.4,y2-1,dd.dir,tcol(dd.tone),1.1)}})+3;
+ font('normal',7);color(MUTED);doc.text('Each cell: the period\'s value, then the change against the period before.',ML,y+1);
+ // page 5: zone-wise report — reason-wise breakup by zone
+ y=newPage('3-period comparison');y=h1('Zone-wise report',y);font('normal',9);color(MUTED);doc.text('Reason-wise breakup by zone, then one page per zone.',ML,y+1);y+=7;y=h2('Reason-wise breakup by zone',y);
+ const rb=[],grp=[];reasons.forEach(r=>{grp.push(rb.length);rb.push([r.k,r.s.n,nn(r.s.qty),rs(r.s.sub),rs(r.s.disc),rs(r.s.tax),rs(r.s.grand),pct(r.s.grand,T.grand)]);[...by(r.rows,x=>x.zone||'No zone').entries()].map(([z,v])=>({z,s:st(v)})).sort((a,b)=>b.s.grand-a.s.grand).forEach(x=>rb.push(['      '+x.z,x.s.n,nn(x.s.qty),rs(x.s.sub),rs(x.s.disc),rs(x.s.tax),rs(x.s.grand),pct(x.s.grand,r.s.grand)]))});
+ rb.push(['Total',T.n,nn(T.qty),rs(T.sub),rs(T.disc),rs(T.tax),rs(T.grand),'100%']);
+ AT({startY:y,head:[['Reason / zone','CNs','Qty','Sub total','Discount','Tax','Grand total','Share']],body:rb,lastBold:true,pcell:d=>{if(d.section==='body'&&grp.includes(d.row.index)){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=[243,244,250]}}});
+ // zone pages
+ const ring=(cx,cy,ro,ri,a0,a1,c)=>{const n=Math.max(2,Math.ceil(120*(a1-a0)/(2*Math.PI))),pts=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;pts.push([cx+ro*Math.cos(a),cy+ro*Math.sin(a)])}for(let i=n;i>=0;i--){const a=a0+(a1-a0)*i/n;pts.push([cx+ri*Math.cos(a),cy+ri*Math.sin(a)])}const rel=[];for(let i=1;i<pts.length;i++)rel.push([pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]]);fill(c);doc.lines(rel,pts[0][0],pts[0][1],[1,1],'F',true)};
+ const donut=(cx,cy,rad,frac)=>{const a0=-Math.PI/2;ring(cx,cy,rad+1.8,rad-1.8,0,2*Math.PI,SOFT);if(frac>0)ring(cx,cy,rad+1.8,rad-1.8,a0,a0+2*Math.PI*Math.min(frac,0.9999),NAVY);font('bold',13);color(INK);doc.text((frac*100).toFixed(0)+'%',cx,cy+1.5,{align:'center'});font('normal',6);color(MUTED);doc.text('of total value',cx,cy+5,{align:'center'})};
+ let lastTag='Zone-wise report';
+ Z.forEach(z=>{const s=z.s,ct=custTable(z.rows),cities=cityTable(z.rows);y=newPage(lastTag);lastTag=`${z.z} detail`;
+  fill(NAVY);font('bold',9);const tw=doc.getTextWidth(z.z)+5;doc.roundedRect(ML,y-0.8,tw,6.4,1.2,1.2,'F');color([255,255,255]);doc.text(z.z,ML+2.5,y+3.8);font('bold',17);color(NAVY);doc.text(z.z,ML+tw+4,y+4.8);
+  const rw=doc.getTextWidth(z.z);font('bold',7.5);fill([230,233,247]);const rt=`#${z.rank} of ${Z.length} by value`;const rtw=doc.getTextWidth(rt)+5;doc.roundedRect(ML+tw+4+rw+4,y-0.4,rtw,5.6,1,1,'F');color(NAVY);doc.text(rt,ML+tw+4+rw+6.5,y+3.5);
+  font('normal',8.5);color(MUTED);doc.text(asc(`${s.cust} customers in ${cities.length} cities · ${s.n} credit notes · ${nn(s.qty)} pcs · ${rs2(s.grand)} value · ${rs(s.disc)} discount`),ML,y+11);y+=15;
+  donut(ML+15,y+19,12.5,T.grand?s.grand/T.grand:0);const gx=ML+36,gw=(CW-36-9)/4,gh=18;
+  [['Credit notes',String(s.n),`${s.notSent} not yet sent`,s.notSent>0],['Customers',String(s.cust),`${s.multi} returned more than once`],['Return quantity',nn(s.qty),`pcs · ${(s.qty/s.n).toFixed(1)} per CN`],['Credit note value',rl(s.grand),`${pct(s.grand,T.grand)} of total`],['Sub total',rl(s.sub),rs(s.sub)],['Box discount',rs(s.disc),`${pc(s.disc,s.sub).toFixed(1)}% of sub total`],['Bill value',s.billN?rl(s.bill):'-',s.billN?'':'to be updated'],['Average per CN',rs(s.avg),`tax ${rs(s.tax)}`]]
+   .forEach((k,i)=>kpi(gx+(i%4)*(gw+3),y+Math.floor(i/4)*(gh+3),gw,gh,k[0],k[1],k[2],k[3]));y+=2*(gh+3)+5;
+  const small=(list,k,x,ty)=>{doc.autoTable({...TS,startY:ty,margin:{left:x,right:PW-x-half,top:30,bottom:16},tableWidth:half,showHead:false,styles:{...TS.styles,fontSize:7.1,cellPadding:1.2},body:list.map(c=>[c.k,c.city,k==='v'?rs(c.s.grand):nn(c.s.qty)]),columnStyles:{1:{textColor:MUTED,cellWidth:24},2:{halign:'right',fontStyle:'bold',cellWidth:20}}});return doc.lastAutoTable.finalY};
+  h3('Top customers by value',ML,y);h3('Top customers by quantity (pcs)',ML+half+6,y);const ty=y+2;y=Math.max(small(ct.slice(0,6),'v',ML,ty),small(ct.slice().sort((a,b)=>b.s.qty-a.s.qty).slice(0,6),'q',ML+half+6,ty))+5;
+  const multi=ct.filter(c=>c.s.n>1);y=rich('**Customers with more than one credit note:** '+(multi.length?multi.map(c=>`${c.k} (${c.s.n})`).join('; '):'None'),ML,y,CW,7.4,3.4)+3;
+  const rz=[...by(z.rows,r=>r.reason||'Not recorded').entries()].map(([k,v])=>({k,s:st(v)})).sort((a,b)=>b.s.grand-a.s.grand),sz=[...by(z.rows,r=>r.se||'Sales executive not recorded').entries()].map(([k,v])=>({k,s:st(v)})).sort((a,b)=>b.s.grand-a.s.grand);
+  if(y>BOTTOM-40)y=newPage(lastTag);h3('By reason',ML,y);h3('By sales executive',ML+half+6,y);const t2=y+2;
+  const side=(list,lab,x)=>{doc.autoTable({...TS,startY:t2,margin:{left:x,right:PW-x-half,top:30,bottom:16},tableWidth:half,head:[[lab,'CNs','Qty','Value','Share']],body:list.map(r=>[r.k,r.s.n,nn(r.s.qty),rs(r.s.grand),pct(r.s.grand,s.grand)]),styles:{...TS.styles,fontSize:7.1},didParseCell:d=>{if(d.column.index>0)d.cell.styles.halign='right'}});return doc.lastAutoTable.finalY};
+  y=Math.max(side(rz,'Reason',ML),side(sz,'Sales executive',ML+half+6))+6;
+  if(y>BOTTOM-30)y=newPage(lastTag);h3('City-wise returns (highest value first)',ML,y);y+=2;const hc=Math.ceil(cities.length/2);
+  const ctab=(list,x)=>{if(!list.length)return y;doc.autoTable({...TS,startY:y,margin:{left:x,right:PW-x-half,top:30,bottom:16},tableWidth:half,head:[['City','Customers','CNs','Qty','Value']],body:list.map(c=>[c.k,c.s.cust,c.s.n,nn(c.s.qty),rs(c.s.grand)]),styles:{...TS.styles,fontSize:7.1},didParseCell:d=>{if(d.column.index>0)d.cell.styles.halign='right'}});return doc.lastAutoTable.finalY};
+  y=Math.max(ctab(cities.slice(0,hc),ML),ctab(cities.slice(hc),ML+half+6))+6;
+  if(y>BOTTOM-25)y=newPage(lastTag);h3('Customer-wise returns',ML,y);y+=2;
+  AT({startY:y,head:[['Customer','City','CNs','Qty returned','Value','Bill value','Return reason','Top 3 returned products']],body:[...ct.map(c=>[c.k,c.city,c.s.n,nn(c.s.qty),rs(c.s.grand),c.bill?rs(c.bill):'-',c.rsn.map(([x,n])=>`${x} (${n})`).join('\n'),c.top.length?c.top.map(p=>`${p.x} ${p.q} pcs · ${p.l} line${p.l===1?'':'s'}`).join('\n'):'No item details']),['Total','',s.n,nn(s.qty),rs(s.grand),'-','','']],styles:{fontSize:6.9,valign:'top'},lastBold:true,columnStyles:{0:{cellWidth:44},1:{cellWidth:24},6:{halign:'left',cellWidth:28},7:{halign:'left',cellWidth:32}},pcell:d=>{if(d.column.index>=6||d.column.index===1)d.cell.styles.halign='left';if(d.column.index===1)d.cell.styles.textColor=MUTED}});
+ });
+ // person-wise
+ y=newPage(lastTag);y=h1('Person-wise breakup',y);font('normal',9);color(MUTED);doc.text(asc(`By sales executive${T.noSe?` · ${T.noSe} credit notes have no sales executive in the Excel`:''}.`),ML,y+1);y+=7;y=h2('Sales executive scorecard',y);
+ y=AT({startY:y,head:[['Sales executive','Zones','Customers','CNs','Qty','Amount','Avg / CN','Not sent','%']],body:[...D.SE.map(x=>[x.k,x.zones.join(', '),x.s.cust,x.s.n,nn(x.s.qty),rs(x.s.grand),rs(x.s.avg),x.s.notSent,pct(x.s.grand,T.grand)]),['Total','',T.cust,T.n,nn(T.qty),rs(T.grand),rs(T.avg),T.notSent,'100%']],lastBold:true,columnStyles:{0:{fontStyle:'bold',cellWidth:40},1:{cellWidth:48}},pcell:d=>{if(d.column.index===1)d.cell.styles.halign='left'}})+8;
+ if(y>BOTTOM-40)y=newPage('Person-wise breakup');y=h2('Person x reason · quantity (pcs) and amount',y);
+ AT({startY:y,head:[['Sales executive',...rk,'Total','%']],body:[...D.SE.map(x=>{const m=by(x.rows,r=>r.reason||'Not recorded');return [x.k,...rk.map(k=>{const a=st(m.get(k)||[]);return a.n?`${nn(a.qty)} pcs\n${rs(a.grand)}`:'-'}),`${nn(x.s.qty)} pcs\n${rs(x.s.grand)}`,pct(x.s.grand,T.grand)]}),['Total',...reasons.map(r=>`${nn(r.s.qty)} pcs\n${rs(r.s.grand)}`),`${nn(T.qty)} pcs\n${rs(T.grand)}`,'100%']],styles:{fontSize:6.8,valign:'top'},lastBold:true,columnStyles:{0:{fontStyle:'bold',cellWidth:40}}});
+ // product-wise
+ if(D.lines.length){y=newPage('Person-wise breakup');const wi=D.cur.filter(r=>(r.items||[]).length),iq=D.lines.reduce((a,x)=>a+(+x.qty||0),0),iv=D.lines.reduce((a,x)=>a+(+x.amount||0),0);
+  y=h1('Product-wise breakup',y);font('normal',9);color(MUTED);doc.text(asc(`From the item details of ${wi.length} of ${T.n} credit notes (${pc(wi.reduce((a,r)=>a+(+r.grand||0),0),T.grand).toFixed(1)}% of value) · ${nn(iq)} pcs · ${rs2(iv)} item value`),ML,y+1);y+=6;
+  const pw=(CW-9)/4;[['Pieces returned',nn(iq),`${D.lines.length} item lines`],['Item value',rs(iv),`MRP value ${rs(D.PR.reduce((a,p)=>a+p.mrp,0))}`],['Products',String(D.PR.length),`${new Set(D.lines.map(x=>x.item).filter(Boolean)).size} item names`],['CNs with item details',String(wi.length),`of ${T.n} credit notes`,wi.length<T.n]].forEach((k,i)=>kpi(ML+i*(pw+3),y,pw,18,k[0],k[1],k[2],k[3]));y+=25;
+  y=h2('Product scorecard',y);y=AT({startY:y,head:[['Product','Item name','Colour','Sizes','Pcs','Value','CNs','Customers','Zones','Share']],body:[...D.PR.map(p=>[p.k,p.names,p.colors,p.sizes,nn(p.qty),rs(p.val),p.cns,p.cust,p.zones.join(', '),pc(p.val,iv).toFixed(1)+'%']),['Total','','','',nn(iq),rs(iv),wi.length,new Set(D.lines.map(x=>x.customer)).size,'','100%']],lastBold:true,styles:{fontSize:7},columnStyles:{0:{fontStyle:'bold'}},pcell:d=>{if([1,2,3,8].includes(d.column.index))d.cell.styles.halign='left'}})+7;
+  const pz=[...new Set(D.PR.flatMap(p=>p.zones))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));if(y>BOTTOM-30)y=newPage('Product-wise breakup');y=h2('Product x zone (pcs)',y);
+  y=AT({startY:y,head:[['Product',...pz,'Total pcs','Value']],body:[...D.PR.map(p=>[p.k,...pz.map(z=>p.byZone[z]?nn(p.byZone[z]):'-'),nn(p.qty),rs(p.val)]),['Total',...pz.map(z=>nn(D.PR.reduce((a,p)=>a+(p.byZone[z]||0),0))),nn(iq),rs(iv)]],lastBold:true,columnStyles:{0:{fontStyle:'bold'}}})+7;
+  if(y>BOTTOM-25)y=newPage('Product-wise breakup');y=h2('Product x customer',y);
+  const pcs=[...by(D.lines,x=>x.customer).entries()].map(([k,ls])=>[k,cityOf(k),ls[0].zone,new Set(ls.map(x=>x.art||x.item)).size,nn(ls.reduce((a,x)=>a+(+x.qty||0),0)),rs(ls.reduce((a,x)=>a+(+x.amount||0),0)),[...by(ls,x=>x.art||x.item).entries()].map(([p,a])=>[p,a.reduce((t,i)=>t+(+i.qty||0),0)]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([p,q])=>`${p} (${q})`).join(', ')]);
+  AT({startY:y,head:[['Customer','City','Zone','Products','Pcs','Value','Top 3 products']],body:pcs,styles:{fontSize:7},pcell:d=>{if([1,2,6].includes(d.column.index))d.cell.styles.halign='left'}});lastTag='Product-wise breakup'}
+ footer(lastTag);
+ const n=doc.internal.getNumberOfPages();let tag='Key findings';for(let i=1;i<=n;i++){if(foot[i])tag=foot[i];doc.setPage(i);draw(LINE);doc.setLineWidth(0.2);doc.line(ML,PH-11,PW-MR,PH-11);font('normal',7);color(MUTED);doc.text('Nachias Sales Portal · Consolidated Sales Return Report · '+label,ML,PH-7);doc.text(`${asc(foot[i]||tag)} · page ${i} of ${n}`,PW-MR,PH-7,{align:'right'})}
+ const zt=s0.zone==='all'?'All_Zones':s0.zone.replace(/\s+/g,'_');
+ return {doc,blob:doc.output('blob'),filename:`NACHIAS_Consolidated_Sales_Return_Report_${(s0.mode==='month'?monLab(P[0].a.slice(0,7)):P[0].a+'_to_'+P[0].b).replace(/\s+/g,'_')}_${zt}.pdf`};
+};
 })();
 
 })();
