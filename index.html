@@ -981,6 +981,21 @@ tr.muted-row td{opacity:.6}
 .sr-pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 @media (max-width:900px){.sr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.sr-grid{grid-template-columns:1fr}.sr-grid .span2{grid-column:auto}}
+.sr-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:12px;padding-bottom:12px}
+.sr-toolbar>*{flex-shrink:0}.sr-toolbar .nx-input{height:34px;padding-top:4px;padding-bottom:4px;font-size:13px}
+.sr-toolbar .sr-tb-sp{flex:1 1 0;min-width:4px}
+@media (max-width:760px){.sr-toolbar{flex-wrap:wrap}.sr-toolbar .sr-tb-sp{display:none}}
+.sr-toolbar select.nx-input{padding-left:9px;padding-right:24px;text-overflow:ellipsis}
+.sr-toolbar .btn.sm{height:34px}
+.sr-toolbar .nx-input{min-width:0!important;flex:0 0 auto}.sr-toolbar select.nx-input{background-position:right 7px center;padding-right:22px!important;padding-left:8px!important}.sr-toolbar input.nx-input{padding-left:10px!important}
+.sr-toolbar .btn.icon-btn{width:36px;padding:0;justify-content:center}
+.sr-menu{position:relative}.sr-menu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}.sr-menu>summary::-webkit-details-marker{display:none}
+.sr-menu-list{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.14);padding:6px;min-width:230px}
+.sr-menu-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:6px 10px 4px}
+.sr-menu-list button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;border:0;background:none;padding:8px 10px;border-radius:7px;font-weight:600;font-size:13px;color:inherit;cursor:pointer;text-align:left}
+.sr-menu-list button span{font-weight:400;font-size:11.5px;color:var(--muted)}.sr-menu-list button:hover{background:var(--hover)}
+.sr-menu-list button[disabled]{opacity:.55;cursor:not-allowed}.sr-menu-foot{border-top:1px solid var(--line);margin-top:4px;padding:6px 10px 2px;font-size:11.5px;color:var(--muted)}
+.sr-send .sr-menu-list{min-width:270px}.sr-ctable .sr-ci{width:100%;min-width:150px}
 
 </style>
 </head>
@@ -3161,7 +3176,7 @@ NX.syncNow=syncNow;NX.pullNow=pullNow;
 const AUDIT_ROW=101,DOC_ROW=102;
 const AU={queue:[],timer:null,cache:null,at:0};
 try{AU.queue=JSON.parse(localStorage.getItem('nxAuditQueue')||'[]')}catch(e){AU.queue=[]}
-const TRACK=[['salespeople','Salesperson'],['customers','Customer'],['visits','Visit'],['attendance','Attendance'],['attendanceRequests','Attendance request'],['travelPlans','Travel plan'],['expenseClaims','Expense claim'],['salesCalendar','Sales calendar event'],['holidays','Holiday'],['salesReturns','Sales return'],['nx.portalUsers','Portal user'],['nx.roles','Role'],['nx.tickets','Support ticket'],['nx.reportSchedules','Reporting schedule'],['nx.reportSubmissions','Report submission'],['nx.documents','Document']];
+const TRACK=[['salespeople','Salesperson'],['customers','Customer'],['visits','Visit'],['attendance','Attendance'],['attendanceRequests','Attendance request'],['travelPlans','Travel plan'],['expenseClaims','Expense claim'],['salesCalendar','Sales calendar event'],['holidays','Holiday'],['salesReturns','Sales return'],['srContacts','Sales return customer contact'],['nx.portalUsers','Portal user'],['nx.roles','Role'],['nx.tickets','Support ticket'],['nx.reportSchedules','Reporting schedule'],['nx.reportSubmissions','Report submission'],['nx.documents','Document']];
 const CONF=[['visitPurposes','Visit purposes'],['systemAccounts','System accounts'],['expenseAllowanceRules','Expense allowances'],['nx.permissions','Permission matrix'],['nx.settings','System settings'],['nx.categories','Categories'],['nx.customFields','Custom fields'],['nx.nav','Menu configuration'],['nx.org','Organisation masters']];
 const getPath=(o,p)=>p.split('.').reduce((x,k)=>x?x[k]:undefined,o);
 const SECRET=/password|passHash|salt/i;
@@ -3275,8 +3290,8 @@ function fuBadge(){const p=myPerson();if(!p)return 0;const t=todayISO(),a=isoAdd
 /* main menu per role: each item opens a page; items with several pages show them as tabs */
 const REPS=['nx:rep/visit','nx:rep/expense','nx:rep/coverage'];
 const HUBDEF={
- ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'sr',l:'Sales return',i:'archive',keys:['nx:sr/register','nx:sr/report']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['nx:screm','salescalendar']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
- management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers']},{id:'sr',l:'Sales return',i:'archive',keys:['nx:sr/register','nx:sr/report']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
+ ops:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers','nx:sr/contacts']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['complaints']},{id:'sr',l:'Sales return',i:'archive',keys:['nx:sr/register','nx:sr/report']},{id:'visits',l:'Visit register',i:'route',keys:['trips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['nx:screm','salescalendar']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['followups']},{id:'tp',l:'Travel plans',i:'pin',keys:['travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','attrequests','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'admin',l:'Administration',i:'shield',keys:['nx:admin']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
+ management:[{id:'dash',l:'Dashboard',i:'grid',keys:['nx:dash']},{id:'zones',l:'Zones',i:'bar',keys:['management']},{id:'cust',l:'Customers',i:'store',keys:['customers','nx:sr/contacts']},{id:'sr',l:'Sales return',i:'archive',keys:['nx:sr/register','nx:sr/report']},{id:'sales',l:'Sales activity',i:'route',keys:['trips','travelplans']},{id:'att',l:'Attendance',i:'usercheck',keys:['attendance','nx:holidays']},{id:'team',l:'Sales team',i:'users',keys:['team']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}],
  salesperson:[{id:'cust',l:'My customers',i:'store',keys:['mycustomers']},{id:'compl',l:'Complaints log',i:'megaphone',keys:['mycomplaints']},{id:'trip',l:'Daily trip sheet',i:'route',keys:['dailytrip']},{id:'visits',l:'Visit register',i:'history',keys:['mytrips']},{id:'cal',l:'Sales calendar',i:'calendar',keys:['nx:screm','salescalendar']},{id:'fu',l:'Follow-up reminders',i:'clock',keys:['reminders']},{id:'tp',l:'Travel plan',i:'pin',keys:['travelplan']},{id:'att',l:'Attendance',i:'usercheck',keys:['mark','nx:holidays']},{id:'exp',l:'Expense claims',i:'receipt',keys:['expenses']},{id:'rep',l:'Reports & analytics',i:'pie',keys:REPS},{id:'settings',l:'Settings',i:'settings',keys:['myaccount']},{id:'guide',l:'Guide',i:'help',keys:['nx:help']}]
 };
 /* no dashboard for sales executives and zone managers */
@@ -3294,6 +3309,7 @@ const NAV=[
  {k:'complaints',l:'Complaints log',i:'megaphone',h:'cust',b:['ops'],m:'crm.complaints'},
  {k:'nx:sr/register',l:'Sales return register',i:'archive',h:'cust',b:['ops','management']},
  {k:'nx:sr/report',l:'Sales return report',i:'pie',h:'cust',b:['ops','management']},
+ {k:'nx:sr/contacts',l:'Customer contacts',i:'phone',h:'cust',b:['ops','management']},
  {k:'mycomplaints',l:'Complaints log',i:'megaphone',h:'cust',b:['salesperson'],m:'crm.complaints'},
  {k:'trips',l:'Visit register',i:'route',h:'sales',b:['ops','management'],m:'sales.visits'},
  {k:'dailytrip',l:'Daily trip sheet',i:'route',h:'sales',b:['salesperson'],m:'sales.visits'},
@@ -6133,22 +6149,37 @@ function editor(r){const v=r||{id:nextNo(),date:todayISO(),customer:'',zone:'',r
   ${fld('other','Other charges (₹)',inp('other','number','step="0.01"'))}${fld('grand','Grand total (₹)',inp('grand','number','step="0.01"'))}
   ${fld('status','Status',`<select class="nx-input" data-sre="status">${STATUSES.map(s=>opt(s,s,v.status)).join('')}</select>`)}
   ${fld('remarks','Remarks',`<input class="nx-input" data-sre="remarks" value="${E(v.remarks)}">`,'span2')}
- </div><div class="sr-acts"><button class="btn primary" data-srsave="${E(isNew?'new':r.id)}">${isNew?'Save sales return':'Save changes'}</button><button class="btn ghost" data-srcancel>Cancel</button></div></div></div>`}
+ </div>
+ <h4 class="vd-h4" style="margin-top:16px">Customer contact · MD / Founder <span class="muted">(saved for every credit note of this customer)</span></h4><div class="sr-grid">${(()=>{const c=contactOf(v.customer)||{};return `${fld('md','MD / Founder name',`<input class="nx-input" data-srec="md" value="${E(c.md||'')}">`)}${fld('wa','WhatsApp number',`<input class="nx-input" data-srec="whatsapp" type="tel" value="${E(c.whatsapp||'')}" placeholder="10-digit mobile">`)}${fld('em','Email',`<input class="nx-input" data-srec="email" type="email" value="${E(c.email||'')}" placeholder="name@company.com">`,'span2')}`})()}</div>${r&&(r.items||[]).length?`<h4 class="vd-h4" style="margin-top:16px">Item details · ${r.items.length} line${r.items.length===1?'':'s'} <span class="muted">(update with Import › Product-wise)</span></h4><div class="table-wrap"><table class="sr-table"><thead><tr>${ITEM_COLS.map(([k,l])=>`<th class="${['invQty','retQty','balQty','qty','mrp','price','amount'].includes(k)?'num':''}">${l}</th>`).join('')}</tr></thead><tbody>${r.items.map(it=>`<tr>${ITEM_COLS.map(([k])=>`<td class="${['invQty','retQty','balQty','qty','mrp','price','amount'].includes(k)?'num':''}">${E(it[k]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}<div class="sr-acts"><button class="btn primary" data-srsave="${E(isNew?'new':r.id)}">${isNew?'Save sales return':'Save changes'}</button><button class="btn ghost" data-srcancel>Cancel</button></div></div></div>`}
+function regToolbar(ed){const f=fs('register'),t=todayISO();
+ const sel=(id,cur,all,vals,w)=>`<select class="nx-input" data-srf="register|${id}" style="width:${w}px" title="${all}">${opt('all',all,cur)}${vals.map(v=>opt(v,v,cur)).join('')}</select>`;
+ const per=f.per||'all';
+ const pers=[['all','All dates'],['tw','This week'],['lw','Last week'],['tm','This month'],['lm','Last month'],['custom','Custom range…']];
+ const menu=(icon,tip,key)=>`<details class="sr-menu"><summary class="btn outline sm icon-btn" title="${tip}" aria-label="${tip}">${I(icon)}</summary><div class="sr-menu-list"><div class="sr-menu-h">${tip}</div><button type="button" data-${key}="cn">Invoice-wise <span>Credit Note Report</span></button><button type="button" data-${key}="items">Product-wise <span>Item details</span></button></div></details>`;
+ const ib=(attr,icon,tip,label)=>`<button class="btn outline sm ${label?'':'icon-btn'}" type="button" ${attr} title="${tip}" aria-label="${tip}">${I(icon)}${label?' '+label:''}</button>`;
+ return `<div class="panel"><div class="panel-body sr-toolbar">
+  <input class="nx-input" data-srf="register|q" placeholder="Search CN no, customer…" value="${E(f.q)}" style="width:140px">
+  <select class="nx-input" data-srper style="width:108px" title="Period">${pers.map(([k,l])=>opt(k,l,per)).join('')}</select>
+  ${per==='custom'?`<input type="date" class="nx-input" data-srf="register|from" value="${E(f.from)}" style="width:132px" title="From"><input type="date" class="nx-input" data-srf="register|to" value="${E(f.to)}" style="width:132px" title="To">`:''}
+  ${sel('zone',f.zone,'All zones',zonesAll(),94)}${sel('se',f.se,'All executives',uniq('se'),118)}${sel('reason',f.reason,'All reasons',uniq('reason'),110)}${sel('status',f.status,'All statuses',STATUSES,100)}
+  <button type="button" class="btn ghost sm icon-btn" data-srclr="register" title="Clear filters" aria-label="Clear filters">${I('x')}</button>
+  <span class="sr-tb-sp"></span>
+  ${ed?`<button class="btn primary sm" type="button" data-sradd title="New sales return">${I('plus')} New</button>${menu('upload','Import data','srimp')}${menu('download','Download import template','srtpl')}`:''}${ib('data-srexp="csv"','fileup','Export data (CSV)','')}${ib('data-srexp="xlsx"','table','Export as Excel','')}${ed?'<input type="file" id="srFile" accept=".xlsx,.xls,.csv" hidden>':''}
+ </div></div>`}
 const PAGE=50;
 function register(){
  const f=fs('register'),rows=apply(f),T=tot(rows),ed=canEdit(),st=NX.state.srEdit;
  const pages=Math.max(1,Math.ceil(rows.length/PAGE));if(f.page>pages)f.page=pages;const pr=rows.slice((f.page-1)*PAGE,f.page*PAGE);
- const btns=`${ed?`<button class="btn primary" type="button" data-sradd>${I('plus')} New sales return</button><button class="btn outline" type="button" data-srimp>${I('upload')} Import data</button><button class="btn ghost" type="button" data-srtpl>${I('download')} Template</button>`:''}<button class="btn outline" type="button" data-srexp="csv">${I('download')} Export data</button><button class="btn outline" type="button" data-srexp="xlsx">${I('table')} Export as Excel</button>${ed?'<input type="file" id="srFile" accept=".xlsx,.xls,.csv" hidden>':''}`;
  const head=COLS.filter(([k])=>!['city','invoices','fault','remarks'].includes(k));
- const cell=(r,k)=>k==='date'?`<td style="white-space:nowrap">${fmtDate(r.date)}</td>`:k==='status'?`<td><span class="pill ${r.status==='Approved'?'green':'amber'}">${E(r.status)}</span></td>`:k==='id'?`<td><b>${E(r.id)}</b></td>`:k==='customer'?`<td class="sr-cust">${E(r.customer)}</td>`:NUMK.includes(k)?`<td class="num">${k==='qty'?nn(r[k]):(k==='grand'?'<b>'+inr2(r[k])+'</b>':inr2(r[k]))}</td>`:`<td>${E(r[k]||'—')}</td>`;
- const table=rows.length?`<div class="table-wrap"><table class="sr-table"><thead><tr>${head.map(([k,l])=>`<th class="${NUMK.includes(k)?'num':''}">${l}</th>`).join('')}${ed?'<th></th>':''}</tr></thead><tbody>
-  ${pr.map(r=>`<tr>${head.map(([k])=>cell(r,k)).join('')}${ed?`<td><div class="scx-acts"><button class="btn outline sm icon-btn" data-sredit="${E(r.id)}" title="Edit" aria-label="Edit">${I('edit')}</button><button class="btn danger sm icon-btn" data-srdel="${E(r.id)}" title="Delete" aria-label="Delete">${I('trash')}</button></div></td>`:''}</tr>`).join('')}
-  <tr class="total"><td><b>Total</b></td><td colspan="${head.findIndex(([k])=>k==='qty')-1}" class="muted small">${nn(rows.length)} credit note${rows.length===1?'':'s'}</td>${['qty','sub','disc','tax','other','grand'].map(k=>`<td class="num"><b>${k==='qty'?nn(T[k]):inr2(T[k])}</b></td>`).join('')}<td></td>${ed?'<td></td>':''}</tr></tbody></table></div>
+ const cell=(r,k)=>k==='date'?`<td style="white-space:nowrap">${fmtDate(r.date)}</td>`:k==='status'?`<td><span class="pill ${r.status==='Approved'?'green':'amber'}">${E(r.status)}</span></td>`:k==='id'?`<td><b>${E(r.id)}</b>${(r.items||[]).length?`<div class="muted small">${r.items.length} item${r.items.length===1?'':'s'}</div>`:''}</td>`:k==='customer'?`<td class="sr-cust">${E(r.customer)}</td>`:NUMK.includes(k)?`<td class="num">${k==='qty'?nn(r[k]):(k==='grand'?'<b>'+inr2(r[k])+'</b>':inr2(r[k]))}</td>`:`<td>${E(r[k]||'—')}</td>`;
+ const table=rows.length?`<div class="table-wrap"><table class="sr-table"><thead><tr>${head.map(([k,l])=>`<th class="${NUMK.includes(k)?'num':''}">${l}</th>`).join('')}<th></th></tr></thead><tbody>
+  ${pr.map(r=>`<tr>${head.map(([k])=>cell(r,k)).join('')}${`<td><div class="scx-acts">${sendMenu(r)}${ed?`<button class="btn outline sm icon-btn" data-sredit="${E(r.id)}" title="Edit" aria-label="Edit">${I('edit')}</button><button class="btn danger sm icon-btn" data-srdel="${E(r.id)}" title="Delete" aria-label="Delete">${I('trash')}</button>`:''}</div></td>`}</tr>`).join('')}
+  <tr class="total"><td><b>Total</b></td><td colspan="${head.findIndex(([k])=>k==='qty')-1}" class="muted small">${nn(rows.length)} credit note${rows.length===1?'':'s'}</td>${['qty','sub','disc','tax','other','grand'].map(k=>`<td class="num"><b>${k==='qty'?nn(T[k]):inr2(T[k])}</b></td>`).join('')}<td></td><td></td></tr></tbody></table></div>
   ${pages>1?`<div class="sr-pager"><button class="btn ghost sm" data-srpg="-1" ${f.page<=1?'disabled':''}>${I('chevl')} Previous</button><span class="muted small">Page ${f.page} of ${pages} · ${(f.page-1)*PAGE+1}–${Math.min(f.page*PAGE,rows.length)} of ${rows.length}</span><button class="btn ghost sm" data-srpg="1" ${f.page>=pages?'disabled':''}>Next ${I('chevr')}</button></div>`:''}`
   :`<div class="empty">No sales returns match these filters.</div>`;
  const edRec=st&&st!=='new'?list().find(r=>r.id===st):null;
- return `${NX.pageHead('Sales return register',ed?'Record and maintain sales return (credit note) entries. Only Sales Operations can add or change entries.':'Sales return (credit note) entries recorded by Sales Operations.',btns)}
- ${ed&&st?editor(edRec):''}${filterBar('register')}${kpis(T)}<div class="panel"><div class="panel-body">${table}</div></div>`;
+ return `${NX.pageHead('Sales return register',ed?'Record and maintain sales return (credit note) entries. Only Sales Operations can add or change entries.':'Sales return (credit note) entries recorded by Sales Operations.')}
+ ${regToolbar(ed)}${ed&&st?editor(edRec):''}<div class="panel"><div class="panel-body">${table}</div></div>`;
 }
 function readForm(){const g=k=>document.querySelector(`[data-sre="${k}"]`)?.value??'';const o={};COLS.forEach(([k])=>{if(k!=='city')o[k]=String(g(k)).trim()});NUMK.forEach(k=>o[k]=o[k]===''?0:r2(o[k]));o.qty=Math.round(o.qty);o.zone=o.zone?zn(o.zone):'';return o}
 function saveRec(id){if(!canEdit())return;const x=readForm();
@@ -6157,37 +6188,72 @@ function saveRec(id){if(!canEdit())return;const x=readForm();
  if(id==='new'){if(list().some(r=>r.id===x.id)){toast(`${x.id} already exists. Use a different CN No.`,'warn');return}
   list().push({...x,city:cityOf(x.customer),createdAt:now,createdBy:by,updatedAt:now,updatedBy:by,src:'Portal'})}
  else{const r=list().find(z=>z.id===id);if(!r)return;Object.assign(r,x,{id:r.id,city:cityOf(x.customer),updatedAt:now,updatedBy:by})}
+ {const g=k=>document.querySelector(`[data-srec="${k}"]`)?.value.trim()??'';const pc={md:g('md'),whatsapp:g('whatsapp'),email:g('email')};if(pc.md||pc.whatsapp||pc.email||contactOf(x.customer))setContact(x.customer,pc)}
  NX.state.srEdit=null;save();toast(id==='new'?`Sales return ${x.id} saved.`:`Sales return ${id} updated.`,'ok');renderPage()}
 function recalc(){const g=k=>Number(document.querySelector(`[data-sre="${k}"]`)?.value)||0;const el=document.querySelector('[data-sre="grand"]');if(el&&!el.dataset.manual)el.value=Math.round(g('sub')-g('disc')+g('tax')+g('other'))}
 
-/* ---------- import / export ---------- */
-const hk=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-const MAP={id:['cnno','creditnoteno','creditnote','cnnumber','returnno','srno','salesreturnno','rcnno','no'],date:['date','cndate','creditnotedate','returndate'],customer:['customer','customername','party','partyname','client'],zone:['zone','salesarea'],ref:['referenceno','refno','reference'],invoices:['invoiceno','invoices','invoice','billno'],se:['salesexecutive','se','salesman','salesperson','executive','agent'],reason:['reason','returnreason'],fault:['fault'],qty:['totalqty','qty','quantity','returnqty'],sub:['subtotal','subtotalamt','grossamount','amount'],disc:['discount','disc','discountamt'],tax:['taxamt','tax','taxamount','gst'],other:['otherchg','othercharges','other','otheramt'],grand:['grandtotal','total','netamount','nettotal'],status:['status'],remarks:['remarks','remark','notes']};
+/* ---------- import / export: the two formats of the Sales Return file ---------- */
+// Invoice-wise: the Credit Note Report layout (first 14 columns exactly as in the Excel) + optional heading details
+const CN_XL=['CN No','Date','Customer','Reference No','Zone','Sales Executive','Reason','Total Qty','Sub Total','Discount','Tax Amt','Other Chg','Grand Total','Status'];
+const CN_EXTRA=['Customer Code','Sales Invoices','Fault','Sales Executive Code','Reason Detail','Internal Remarks','Box Discount Rate','CGST','SGST','Round Off','Bill Value'];
+// Product-wise: one row per item line (Item Details table)
+const ITEM_COLS=[['sno','S.No'],['inv','Invoice No'],['item','Item Name'],['barcode','Barcode'],['color','Color'],['art','Art No'],['uom','UOM'],['size','Size'],['invQty','Inv Qty'],['retQty','Ret Qty'],['balQty','Bal Qty'],['qty','Return Qty'],['mrp','MRP'],['price','Price'],['amount','Amount']];
+const IMP={cn:{l:'Invoice-wise (Credit Note Report)',cols:[...CN_XL,...CN_EXTRA],req:CN_XL},items:{l:'Product-wise (Item details)',cols:['CN No',...ITEM_COLS.map(c=>c[1])],req:['CN No','Item Name','Return Qty','Price']}};
+const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtXL=d=>{if(!d)return '';const x=new Date(d+'T12:00:00');return String(x.getDate()).padStart(2,'0')+'-'+MONS[x.getMonth()]+'-'+x.getFullYear()};
+const xBlank=v=>{v=String(v??'').trim();return v==='-'?'':v};
+const xMoney=v=>{v=String(v??'').replace(/[₹,\s]/g,'').replace(/^Rs\.?/i,'');if(v===''||v==='-')return 0;const neg=/^-|^\(.*\)$/.test(v);v=v.replace(/[-()]/g,'');const n=+v;return isNaN(n)?NaN:(neg?-n:n)};
+const xNum=v=>{v=xBlank(v).replace(/,/g,'');if(v==='')return '';const n=+v;return isNaN(n)?NaN:n};
 const pDate=v=>window.nxIsoDate?nxIsoDate(v):String(v||'').slice(0,10);
-async function readRows(file){
+async function readAoa(file){
  if(/\.(csv|txt)$/i.test(file.name)){const t=(await file.text()).replace(/^\uFEFF/,'');return t.split(/\r?\n/).map(l=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){c+='"';i++}else if(ch==='"')q=false;else c+=ch}else if(ch==='"')q=true;else if(ch===','){o.push(c);c=''}else c+=ch}o.push(c);return o})}
  if(!window.XLSX)throw new Error('Excel reader not loaded. Save the sheet as CSV and import that instead.');
- const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
-async function importFile(file){
- let rows;try{rows=await readRows(file)}catch(e){toast(e.message||'Could not read this file.','err');return}
- const hi=rows.findIndex(r=>r.some(c=>MAP.customer.includes(hk(c)))&&r.some(c=>MAP.date.includes(hk(c))));
- if(hi<0){toast('Header row not found. The sheet needs at least Date and Customer columns (use the Template).','err');return}
- const h=rows[hi].map(hk),col={};Object.entries(MAP).forEach(([k,names])=>{col[k]=h.findIndex(x=>names.includes(x))});
- const out=[],bad=[];let auto=0;const nx=nextNo(),base=+(nx.match(/(\d+)$/)||[0,0])[1],pre=nx.replace(/\d+$/,'');
- rows.slice(hi+1).forEach((r,i)=>{if(!r.some(x=>String(x??'').trim()))return;const g=k=>col[k]<0?'':r[col[k]];
-  const date=pDate(g('date')),customer=String(g('customer')).trim();if(!date||!customer){bad.push(hi+i+2);return}
-  let id=String(g('id')).trim();if(!id){id=pre+String(base+auto).padStart(3,'0');auto++}
-  const n=k=>r2(String(g(k)).replace(/[₹,\s]/g,''));const st=String(g('status')).trim();
-  const o={id,date,customer,zone:zn(g('zone')),ref:String(g('ref')).trim(),invoices:String(g('invoices')).trim(),se:String(g('se')).trim(),reason:String(g('reason')).trim(),fault:String(g('fault')).trim(),qty:Math.round(n('qty')),sub:n('sub'),disc:n('disc'),tax:n('tax'),other:n('other'),grand:n('grand'),status:/^draft/i.test(st)?'Draft':st?'Approved':'Draft',remarks:String(g('remarks')).trim()};
-  if(!o.grand&&o.sub)o.grand=r2(o.sub-o.disc+o.tax+o.other);out.push(o)});
- if(!out.length){toast('No valid rows found. Each row needs a Date and a Customer.','err');return}
- const have=new Map(list().map(r=>[r.id,r])),upd=out.filter(o=>have.has(o.id)).length,add=out.length-upd;
- NX.confirm('Import sales returns?',`${out.length} row(s) found in ${file.name}: ${add} new, ${upd} existing CN No(s) will be updated.${bad.length?` ${bad.length} row(s) skipped because the date or customer is missing (sheet rows ${bad.slice(0,8).join(', ')}${bad.length>8?'…':''}).`:''} Other entries are not changed.`,()=>{
-  const now=new Date().toISOString(),by=userLabel();
-  out.forEach(o=>{const e=have.get(o.id);if(e)Object.assign(e,o,{city:cityOf(o.customer),updatedAt:now,updatedBy:by+' (import)'});else list().push({...o,city:cityOf(o.customer),createdAt:now,createdBy:by+' (import)',updatedAt:now,updatedBy:by+' (import)',src:file.name})});
-  list().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));save();toast(`Imported: ${add} added, ${upd} updated.`,'ok');renderPage()},'Import');
+ const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''})}
+async function importFile(file,tg){
+ const X=IMP[tg];if(!X)return;if(!/\.(csv|xlsx|xls)$/i.test(file.name)){toast('Upload an Excel (.xlsx/.xls) or CSV file.','err');return}
+ let aoa;try{aoa=await readAoa(file)}catch(e){toast(e.message||'Could not read this file.','err');return}
+ const hi=aoa.findIndex(r=>r.some(c=>String(c).trim().toLowerCase()===X.cols[0].toLowerCase()));
+ if(hi<0){toast(`Header row not found — the file must contain the column "${X.cols[0]}". Use the ${X.l} template.`,'err');return}
+ const hdr=aoa[hi].map(h=>String(h).trim().toLowerCase());const miss=X.req.filter(c=>!hdr.includes(c.toLowerCase()));
+ if(miss.length){toast(`Missing required columns for ${X.l}: ${miss.join(', ')}`,'err');return}
+ const rows=aoa.slice(hi+1).map((r,i)=>({r,n:hi+i+2})).filter(({r})=>r.some(c=>String(c).trim()!=='')&&!/^total\s*:?$/i.test(String(r[0]).trim()))
+  .map(({r,n})=>({n,d:Object.fromEntries(X.cols.map(c=>{const j=hdr.indexOf(c.toLowerCase());return [c,j>=0?String(r[j]??'').trim():'']})),err:[]}));
+ if(!rows.length){toast('No data rows found below the header.','warn');return}
+ const t=todayISO(),have=new Map(list().map(r=>[String(r.id).toLowerCase(),r])),seen={};
+ if(tg==='cn')rows.forEach(r=>{const d=r.d,e=r.err,id=xBlank(d['CN No']);
+  if(!id)e.push('CN No required');else{const k=id.toLowerCase();if(seen[k])e.push('CN No repeated (row '+seen[k]+')');seen[k]=r.n;r.upd=have.has(k)}
+  const dt=pDate(xBlank(d.Date));if(!dt)e.push('invalid date');else if(dt>t)e.push('future date');else r.date=dt;
+  if(!xBlank(d.Customer))e.push('Customer required');if(!xBlank(d.Reason))e.push('Reason required');
+  const q=xNum(d['Total Qty']);if(q===''||isNaN(q)||q<0)e.push('Total Qty must be a number');
+  ['Sub Total','Discount','Tax Amt','Other Chg','Grand Total'].forEach(k=>{if(isNaN(xMoney(d[k])))e.push(k+' must be an amount')});
+  ['Box Discount Rate','CGST','SGST','Round Off','Bill Value'].forEach(k=>{if(xBlank(d[k])!==''&&isNaN(xMoney(d[k])))e.push(k+' must be an amount')});
+  if(!/^(approved|draft)$/i.test(xBlank(d.Status)))e.push('Status must be Approved or Draft')});
+ else rows.forEach(r=>{const d=r.d,e=r.err,id=xBlank(d['CN No']),cn=have.get(id.toLowerCase());
+  if(!id)e.push('CN No required');else if(!cn)e.push('CN No not in the register');r.cn=cn;
+  if(!xBlank(d['Item Name'])&&!xBlank(d['Art No']))e.push('Item Name or Art No required');
+  ['Return Qty','Price'].forEach(k=>{if(xBlank(d[k])==='')e.push(k+' required')});
+  ['Inv Qty','Ret Qty','Bal Qty','Return Qty','MRP','Price','Amount'].forEach(k=>{const x=xBlank(d[k])===''?'':xMoney(d[k]);if(x!==''&&isNaN(x))e.push(k+' must be a number')})});
+ const ok=rows.filter(r=>!r.err.length),bad=rows.filter(r=>r.err.length);
+ if(!ok.length){toast(`No valid rows. First problem: row ${bad[0].n} — ${bad[0].err.join(', ')}.`,'err');return}
+ const errTxt=bad.length?` ${bad.length} row(s) have problems and will be skipped: ${bad.slice(0,5).map(r=>`row ${r.n} (${r.err.join(', ')})`).join('; ')}${bad.length>5?'…':''}.`:'';
+ let msg;if(tg==='cn'){const upd=ok.filter(r=>r.upd).length;msg=`${ok.length} credit note(s) ready from ${file.name}: ${ok.length-upd} new, ${upd} existing CN No(s) will be updated (blank cells do not overwrite).${errTxt}`}
+ else{const cns=[...new Set(ok.map(r=>r.cn.id))];msg=`${ok.length} item line(s) for ${cns.length} credit note(s) from ${file.name}. Their existing item lines will be replaced.${errTxt}`}
+ NX.confirm(`Import ${X.l}?`,msg,()=>{const now=new Date().toISOString(),by=userLabel()+' (import)';let n=0;
+  if(tg==='cn')ok.forEach(r=>{const d=r.d,B=k=>xBlank(d[k]),M=k=>r2(xMoney(d[k]));
+   const o={date:r.date,customer:B('Customer'),ref:B('Reference No'),zone:zn(B('Zone')),se:B('Sales Executive'),reason:B('Reason'),qty:Math.round(+xNum(d['Total Qty'])||0),sub:M('Sub Total'),disc:Math.abs(M('Discount')),tax:M('Tax Amt'),other:M('Other Chg'),grand:M('Grand Total'),status:/^approved$/i.test(B('Status'))?'Approved':'Draft',
+    custCode:B('Customer Code'),invoices:B('Sales Invoices'),fault:B('Fault'),seCode:B('Sales Executive Code'),reasonDetail:B('Reason Detail'),remarks:B('Internal Remarks'),discRate:B('Box Discount Rate')===''?'':r2(xMoney(d['Box Discount Rate'])),cgst:B('CGST')===''?'':M('CGST'),sgst:B('SGST')===''?'':M('SGST'),round:B('Round Off')===''?'':M('Round Off'),billValue:B('Bill Value')===''?'':M('Bill Value')};
+   const id=B('CN No'),e=have.get(id.toLowerCase());
+   if(e){Object.entries(o).forEach(([k,v])=>{if(v!==''&&v!=null&&!(typeof v==='string'&&!v))e[k]=v});['sub','disc','tax','other','grand','qty'].forEach(k=>e[k]=o[k]);e.city=cityOf(e.customer);e.updatedAt=now;e.updatedBy=by}
+   else{const rec={id,...o,city:cityOf(o.customer),items:[],createdAt:now,createdBy:by,updatedAt:now,updatedBy:by,src:file.name};list().push(rec);have.set(id.toLowerCase(),rec)}n++});
+  else{const by2={};ok.forEach(r=>(by2[r.cn.id]=by2[r.cn.id]||[]).push(r));
+   Object.entries(by2).forEach(([id,rs])=>{const cn=list().find(x=>x.id===id);cn.items=rs.map((r,i)=>{const d=r.d,it={};ITEM_COLS.forEach(([k,l])=>{const v=xBlank(d[l]);it[k]=['invQty','retQty','balQty','qty','mrp','price','amount'].includes(k)?(v===''?'':r2(xMoney(v))):(k==='sno'?(v===''?i+1:+v||i+1):v)});
+     if(it.amount===''||it.amount==null)it.amount=r2((+it.qty||0)*(+it.price||0));return it});cn.updatedAt=now;cn.updatedBy=by;n+=rs.length})}
+  list().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));save();
+  toast(tg==='cn'?`Imported ${n} credit note(s).`:`Imported ${n} item line(s).`,'ok');renderPage()},'Import');
 }
-const aoaRows=rs=>[COLS.map(c=>c[1]),...rs.map(r=>COLS.map(([k])=>k==='date'?r.date:NUMK.includes(k)?Number(r[k])||0:(r[k]??'')))];
+const cnRow=r=>[r.id,fmtXL(r.date),r.customer||'',r.ref||'-',r.zone||'-',r.se||'-',r.reason||'',Number(r.qty)||0,Number(r.sub)||0,r.disc?-Math.abs(r.disc):0,Number(r.tax)||0,Number(r.other)||0,Number(r.grand)||0,r.status||'Draft',r.custCode||'',r.invoices||'',r.fault||'',r.seCode||'',r.reasonDetail||'',r.remarks||'',r.discRate??'',r.cgst??'',r.sgst??'',r.round??'',r.billValue??''];
+const itemRows=rs=>rs.flatMap(r=>(r.items||[]).map((it,i)=>[r.id,...ITEM_COLS.map(([k])=>k==='sno'?(it.sno||i+1):(it[k]??''))]));
+const aoaRows=rs=>[IMP.cn.cols,...rs.map(cnRow)];
 function download(name,aoa,kind,sheets){
  if(kind==='xlsx'&&window.XLSX){const wb=XLSX.utils.book_new();(sheets||[['Sales returns',aoa]]).forEach(([n,a])=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=a[0].map((h,i)=>({wch:Math.min(42,Math.max(10,...a.slice(0,200).map(r=>String(r[i]??'').length)))}));XLSX.utils.book_append_sheet(wb,ws,n.slice(0,31))});XLSX.writeFile(wb,name+'.xlsx');return}
  const csv=aoa.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
@@ -6198,8 +6264,10 @@ function group(rows,keyFn){const m=new Map();rows.forEach(r=>{const k=keyFn(r)||
 function reportData(f){const rows=apply(f),T=tot(rows);
  const trend=group(rows,r=>f.gran==='week'?monday(r.date):r.date).sort((a,b)=>a.k.localeCompare(b.k));
  const byZone=group(rows,r=>r.zone||'No zone').sort((a,b)=>a.k.localeCompare(b.k,undefined,{numeric:true}));
+ const lines=rows.flatMap(r=>(r.items||[]).map(it=>({...it,cn:r.id})));const pm=new Map();lines.forEach(it=>{const k=it.item||it.art||'—';const o=pm.get(k)||{k,lines:0,cns:new Set(),qty:0,amount:0};o.lines++;o.cns.add(it.cn);o.qty+=Number(it.qty)||0;o.amount+=Number(it.amount)||0;pm.set(k,o)});
+ const byProduct=[...pm.values()].map(o=>({k:o.k,lines:o.lines,cns:o.cns.size,qty:o.qty,amount:o.amount})).sort((a,b)=>b.amount-a.amount);
  const byReason=group(rows,r=>r.reason).sort((a,b)=>b.grand-a.grand),bySe=group(rows,r=>r.se).sort((a,b)=>b.grand-a.grand),byCust=group(rows,r=>r.customer).sort((a,b)=>b.grand-a.grand),byStatus=group(rows,r=>r.status);
- return {rows,T,trend,byZone,byReason,bySe,byCust,byStatus}}
+ return {rows,T,trend,byZone,byReason,bySe,byCust,byStatus,byProduct,withItems:rows.filter(r=>(r.items||[]).length).length}}
 const periodLabel=f=>{const [a,b]=range(f);if(f.week)return `Week ${f.week.slice(-2)} · ${dl(a)} – ${dl(b)}`;if(a==='0000-01-01'&&b==='9999-12-31')return 'All dates';return `${a==='0000-01-01'?'Start':dl(a)} – ${b==='9999-12-31'?'Today':dl(b)}`};
 const trendLabel=(k,g)=>g==='week'?`${weekOf(k).replace('-W',' · Week ')} (${dl(k)} – ${dl(addD(k,6))})`:`${dl(k)} · ${new Date(k+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'})}`;
 function gtable(title,label,rs,T,opts={}){const top=opts.top?rs.slice(0,opts.top):rs,rest=opts.top&&rs.length>opts.top?rs.slice(opts.top):[];
@@ -6218,12 +6286,13 @@ function report(){
  ${gtable(f.gran==='week'?'Week-wise summary':'Date-wise summary',f.gran==='week'?'Week':'Date',D.trend,T,{fmt:k=>trendLabel(k,f.gran),unit:f.gran==='week'?'weeks':'days',extra:gran})}
  ${gtable('Zone-wise summary','Zone',D.byZone,T,{unit:'zones'})}${gtable('Reason-wise summary','Reason',D.byReason,T,{unit:'reasons'})}
  ${gtable('Sales executive-wise summary','Sales executive',D.bySe,T,{unit:'executives'})}${gtable('Customer-wise summary (top 15)','Customer',D.byCust,T,{top:15,unit:'customers'})}
- ${gtable('Status-wise summary','Status',D.byStatus,T,{unit:'statuses'})}`;
+ ${gtable('Status-wise summary','Status',D.byStatus,T,{unit:'statuses'})}
+ ${`<div class="panel"><div class="panel-head"><h2>Product-wise summary</h2><span class="muted small">${D.withItems} of ${T.n} credit notes have item details</span></div><div class="panel-body">${D.byProduct.length?`<div class="table-wrap"><table class="sr-table"><thead><tr><th>Item</th><th class="num">Credit notes</th><th class="num">Lines</th><th class="num">Return qty</th><th class="num">Amount</th></tr></thead><tbody>${D.byProduct.map(p=>`<tr><td>${E(p.k)}</td><td class="num">${nn(p.cns)}</td><td class="num">${nn(p.lines)}</td><td class="num">${nn(p.qty)}</td><td class="num"><b>${inr2(p.amount)}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No item details imported for these credit notes. Use Import › Product-wise on the register.</div>'}</div></div>`}`;
 }
 function reportExcel(){const f=fs('report'),D=reportData(f),hdr=l=>[l,'Credit notes','Qty','Sub total','Discount','Tax','Grand total'];
  const g=(l,rs,fmt)=>[hdr(l),...rs.map(x=>[fmt?fmt(x.k):x.k,x.n,x.qty,r2(x.sub),r2(x.disc),r2(x.tax),r2(x.grand)]),['Total',D.T.n,D.T.qty,r2(D.T.sub),r2(D.T.disc),r2(D.T.tax),r2(D.T.grand)]];
  const sum=[['Nachias · Sales Return Report'],['Period',periodLabel(f)],['Filters',[f.zone,f.se,f.reason,f.status,f.customer].filter(x=>x!=='all').join(' · ')||'None'],[],['Credit notes',D.T.n],['Return quantity',D.T.qty],['Sub total',r2(D.T.sub)],['Discount',r2(D.T.disc)],['Tax',r2(D.T.tax)],['Other charges',r2(D.T.other)],['Grand total',r2(D.T.grand)]];
- download('NACHIAS_Sales_Return_Report_'+stamp(),null,'xlsx',[['Summary',sum],[f.gran==='week'?'Week-wise':'Date-wise',g(f.gran==='week'?'Week':'Date',D.trend,k=>trendLabel(k,f.gran))],['Zone-wise',g('Zone',D.byZone)],['Reason-wise',g('Reason',D.byReason)],['Sales executive-wise',g('Sales executive',D.bySe)],['Customer-wise',g('Customer',D.byCust)],['Credit notes',aoaRows(D.rows)]])}
+ download('NACHIAS_Sales_Return_Report_'+stamp(),null,'xlsx',[['Summary',sum],[f.gran==='week'?'Week-wise':'Date-wise',g(f.gran==='week'?'Week':'Date',D.trend,k=>trendLabel(k,f.gran))],['Zone-wise',g('Zone',D.byZone)],['Reason-wise',g('Reason',D.byReason)],['Sales executive-wise',g('Sales executive',D.bySe)],['Customer-wise',g('Customer',D.byCust)],['Product-wise',[['Item','Credit notes','Lines','Return qty','Amount'],...D.byProduct.map(p=>[p.k,p.cns,p.lines,p.qty,r2(p.amount)])]],['Credit notes',aoaRows(D.rows)],['Item details',[IMP.items.cols,...itemRows(D.rows)]]])}
 function reportPdf(){const f=fs('report'),D=reportData(f),T=D.T;if(!window.jspdf?.jsPDF){toast('PDF library is unavailable.','err');return}
  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
  const NAVY=[38,51,138],INK=[29,35,51],MUTED=[107,113,134],LINE=[227,230,239],BG=[243,244,250],PW=210,ML=11,MR=11,CW=PW-ML-MR,PH=297;
@@ -6252,8 +6321,105 @@ function reportPdf(){const f=fs('report'),D=reportData(f),T=D.T;if(!window.jspdf
  const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);draw(LINE);doc.setLineWidth(0.2);doc.line(ML,PH-11,PW-MR,PH-11);font('normal',7);color(MUTED);doc.text('Nachias Sales CRM · Sales Return Report · '+label,ML,PH-7);doc.text(`Page ${i} of ${n}`,PW-MR,PH-7,{align:'right'})}
  triggerPdfDownload({doc,blob:doc.output('blob'),filename:`NACHIAS_Sales_Return_Report_${stamp()}.pdf`});toast('Report PDF downloaded.','ok')}
 
+/* ---------- customer contacts (MD / Founder), credit note PDF and sending by WhatsApp / email ---------- */
+const ckey=n=>String(n||'').trim().toLowerCase();
+const contacts=()=>{data.srContacts=data.srContacts||[];return data.srContacts};
+const contactOf=name=>contacts().find(c=>c.id===ckey(name))||null;
+function setContact(name,patch){if(!canEdit()||!String(name||'').trim())return;let c=contactOf(name);const now=new Date().toISOString();
+ if(!c){c={id:ckey(name),customer:String(name).trim(),md:'',whatsapp:'',email:''};contacts().push(c)}
+ Object.assign(c,patch,{updatedAt:now,updatedBy:userLabel()});return c}
+const DEF_MSG={emailSubject:'Sales return credit note {cn} - {company}',
+ emailBody:'Dear {md},\n\nGreetings from {company}.\n\nPlease find attached the sales return credit note {cn} dated {date} for {customer}.\n\nReturn quantity: {qty} pcs\nReason: {reason}\nCredit note value: {amount}\n\nKindly review it and let us know if you have any questions.\n\nRegards,\n{sender}\nSales Operations, {company}',
+ whatsapp:'Dear {md}, greetings from {company}. Please find the sales return credit note {cn} dated {date} for {customer}: {qty} pcs, value {amount} (reason: {reason}). Regards, {sender}, Sales Operations.'};
+const msgCfg=()=>({...DEF_MSG,...(cfg().settings.srMsg||{})});
+const fill=(t,r)=>{const c=contactOf(r.customer)||{};const S=cfg().settings;const v={md:c.md||'Sir/Madam',customer:r.customer||'',cn:r.id,date:fmtDate(r.date),amount:'Rs. '+(Number(r.grand)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),qty:Math.round(Number(r.qty)||0).toLocaleString('en-IN'),reason:r.reason||'-',invoices:r.invoices||'-',company:S.companyName||'Nachias Fashion Private Limited',sender:userLabel()};
+ return String(t||'').replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)};
+const waNum=n=>{let d=String(n||'').replace(/\D/g,'');if(d.length===10)d='91'+d;if(d.length===11&&d[0]==='0')d='91'+d.slice(1);return d};
+
+/* the credit note ("invoice return") PDF */
+function cnPdf(r){if(!window.jspdf?.jsPDF){toast('PDF library is unavailable.','err');return null}
+ const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'}),L=12,W=186,R=L+W;const S=cfg().settings;const c=contactOf(r.customer)||{};
+ const m=n=>'Rs. '+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ let logo=null;try{const l=document.getElementById('loginLogo');if(l?.src?.startsWith('data:image/'))logo=l.src}catch(e){}
+ if(logo){try{doc.addImage(logo,'PNG',L,9,20,20,'nachiasLogo','FAST')}catch(e){}}
+ doc.setTextColor(0);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(S.companyName||'Nachias Fashion Private Limited',105,16,{align:'center'});
+ doc.setFontSize(12);doc.text('Sales Return - Credit Note',105,23.5,{align:'center'});
+ doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(`CN No: ${r.id}`,R,31,{align:'right'});doc.text(`Date: ${fmtDate(r.date)}`,R,36,{align:'right'});
+ doc.setDrawColor(60);doc.setLineWidth(.3);
+ const info=[['Customer',r.customer||'-'],['Customer code',r.custCode||'-'],['MD / Founder',c.md||'-'],['Zone',r.zone||'-'],['Sales executive',r.se||'-'],['Reference No',r.ref||'-'],['Sales invoices',r.invoices||'-'],['Reason',r.reason||'-'],['Fault',r.fault||'-'],['Status',r.status||'-']];
+ doc.autoTable({theme:'grid',startY:40,body:[0,2,4,6,8].map(i=>[info[i][0],info[i][1],info[i+1][0],info[i+1][1]]),styles:{font:'helvetica',fontSize:9,cellPadding:2,lineColor:[170,170,170],lineWidth:.2,textColor:[25,25,25]},
+  columnStyles:{0:{fontStyle:'bold',cellWidth:30,fillColor:[242,242,242]},1:{cellWidth:63},2:{fontStyle:'bold',cellWidth:30,fillColor:[242,242,242]},3:{cellWidth:63}},margin:{left:L,right:210-R}});
+ let y=doc.lastAutoTable.finalY+6;
+ const items=r.items||[];
+ doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('Item details',L,y);y+=2;
+ doc.autoTable({theme:'grid',startY:y,head:[['#','Invoice No','Item','Art No','Color','Size','UOM','Return Qty','MRP','Price','Amount']],
+  body:items.length?items.map((it,i)=>[String(it.sno||i+1),it.inv||'',it.item||'',it.art||'',it.color||'',it.size||'',it.uom||'',String(it.qty??''),it.mrp!==''&&it.mrp!=null?m(it.mrp):'',it.price!==''&&it.price!=null?m(it.price):'',m(it.amount)]):[[{content:`Item lines are not recorded for this credit note. Total return quantity: ${Math.round(Number(r.qty)||0)} pcs.`,colSpan:11,styles:{halign:'center',textColor:[90,90,90]}}]],
+  foot:items.length?[['','','Total','','','','',String(items.reduce((n,x)=>n+(Number(x.qty)||0),0)),'','',m(items.reduce((n,x)=>n+(Number(x.amount)||0),0))]]:undefined,
+  styles:{font:'helvetica',fontSize:7.8,cellPadding:1.5,lineColor:[170,170,170],lineWidth:.2,textColor:[25,25,25]},headStyles:{fillColor:[220,220,220],textColor:[0,0,0],fontStyle:'bold'},footStyles:{fillColor:[242,242,242],textColor:[0,0,0],fontStyle:'bold'},
+  columnStyles:{0:{cellWidth:7},7:{halign:'right'},8:{halign:'right'},9:{halign:'right'},10:{halign:'right'}},margin:{left:L,right:210-R}});
+ y=doc.lastAutoTable.finalY+6;
+ const tax=(r.cgst!==''&&r.cgst!=null||r.sgst!==''&&r.sgst!=null)?[['CGST',m(r.cgst||0)],['SGST',m(r.sgst||0)]]:[['Tax',m(r.tax)]];
+ const sumRows=[['Sub total',m(r.sub)],['Discount'+(r.discRate?` (${r.discRate}%)`:''),'- '+m(r.disc)],...tax,['Other charges',m(r.other)],...(r.round!==''&&r.round!=null&&Number(r.round)?[['Round off',m(r.round)]]:[]),['Grand total',m(r.grand)]];
+ if(y>230){doc.addPage();y=20}
+ doc.autoTable({theme:'grid',startY:y,body:sumRows,styles:{font:'helvetica',fontSize:9.5,cellPadding:2,lineColor:[170,170,170],lineWidth:.2,textColor:[25,25,25]},columnStyles:{0:{cellWidth:45,fontStyle:'bold'},1:{cellWidth:45,halign:'right'}},
+  margin:{left:R-90,right:210-R},didParseCell:d=>{if(d.row.index===sumRows.length-1){d.cell.styles.fillColor=[230,230,230];d.cell.styles.fontStyle='bold';d.cell.styles.fontSize=10.5}}});
+ doc.setFont('helvetica','normal');doc.setFontSize(9);let ly=y+4;
+ if(r.reasonDetail||r.remarks){doc.setFont('helvetica','bold');doc.text('Remarks',L,ly);doc.setFont('helvetica','normal');doc.splitTextToSize([r.reasonDetail,r.remarks].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' - '),W-100).forEach((t,i)=>doc.text(t,L,ly+5+i*4.4))}
+ const sy=272;doc.setDrawColor(70);[['Prepared by','(Sales Operations)'],['Checked by',''],['Authorised signatory','']].forEach(([a,b],i)=>{const bw=52,x1=L+i*(bw+15);doc.line(x1,sy,x1+bw,sy);doc.setFontSize(9);doc.text(a,x1+bw/2,sy+5,{align:'center'});if(b)doc.text(b,x1+bw/2,sy+9.5,{align:'center'})});
+ doc.setFontSize(7.5);doc.setTextColor(110);doc.text(`Generated from the Nachias Sales Portal on ${fmtDate(todayISO())}`,105,290,{align:'center'});
+ return {doc,blob:doc.output('blob'),filename:`NACHIAS_Credit_Note_${r.id}.pdf`};
+}
+NX.srCreditNotePdf=id=>cnPdf(list().find(r=>r.id===id));
+function logSend(r,via,to){r.sends=r.sends||[];r.sends.push({at:new Date().toISOString(),by:userLabel(),via,to});save()}
+async function sendWa(r){const c=contactOf(r.customer);const num=waNum(c?.whatsapp);if(!num){toast(`Add the WhatsApp number for ${r.customer} in Customers › Customer contacts first.`,'warn');return}
+ const out=cnPdf(r);if(!out)return;const text=fill(msgCfg().whatsapp,r);
+ try{const file=new File([out.blob],out.filename,{type:'application/pdf'});if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:r.id});logSend(r,'WhatsApp',num);toast('Shared. Choose '+(c.md||'the MD')+' in WhatsApp if it was not selected.','ok');return}}catch(e){if(e.name==='AbortError')return}
+ triggerPdfDownload(out);window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`,'_blank','noopener');logSend(r,'WhatsApp',num);toast('PDF downloaded and WhatsApp opened with the message. Attach the PDF in the chat.','ok');renderPage()}
+function sendMail(r){const c=contactOf(r.customer);const em=String(c?.email||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast(`Add the email address for ${r.customer} in Customers › Customer contacts first.`,'warn');return}
+ const out=cnPdf(r);if(!out)return;const M=msgCfg();triggerPdfDownload(out);
+ const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(fill(M.emailSubject,r))}&body=${encodeURIComponent(fill(M.emailBody,r))}`;a.click();
+ logSend(r,'Email',em);toast('PDF downloaded and your email app opened with the message. Attach the PDF before sending.','ok');renderPage()}
+const sendMenu=r=>{const c=contactOf(r.customer)||{};const last=(r.sends||[]).slice(-1)[0];
+ return `<details class="sr-menu sr-send"><summary class="btn outline sm icon-btn" title="PDF / send to customer" aria-label="PDF / send to customer">${I('send')}</summary><div class="sr-menu-list"><div class="sr-menu-h">${E(r.id)} · ${E(c.md||'MD not added')}</div>
+  <button type="button" data-srpdf="${E(r.id)}">Download credit note PDF <span>Invoice return bill</span></button>
+  ${canEdit()?`<button type="button" data-srwa="${E(r.id)}" ${c.whatsapp?'':'disabled'}>Send by WhatsApp <span>${E(c.whatsapp||'No WhatsApp number — add in Customers › Customer contacts')}</span></button>
+  <button type="button" data-srmail="${E(r.id)}" ${c.email?'':'disabled'}>Send by email <span>${E(c.email||'No email — add in Customers › Customer contacts')}</span></button>`:''}
+  ${last?`<div class="sr-menu-foot">Last sent: ${E(last.via)} · ${fmtDate(String(last.at).slice(0,10))} · ${E(last.by)}</div>`:''}</div></details>`};
+NX.srSendMenu=sendMenu;
+
+/* ---------- Customer contacts page ---------- */
+function contactsPage(){const ed=canEdit(),q=(NX.state.srcq||'').toLowerCase(),f=NX.state.srcf||'all';
+ const names=[...new Set([...list().map(r=>r.customer),...(data.customers||[]).filter(c=>!/^test\b/i.test(c.name||'')).map(c=>c.name),...contacts().map(c=>c.customer)].filter(Boolean).map(x=>String(x).trim()))].sort((a,b)=>a.localeCompare(b));
+ const cn=n=>list().filter(r=>r.customer===n);
+ const rows=names.map(n=>({n,c:contactOf(n)||{},cnt:cn(n).length,zone:cn(n).find(r=>r.zone)?.zone||zn((data.customers||[]).find(c=>c.name===n)?.zone)||''})).filter(x=>(!q||x.n.toLowerCase().includes(q)||String(x.c.md||'').toLowerCase().includes(q))&&(f==='all'||(f==='missing'?!(x.c.whatsapp||x.c.email):(x.c.whatsapp||x.c.email))));
+ const done=names.filter(n=>{const c=contactOf(n);return c&&(c.whatsapp||c.email)}).length;
+ const inp=(n,k,v,type,ph)=>ed?`<input class="scx-in sr-ci" data-src="${E(n)}|${k}" type="${type}" value="${E(v||'')}" placeholder="${ph}">`:E(v||'—');
+ return `${NX.pageHead('Customer contacts','MD / Founder name, WhatsApp number and email of each customer. Used to send the sales return credit note PDF by WhatsApp or email.')}
+ <div class="panel"><div class="panel-body sr-toolbar"><input class="nx-input" id="srcQ" placeholder="Search customer or MD…" value="${E(NX.state.srcq||'')}" style="width:240px"><select class="nx-input" id="srcF" style="width:190px">${[['all','All customers'],['missing','Contact details missing'],['done','Contact details added']].map(([v,l])=>opt(v,l,f)).join('')}</select><span class="sr-tb-sp"></span><span class="muted small">${done} of ${names.length} customers have contact details${ed?' · changes save automatically':''}</span></div></div>
+ <div class="panel"><div class="panel-body">${rows.length?`<div class="table-wrap"><table class="sr-table sr-ctable"><thead><tr><th>Customer</th><th>Zone</th><th class="num">Credit notes</th><th>MD / Founder name</th><th>WhatsApp number</th><th>Email</th></tr></thead><tbody>
+ ${rows.map(x=>`<tr><td class="sr-cust"><b>${E(x.n)}</b></td><td>${E(x.zone||'—')}</td><td class="num">${x.cnt}</td><td>${inp(x.n,'md',x.c.md,'text','Name')}</td><td>${inp(x.n,'whatsapp',x.c.whatsapp,'tel','10-digit mobile')}</td><td>${inp(x.n,'email',x.c.email,'email','name@company.com')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No customers match.</div>'}</div></div>`}
+
+/* ---------- message drafts in Administration › System settings ---------- */
+if(typeof ADMIN!=='undefined'&&ADMIN.settings){const _st=ADMIN.settings;ADMIN.settings=function(){const html=_st.apply(this,arguments);const M=msgCfg();
+ const ph='{md} {customer} {cn} {date} {amount} {qty} {reason} {invoices} {company} {sender}';
+ const panel=`<div class="panel" id="srMsgPanel"><div class="panel-head"><div><h2>${I('send')} Sales return messages to customers</h2><div class="muted small">Drafts used when Sales Operations sends a credit note PDF to the customer's MD / Founder. Placeholders: ${ph}</div></div><button class="btn primary sm" data-srmsgsave>${I('check')} Save messages</button></div><div class="panel-body"><div class="form-grid">
+  <div class="field span2"><label for="srm_emailSubject">Email subject</label><input id="srm_emailSubject" value="${E(M.emailSubject)}"></div>
+  <div class="field span2"><label for="srm_emailBody">Email message</label><textarea id="srm_emailBody" rows="9">${E(M.emailBody)}</textarea></div>
+  <div class="field span2"><label for="srm_whatsapp">WhatsApp message</label><textarea id="srm_whatsapp" rows="4">${E(M.whatsapp)}</textarea></div>
+  <div class="field span2"><button type="button" class="btn ghost sm" data-srmsgreset>Restore default drafts</button></div></div></div></div>`;
+ const i=html.lastIndexOf('<div class="panel"><div class="panel-head"><div><h2>');return i>0?html.slice(0,i)+panel+html.slice(i):html+panel}}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-srmsgsave]')){const s=cfg().settings;s.srMsg={emailSubject:$('srm_emailSubject').value,emailBody:$('srm_emailBody').value,whatsapp:$('srm_whatsapp').value};save();toast('Sales return message drafts saved.','ok')}
+ else if(e.target.closest?.('[data-srmsgreset]')){NX.confirm('Restore default drafts?','The email subject, email message and WhatsApp message go back to the standard text.',()=>{delete cfg().settings.srMsg;save();renderPage();toast('Default drafts restored.','ok')},'Restore')}});
+document.addEventListener('click',e=>{if(!onSr())return;const b=e.target.closest?.('[data-srpdf],[data-srwa],[data-srmail]');if(!b)return;b.closest('details')?.removeAttribute('open');const d=b.dataset;
+ const r=list().find(x=>x.id===(d.srpdf||d.srwa||d.srmail));if(!r)return;
+ if(d.srpdf){const o=cnPdf(r);if(o){triggerPdfDownload(o);toast('Credit note PDF downloaded.','ok')}}else if(d.srwa)sendWa(r);else sendMail(r)});
+document.addEventListener('change',e=>{if(!onSr())return;const el=e.target;
+ const c=el.closest?.('[data-src]');if(c){const[n,k]=c.dataset.src.split('|');let v=el.value.trim();if(k==='email'&&v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('That email address does not look right.','warn');return}if(k==='whatsapp'&&v&&waNum(v).length<11){toast('Enter a 10-digit mobile number (country code optional).','warn');return}setContact(n,{[k]:v});save();toast('Saved.','ok');return}
+ if(el.id==='srcF'){NX.state.srcf=el.value;renderPage()}});
+document.addEventListener('input',e=>{if(!onSr())return;if(e.target.id==='srcQ'){NX.state.srcq=e.target.value;clearTimeout(NX._srcq);NX._srcq=setTimeout(()=>{renderPage();const i=document.getElementById('srcQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)}});
+
 /* ---------- page ---------- */
-NX.pages.sr=function(sub){if(!canSee()){currentPage=NX.homeKey();setTimeout(()=>renderPage(),0);return ''}ensureSeed();return sub==='report'?report():register()};
+NX.pages.sr=function(sub){if(!canSee()){currentPage=NX.homeKey();setTimeout(()=>renderPage(),0);return ''}ensureSeed();return sub==='report'?report():sub==='contacts'?contactsPage():register()};
 
 /* ---------- events ---------- */
 const onSr=()=>String(currentPage).startsWith('nx:sr/');
@@ -6264,23 +6430,30 @@ document.addEventListener('click',e=>{if(!onSr())return;const b=e.target.closest
  else if(d.srsave){saveRec(d.srsave)}
  else if(d.srcancel!==undefined){NX.state.srEdit=null;renderPage()}
  else if(d.srdel){const r=list().find(x=>x.id===d.srdel);if(!r||!canEdit())return;NX.confirm('Delete sales return?',`${r.id} (${r.customer}, ${fmtDate(r.date)}, ${inr2(r.grand)}) will be removed. Other entries are not affected.`,()=>{list().splice(list().indexOf(r),1);save();toast(`${r.id} deleted.`,'ok');renderPage()},'Delete')}
- else if(d.srimp!==undefined)document.getElementById('srFile')?.click();
- else if(d.srtpl!==undefined)download('NACHIAS_Sales_Return_Template',[COLS.map(c=>c[1]),['RCN26-341',todayISO(),'CUSTOMER NAME-CITY','','Zone 1','','','SALES EXECUTIVE','Invoice Mistake','',10,5000,0,250,0,5250,'Draft','']],'xlsx');
- else if(d.srexp){const rows=apply(fs('register'));download('NACHIAS_Sales_Return_Register_'+stamp(),aoaRows(rows),d.srexp);toast(`${rows.length} entr${rows.length===1?'y':'ies'} exported.`,'ok')}
+ else if(d.srimp){NX.state.srImpType=d.srimp;b.closest('details')?.removeAttribute('open');document.getElementById('srFile')?.click()}
+ else if(d.srtpl){b.closest('details')?.removeAttribute('open');const X=IMP[d.srtpl];download('NACHIAS_Sales_Return_Template_'+(d.srtpl==='cn'?'Invoice_wise':'Product_wise'),[X.cols],'xlsx',[[d.srtpl==='cn'?'Credit notes':'Item details',[X.cols]]])}
+ else if(d.srexp){const rows=apply(fs('register'));if(d.srexp==='xlsx')download('NACHIAS_Sales_Return_Register_'+stamp(),null,'xlsx',[['Credit notes',aoaRows(rows)],['Item details',[IMP.items.cols,...itemRows(rows)]]]);else download('NACHIAS_Sales_Return_Register_'+stamp(),aoaRows(rows),'csv');toast(`${rows.length} entr${rows.length===1?'y':'ies'} exported.`,'ok')}
  else if(d.srrep){try{d.srrep==='pdf'?reportPdf():reportExcel()}catch(err){console.error(err);toast('The report could not be created.','err')}}
  else if(d.srq){const[k,q]=d.srq.split('|'),f=fs(k),t=todayISO(),m=t.slice(0,7);f.week='';f.page=1;
   if(q==='tw'){f.from=monday(t);f.to=addD(monday(t),6)}else if(q==='lw'){f.from=addD(monday(t),-7);f.to=addD(monday(t),-1)}else if(q==='tm'){f.from=m+'-01';f.to=t}else if(q==='lm'){const d=new Date(t.slice(0,8)+'01T12:00:00');d.setMonth(d.getMonth()-1);const pm=isoD(d).slice(0,7);f.from=pm+'-01';f.to=addD(m+'-01',-1)}else{f.from='';f.to=''}renderPage()}
  else if(d.srclr){NX.state[FKEY[d.srclr]]=null;renderPage()}
  else if(d.srpg){fs('register').page+=Number(d.srpg);renderPage();window.scrollTo({top:0})}
  else if(d.srgran){fs('report').gran=d.srgran;renderPage()}});
+document.addEventListener('click',e=>{document.querySelectorAll('.sr-menu[open]').forEach(m=>{if(!m.contains(e.target))m.removeAttribute('open')})});
+/* row menus float above the scrolling table */
+document.addEventListener('toggle',e=>{const m=e.target;if(!m.matches?.('.sr-menu.sr-send')||!m.open)return;const l=m.querySelector('.sr-menu-list'),b=m.querySelector('summary').getBoundingClientRect();l.style.position='fixed';const w=l.offsetWidth||280,h=l.offsetHeight||180;l.style.left=Math.max(8,Math.min(b.right-w,innerWidth-w-8))+'px';l.style.top=(b.bottom+6+h>innerHeight?Math.max(8,b.top-h-6):b.bottom+6)+'px';l.style.right='auto'},true);
+let _srSY=0;window.addEventListener('scroll',()=>{if(Math.abs(scrollY-_srSY)>40){_srSY=scrollY;document.querySelectorAll('.sr-menu.sr-send[open]').forEach(m=>m.removeAttribute('open'))}});
 document.addEventListener('change',e=>{if(!onSr())return;const el=e.target;
- if(el.id==='srFile'&&el.files?.[0]){importFile(el.files[0]);el.value='';return}
+ if(el.matches?.('[data-srper]')){const f=fs('register'),t=todayISO(),m=t.slice(0,7),q=el.value;f.per=q;f.week='';f.page=1;
+  if(q==='tw'){f.from=monday(t);f.to=addD(monday(t),6)}else if(q==='lw'){f.from=addD(monday(t),-7);f.to=addD(monday(t),-1)}else if(q==='tm'){f.from=m+'-01';f.to=t}else if(q==='lm'){const d=new Date(t.slice(0,8)+'01T12:00:00');d.setMonth(d.getMonth()-1);f.from=isoD(d).slice(0,7)+'-01';f.to=addD(m+'-01',-1)}else if(q==='all'){f.from='';f.to=''}
+  renderPage();return}
+ if(el.id==='srFile'&&el.files?.[0]){importFile(el.files[0],NX.state.srImpType||'cn');el.value='';return}
  const s=el.closest?.('[data-srf]');if(s){const[k,key]=s.dataset.srf.split('|'),f=fs(k);if(key==='q')return;f[key]=s.value;if(key==='week'&&s.value){f.from='';f.to=''}if((key==='from'||key==='to')&&s.value)f.week='';f.page=1;renderPage();return}
  if(el.matches?.('[data-sre="grand"]'))el.dataset.manual='1'});
 document.addEventListener('input',e=>{if(!onSr())return;const el=e.target;
  if(el.matches?.('[data-srf="register|q"]')){fs('register').q=el.value;fs('register').page=1;clearTimeout(NX._srq);NX._srq=setTimeout(()=>{renderPage();const i=document.querySelector('[data-srf="register|q"]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300);return}
  if(el.matches?.('[data-sre="sub"],[data-sre="disc"],[data-sre="tax"],[data-sre="other"]'))recalc();
- if(el.matches?.('[data-sre="customer"]')){const z=list().find(r=>r.customer===el.value)?.zone||(data.customers||[]).find(c=>c.name===el.value)?.zone;const zs=document.querySelector('[data-sre="zone"]');if(z&&zs&&!zs.value)zs.value=zn(z)}});
+ if(el.matches?.('[data-sre="customer"]')){const cc=contactOf(el.value);if(cc)['md','whatsapp','email'].forEach(k=>{const i=document.querySelector(`[data-srec="${k}"]`);if(i&&!i.value)i.value=cc[k]||''});const z=list().find(r=>r.customer===el.value)?.zone||(data.customers||[]).find(c=>c.name===el.value)?.zone;const zs=document.querySelector('[data-sre="zone"]');if(z&&zs&&!zs.value)zs.value=zn(z)}});
 })();
 
 })();
