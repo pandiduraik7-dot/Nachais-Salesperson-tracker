@@ -6328,11 +6328,17 @@ const contactOf=name=>{const c=custOf(name);if(c&&(c.mdName||c.mdWhatsapp||c.mdE
 function setContact(name,patch){if(!canEdit()||!String(name||'').trim())return;let c=contactOf(name);const now=new Date().toISOString();
  if(!c){c={id:ckey(name),customer:String(name).trim(),md:'',whatsapp:'',email:''};contacts().push(c)}
  Object.assign(c,patch,{updatedAt:now,updatedBy:userLabel()});return c}
-const DEF_MSG={emailSubject:'Sales return credit note {cn} - {company}',
- emailBody:'Dear {md},\n\nGreetings from {company}.\n\nPlease find attached the sales return credit note {cn} dated {date} for {customer}.\n\nReturn quantity: {qty} pcs\nReason: {reason}\nCredit note value: {amount}\n\nKindly review it and let us know if you have any questions.\n\nRegards,\n{sender}\nSales Operations, {company}',
- whatsapp:'Dear {md}, greetings from {company}. Please find the sales return credit note {cn} dated {date} for {customer}: {qty} pcs, value {amount} (reason: {reason}). Regards, {sender}, Sales Operations.'};
+const DEF_MSG={emailSubject:'Stock returned by {customer} - {date}',
+ emailBody:'Dear {md},\n\nGreetings from {company}.\n\nThis is to inform you that stock from {customer} has been returned to us on {date}.\n\nReason for return: {reason}{reasondetail}\nTotal quantity returned: {qty} pcs\nReturn value: {amount}\nInvoice reference: {invoices}\n\nBreakup of the returned stock:\n{breakup}\n\nPlease let us know if you have any questions, or if you would like us to help avoid such returns in future.\n\nRegards,\n{sender}\n{company}',
+ whatsapp:'Dear {md}, greetings from {company}. This is to inform you that stock from {customer} has been returned on {date}.\nReason: {reason}{reasondetail}\nQuantity: {qty} pcs · Value: {amount}\nBreakup:\n{breakup}\nRegards, {sender}, {company}.'};
 const msgCfg=()=>({...DEF_MSG,...(cfg().settings.srMsg||{})});
-const fill=(t,r)=>{const c=contactOf(r.customer)||{};const S=cfg().settings;const v={md:c.md||'Sir/Madam',customer:r.customer||'',cn:r.id,date:fmtDate(r.date),amount:'Rs. '+(Number(r.grand)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),qty:Math.round(Number(r.qty)||0).toLocaleString('en-IN'),reason:r.reason||'-',invoices:r.invoices||'-',company:S.companyName||'Nachias Fashion Private Limited',sender:userLabel()};
+/* breakup of the returned stock: item lines when imported (product-wise), otherwise the totals */
+function breakupText(r,max){const its=r.items||[];const m=n=>'Rs. '+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ if(!its.length)return `- ${Math.round(Number(r.qty)||0)} pcs, value ${m(r.grand)} (item-wise details not recorded)`;
+ const g=new Map();its.forEach(it=>{const k=[it.art||it.item||'Item',it.item&&it.art?it.item:'',it.size?'size '+it.size:'',it.color?'colour '+it.color:''].filter(Boolean).join(', ');const o=g.get(k)||{q:0,v:0};o.q+=Number(it.qty)||0;o.v+=Number(it.amount)||0;g.set(k,o)});
+ const rows=[...g.entries()];const shown=rows.slice(0,max||rows.length).map(([k,o])=>`- ${k}: ${o.q} pcs (${m(o.v)})`);
+ if(max&&rows.length>max)shown.push(`- and ${rows.length-max} more item${rows.length-max===1?'':'s'}`);return shown.join('\n')}
+const fill=(t,r,max)=>{const c=contactOf(r.customer)||{};const S=cfg().settings;const v={breakup:breakupText(r,max),reasondetail:r.reasonDetail&&r.reasonDetail.toLowerCase()!==String(r.reason||'').toLowerCase()?` (${r.reasonDetail})`:'',md:c.md||'Sir/Madam',customer:r.customer||'',cn:r.id,date:fmtDate(r.date),amount:'Rs. '+(Number(r.grand)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),qty:Math.round(Number(r.qty)||0).toLocaleString('en-IN'),reason:r.reason||'-',invoices:r.invoices||'-',company:S.companyName||'Nachias Fashion Private Limited',sender:userLabel()};
  return String(t||'').replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)};
 const waNum=n=>{let d=String(n||'').replace(/\D/g,'');if(d.length===10)d='91'+d;if(d.length===11&&d[0]==='0')d='91'+d.slice(1);return d};
 
@@ -6372,18 +6378,15 @@ function cnPdf(r){if(!window.jspdf?.jsPDF){toast('PDF library is unavailable.','
 NX.srCreditNotePdf=id=>cnPdf(list().find(r=>r.id===id));
 function logSend(r,via,to){r.sends=r.sends||[];r.sends.push({at:new Date().toISOString(),by:userLabel(),via,to});save()}
 async function sendWa(r){const c=contactOf(r.customer);const num=waNum(c?.whatsapp);if(!num){toast(`Add the MD WhatsApp number for ${r.customer} in Customers (edit customer) first.`,'warn');return}
- const out=cnPdf(r);if(!out)return;const text=fill(msgCfg().whatsapp,r);
- try{const file=new File([out.blob],out.filename,{type:'application/pdf'});if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:r.id});logSend(r,'WhatsApp',num);toast('Shared. Choose '+(c.md||'the MD')+' in WhatsApp if it was not selected.','ok');return}}catch(e){if(e.name==='AbortError')return}
- triggerPdfDownload(out);window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`,'_blank','noopener');logSend(r,'WhatsApp',num);toast('PDF downloaded and WhatsApp opened with the message. Attach the PDF in the chat.','ok');renderPage()}
+ const text=fill(msgCfg().whatsapp,r,25);window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`,'_blank','noopener');logSend(r,'WhatsApp',num);toast(`WhatsApp opened with the stock return message for ${c.md||'the MD'}. Check it and press send.`,'ok');renderPage()}
 function sendMail(r){const c=contactOf(r.customer);const em=String(c?.email||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast(`Add the MD email for ${r.customer} in Customers (edit customer) first.`,'warn');return}
- const out=cnPdf(r);if(!out)return;const M=msgCfg();triggerPdfDownload(out);
- const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(fill(M.emailSubject,r))}&body=${encodeURIComponent(fill(M.emailBody,r))}`;a.click();
- logSend(r,'Email',em);toast('PDF downloaded and your email app opened with the message. Attach the PDF before sending.','ok');renderPage()}
+ const M=msgCfg();const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(fill(M.emailSubject,r))}&body=${encodeURIComponent(fill(M.emailBody,r,25))}`;a.click();
+ logSend(r,'Email',em);toast(`Your email app opened with the stock return message for ${c.md||'the MD'}. Check it and press send.`,'ok');renderPage()}
 const sendMenu=r=>{const c=contactOf(r.customer)||{};const last=(r.sends||[]).slice(-1)[0];
- return `<details class="sr-menu sr-send"><summary class="btn outline sm icon-btn" title="PDF / send to customer" aria-label="PDF / send to customer">${I('send')}</summary><div class="sr-menu-list"><div class="sr-menu-h">${E(r.id)} · ${E(c.md||'MD not added')}</div>
-  <button type="button" data-srpdf="${E(r.id)}">Download credit note PDF <span>Invoice return bill</span></button>
-  ${canEdit()?`<button type="button" data-srwa="${E(r.id)}" ${c.whatsapp?'':'disabled'}>Send by WhatsApp <span>${E(c.whatsapp||'No MD WhatsApp number — add it in Customers › edit customer')}</span></button>
-  <button type="button" data-srmail="${E(r.id)}" ${c.email?'':'disabled'}>Send by email <span>${E(c.email||'No MD email — add it in Customers › edit customer')}</span></button>`:''}
+ return `<details class="sr-menu sr-send"><summary class="btn outline sm icon-btn" title="Inform MD / credit note PDF" aria-label="Inform MD / credit note PDF">${I('send')}</summary><div class="sr-menu-list"><div class="sr-menu-h">${E(r.id)} · ${E(c.md||'MD not added')}</div>
+  <button type="button" data-srpdf="${E(r.id)}">Download credit note PDF <span>For internal use (not sent to the MD)</span></button>
+  ${canEdit()?`<button type="button" data-srwa="${E(r.id)}" ${c.whatsapp?'':'disabled'}>Inform MD by WhatsApp <span>${E(c.whatsapp||'No MD WhatsApp number — add it in Customers › edit customer')}</span></button>
+  <button type="button" data-srmail="${E(r.id)}" ${c.email?'':'disabled'}>Inform MD by email <span>${E(c.email||'No MD email — add it in Customers › edit customer')}</span></button>`:''}
   ${last?`<div class="sr-menu-foot">Last sent: ${E(last.via)} · ${fmtDate(String(last.at).slice(0,10))} · ${E(last.by)}</div>`:''}</div></details>`};
 NX.srSendMenu=sendMenu;
 
@@ -6401,8 +6404,8 @@ function contactsPage(){const ed=canEdit(),q=(NX.state.srcq||'').toLowerCase(),f
 
 /* ---------- message drafts in Administration › System settings ---------- */
 if(typeof ADMIN!=='undefined'&&ADMIN.settings){const _st=ADMIN.settings;ADMIN.settings=function(){const html=_st.apply(this,arguments);const M=msgCfg();
- const ph='{md} {customer} {cn} {date} {amount} {qty} {reason} {invoices} {company} {sender}';
- const panel=`<div class="panel" id="srMsgPanel"><div class="panel-head"><div><h2>${I('send')} Sales return messages to customers</h2><div class="muted small">Drafts used when Sales Operations sends a credit note PDF to the customer's MD / Founder. Placeholders: ${ph}</div></div><button class="btn primary sm" data-srmsgsave>${I('check')} Save messages</button></div><div class="panel-body"><div class="form-grid">
+ const ph='{md} {customer} {date} {reason} {reasondetail} {qty} {amount} {invoices} {breakup} {cn} {company} {sender}';
+ const panel=`<div class="panel" id="srMsgPanel"><div class="panel-head"><div><h2>${I('send')} Sales return messages to customer MD</h2><div class="muted small">Drafts used when Sales Operations informs the customer's MD / Founder that stock has been returned, with the reason and breakup (no credit note is sent). {breakup} lists the returned items. Placeholders: ${ph}</div></div><button class="btn primary sm" data-srmsgsave>${I('check')} Save messages</button></div><div class="panel-body"><div class="form-grid">
   <div class="field span2"><label for="srm_emailSubject">Email subject</label><input id="srm_emailSubject" value="${E(M.emailSubject)}"></div>
   <div class="field span2"><label for="srm_emailBody">Email message</label><textarea id="srm_emailBody" rows="9">${E(M.emailBody)}</textarea></div>
   <div class="field span2"><label for="srm_whatsapp">WhatsApp message</label><textarea id="srm_whatsapp" rows="4">${E(M.whatsapp)}</textarea></div>
